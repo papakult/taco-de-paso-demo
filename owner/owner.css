@@ -16,3 +16,6 @@
 .language-picker select:focus-visible{outline:3px solid #fdc17c;outline-offset:3px}
 @media(max-width:440px){.panel-brand{display:grid;gap:1px}.bar .panel-brand span{font-size:13px}.bar .brand{font-size:23px}}
 @media(max-width:345px){.bar .brand{font-size:20px}.language-picker select{font-size:14px}}
+
+.cash-price-hint{font-size:14px;margin:8px 0}
+.review input[data-price]{font-variant-numeric:tabular-nums}

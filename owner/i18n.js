@@ -1,4 +1,5 @@
 const translations = {
+  "Escribe 1250 para $12.50.": ["Type 1250 for $12.50.", "Наберите 1250 для цены $12.50."],
   "Idioma": ["Language", "Язык"],
   "Panel del dueño": ["Owner dashboard", "Кабинет владельца"],
   "Tu menú": ["Your menu", "Ваше меню"],

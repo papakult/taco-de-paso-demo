@@ -1,13 +1,13 @@
-import {dishCount,language,selectLanguage,t} from './i18n.js?v=2';
+import {money,pasteCashPrice,readPrice,updateCashPrice} from './cash-price.js?v=3';
+import {dishCount,language,selectLanguage,t} from './i18n.js?v=3';
 import {demoState,saveDemoState} from './demo-store.js';
 import {allDishes,menuDishes} from './catalog-tools.js';
-import {catalogView} from './catalog-view.js?v=2';
-import {reportView,loadReport,saveSale} from './report-view.js?v=2';
+import {catalogView} from './catalog-view.js?v=3';
+import {reportView,loadReport,saveSale} from './report-view.js?v=3';
 let base,options;
-import {pages,sheet,scan} from './sheet.js?v=2';
+import {pages,sheet,scan} from './sheet.js?v=3';
 const main=document.querySelector('#main'),paper=document.querySelector('#paper');
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const money=n=>'$'+(n/100).toFixed(2);
 let original,state,catalog,shop,sets,step=0,busy=false,manual=false;
 const rows=new Map();
 const LOGIN_KEY='taco-preview-entered';
@@ -18,9 +18,9 @@ function changes(){
  const prices={...original.prices};
  for(const [id,row] of rows){
  if(row.value===''||!catalog.dishes.some(d=>d.id===id))continue;
- if(!/^\d{1,4}([.,]\d{1,2})?$/.test(row.value.trim()))throw Error(t('Revisa el precio de {dish}.',{dish:catalog.dishes.find(d=>d.id===id).name}));
+ const cents=readPrice(row.value);
+ if(cents===null)throw Error(t('Revisa el precio de {dish}.',{dish:catalog.dishes.find(d=>d.id===id).name}));
  if(row.weak&&!row.checked)throw Error(t('Confirma las cifras marcadas antes de publicar.'));
- const cents=Math.round(Number(row.value.replace(',','.'))*100);
  if(cents===catalog.dishes.find(d=>d.id===id).price)delete prices[id];else prices[id]=cents;
  }
  return prices;
@@ -35,9 +35,9 @@ function visual(){
 function table(){
  const visible=catalog.dishes.filter(d=>manual||rows.has(d.id));
  if(!visible.length)return '';
- return ('<table class="review"><thead><tr><th>'+t("Platillo")+'</th><th>'+t("Actual")+'</th><th>'+t("Nuevo (USD)")+'</th></tr></thead><tbody>')+visible.map(d=>{const row=rows.get(d.id);return '<tr><td>'+esc(d.name)+(row?.weak?'<img class="ink-row" src="'+esc(row.sample)+('" alt="'+t("Precio escrito en la hoja")+'"><label class="weak"><input type="checkbox"  data-ok="')+d.id+'" '+(row.checked?'checked':'')+('> '+t("Revisé la cifra")+'</label>'):'')+'</td><td>'+money(basePrice(d))+'</td><td><input aria-label="'+esc(t('Precio nuevo de {dish}',{dish:d.name}))+'" inputmode="decimal" autocomplete="off" data-price="'+d.id+'" value="'+esc(row?.value||'')+('" placeholder="'+t("Sin cambio")+'"></td></tr>')}).join('')+'</tbody></table>';
+ return ('<table class="review"><thead><tr><th>'+t("Platillo")+'</th><th>'+t("Actual")+'</th><th>'+t("Nuevo (USD)")+'</th></tr></thead><tbody>')+visible.map(d=>{const row=rows.get(d.id);return '<tr><td>'+esc(d.name)+(row?.weak?'<img class="ink-row" src="'+esc(row.sample)+('" alt="'+t("Precio escrito en la hoja")+'"><label class="weak"><input type="checkbox"  data-ok="')+d.id+'" '+(row.checked?'checked':'')+('> '+t("Revisé la cifra")+'</label>'):'')+'</td><td>'+money(basePrice(d))+'</td><td><input aria-label="'+esc(t('Precio nuevo de {dish}',{dish:d.name}))+'" inputmode="numeric" autocomplete="off" aria-describedby="cash-price-hint" data-price="'+d.id+'" value="'+esc(row?.value||'')+('" placeholder="'+t("Sin cambio")+'"></td></tr>')}).join('')+'</tbody></table>';
 }
-function prices(){return ('<h1>'+t("Precios con una foto")+'</h1><p>'+t("Imprime el formato, escribe una cifra por casilla y fotografía la hoja completa. Deja en blanco los precios que siguen igual.")+'</p><button id="print">'+t("Imprimir formato A4")+'</button><h2>'+t("Leer una hoja")+'</h2><p>'+t("Puedes agregar las hojas en cualquier orden. Revisa las cifras antes de publicar.")+'</p><div class="tools">')+input(t('Tomar foto'),'camera','image/*',true)+input(t('Elegir de la galería'),'gallery','image/*',false,true)+'</div><button id="manual">'+(manual?t('Ver solo los cambios'):t('Editar precios a mano'))+'</button>'+table()}
+function prices(){return ('<h1>'+t("Precios con una foto")+'</h1><p>'+t("Imprime el formato, escribe una cifra por casilla y fotografía la hoja completa. Deja en blanco los precios que siguen igual.")+'</p><button id="print">'+t("Imprimir formato A4")+'</button><h2>'+t("Leer una hoja")+'</h2><p>'+t("Puedes agregar las hojas en cualquier orden. Revisa las cifras antes de publicar.")+'</p><div class="tools">')+input(t('Tomar foto'),'camera','image/*',true)+input(t('Elegir de la galería'),'gallery','image/*',false,true)+'</div><button id="manual">'+(manual?t('Ver solo los cambios'):t('Editar precios a mano'))+'</button><p id="cash-price-hint" class="muted cash-price-hint">'+t('Escribe 1250 para $12.50.')+'</p>'+table()}
 function review(){
  const p=changes(), edited=catalog.dishes.filter(d=>(p[d.id]??d.price)!==basePrice(d));
  const photoChange=JSON.stringify(original.photos)!==JSON.stringify(state.photos),logoChange=original.logo!==state.logo;
@@ -60,7 +60,8 @@ async function prep(file,logo){
  if(data.length<=246000)return data;
  }throw Error(t('La imagen es demasiado grande. Recórtala y vuelve a elegirla.'))}finally{bmp.close()}
 }
-main.addEventListener('input',e=>{const el=e.target,id=el.dataset.price;if(el.id==='address')state.address=el.value;
+main.addEventListener('paste',pasteCashPrice);
+main.addEventListener('input',e=>{updateCashPrice(e);const el=e.target,id=el.dataset.price;if(el.id==='address')state.address=el.value;
  if(el.id==='catalog-search')for(const r of main.querySelectorAll('[data-key]'))r.hidden=!r.dataset.key.includes(el.value.trim().toLocaleLowerCase());
  if(!id)return;const row=rows.get(id)||{};rows.set(id,{...row,value:el.value});notice('')});
 main.addEventListener('change',async e=>{
@@ -80,7 +81,7 @@ main.addEventListener('change',async e=>{
  }else{
  let count=0,done=0;
  for(const f of files){if(f.size>24000000)throw Error(t('Reduce el tamaño de la foto.'));const out=await scan(f,sets);done++;
- for(const item of out.changes){rows.set(item.id,{value:(item.cents/100).toFixed(2),weak:item.weak,sample:item.sample,checked:false});count++}}
+ for(const item of out.changes){rows.set(item.id,{value:money(item.cents),weak:item.weak,sample:item.sample,checked:false});count++}}
  draw(t('Hojas leídas: {pages}. Precios para revisar: {count}.',{pages:done,count}));
  }
  }catch(err){draw(t(err.message)||t('No pudimos leer la foto. Prueba con un JPG o PNG.'),true)}finally{busy=false;main.inert=false}
@@ -114,9 +115,9 @@ main.addEventListener('submit',async e=>{
  try{
  if(e.target.id==='sale'){const id=await saveSale(e.target,menuDishes(base,original,options));notice(t('Venta guardada. Folio {id}',{id}));return}
  if(e.target.id!=='new-dish')return;
- const fd=new FormData(e.target),name=fd.get('name').trim(),price=fd.get('price').trim();
- if(!name||!/^\d{1,4}([.,]\d{1,2})?$/.test(price))throw Error(t('Revisa el nombre y el precio.'));
- const d={id:'custom-'+crypto.randomUUID(),number:'FT-'+String(state.custom.length+1).padStart(3,'0'),name,price:Math.round(Number(price.replace(',','.'))*100),category:fd.get('category'),description:fd.get('description').trim(),photo:'',variants:{}};
+ const fd=new FormData(e.target),name=fd.get('name').trim(),price=readPrice(fd.get('price'));
+ if(!name||price===null)throw Error(t('Revisa el nombre y el precio.'));
+ const d={id:'custom-'+crypto.randomUUID(),number:'FT-'+String(state.custom.length+1).padStart(3,'0'),name,price,category:fd.get('category'),description:fd.get('description').trim(),photo:'',variants:{}};
  for(const key of ['photo','paper','plastic']){const file=fd.get(key);if(!file?.size)continue;
  const photo=await prep(file,false);
  if(key==='photo')d.photo=photo;else d.variants[key]=photo}
