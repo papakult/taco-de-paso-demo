@@ -12,7 +12,7 @@ const image = (src, alt, className = '') => src
   : `<div class="photo-placeholder ${className}" aria-hidden="true"></div>`;
 
 async function api(path, data) {
-  const response = await fetch('./sample.json?v=3', {cache:'no-store'});
+  const response = await fetch('./sample.json?v=4', {cache:'no-store'});
   if (!response.ok) throw new Error('No se pudo abrir el menú.');
   const menu = await response.json();
   if (path === 'menu') return menu;
@@ -21,7 +21,7 @@ async function api(path, data) {
   return {id};
 }
 
-const categoryNames = {tacos:'Tacos',quesadillas:'Quesadillas',bebidas:'Bebidas',otros:'Más del menú'};
+const categoryNames = {tacos:'Tacos',quesadillas:'Quesadillas',bebidas:'Bebidas',burritos:'Burritos',antojitos:'Antojitos',otros:'Más del menú'};
 const categoryOf = dish => dish.category || ({tacos:'tacos',birria:'quesadillas',horchata:'bebidas'}[dish.id] || 'otros');
 
 function storefront(config, compact = false) {
@@ -29,7 +29,7 @@ function storefront(config, compact = false) {
   const categories = [...new Set(config.dishes.map(categoryOf))];
   const mainId = compact ? 'preview-items' : 'menu-items';
   return `<article class="store theme-${config.theme} ${compact ? 'compact' : ''}">
-    <div class="store-top"><a href="./" class="store-wordmark">${title}</a>${compact ? '<span>Vista previa</span>' : '<nav aria-label="Sitio"><a href="#menu-items">Menú</a><a href="./menu-a4.pdf">PDF</a><a class="tv-link" href="./tv.html">TV</a></nav><span class="store-demo">Demostración</span>'}</div>
+    <div class="store-top"><a href="./" class="store-wordmark">${title}</a>${compact ? '<span>Vista previa</span>' : '<nav aria-label="Sitio"><a href="#menu-items">Menú</a><a href="./menu-a4.pdf?v=4">PDF</a><a class="tv-link" href="./tv.html">TV</a></nav><span class="store-demo">Demostración</span>'}</div>
     <div class="store-hero"><div class="store-copy">
       <p class="store-location">${escape(config.location)}</p><h${compact ? '3' : '1'}>${escape(config.headline)}</h${compact ? '3' : '1'}>
       ${compact ? '' : '<p class="pickup-line">Pide desde el cel y recoge en la ventanilla.</p><a class="button gold" href="#menu-items">Ver el menú <span aria-hidden="true">↓</span></a>'}
@@ -38,14 +38,14 @@ function storefront(config, compact = false) {
       <h${compact ? '4' : '2'}>El menú</h${compact ? '4' : '2'}>
       ${compact ? '' : `<div class="filter-row" aria-label="Filtrar el menú"><button type="button" data-filter="all" aria-pressed="true">Todo</button>${categories.map(c=>`<button type="button" data-filter="${c}" aria-pressed="false">${categoryNames[c]||'Otros'}</button>`).join('')}</div>`}
       <div class="grid menu-grid">${config.dishes.map(dish => `<article class="dish" data-category="${categoryOf(dish)}">
-        <div class="dish-picture">${image(dish.photo, dish.name)}</div><div class="dish-content"><div class="dish-topline">
+        ${compact || !dish.nutrition ? `<div class="dish-picture">${image(dish.photo, dish.name)}</div>` : `<button type="button" class="dish-picture nutrition-trigger" data-nutrition="${escape(dish.id)}" aria-haspopup="dialog" aria-label="Ver información nutricional de ${escape(dish.name)}">${image(dish.photo, '')}<span>Ver nutrición</span></button>`}<div class="dish-content"><div class="dish-topline">
         <h${compact ? '5' : '3'}>${escape(dish.name)}</h${compact ? '5' : '3'}><strong class="dish-price">${money(dish.price)}</strong></div>
         <p>${escape(dish.description)}</p><div class="dish-foot">
         ${compact ? '' : `<button data-add="${dish.id}" aria-label="Agregar ${escape(dish.name)}"><span aria-hidden="true">+</span> Agregar</button>`}</div>
       </div></article>`).join('')}</div>
     </section>
     ${compact ? '' : `<section class="pickup-panel"><div><h2>En la ventanilla</h2><p>${escape(config.location)}</p><p>${escape(config.hours)}</p></div>
-      <div class="pickup-actions"><a href="./menu-a4.pdf">Menú en PDF</a><a href="./tv.html">Menú para TV</a></div></section>`}
+      <div class="pickup-actions"><a href="./menu-a4.pdf?v=4">Menú en PDF</a><a href="./tv.html">Menú para TV</a></div></section>`}
     <footer class="store-footer"><b>${title}</b><span>Menú de muestra · Fotos y precios ilustrativos</span></footer>
   </article>`;
 }
@@ -55,6 +55,7 @@ async function menu() {
   document.title = config.name + ' | Menú';
   app.innerHTML = '<p class="demo-message">Demo pública · Los pedidos se simulan.</p>' + storefront(config) + `<div class="fixed-cart"><button id="cart-open">${icon('shopping-bag')} <span>Mi pedido</span><b id="count">0</b><strong id="cart-value">$0.00</strong></button></div>
     <div id="menu-feedback" class="screen-reader-only" role="status"></div>
+    <dialog id="nutrition" class="nutrition-panel" aria-labelledby="nutrition-title"><form method="dialog"><button autofocus aria-label="Cerrar información nutricional">Cerrar</button></form><div id="nutrition-detail"></div></dialog>
     <dialog id="cart" class="cart" aria-labelledby="cart-title"><div class="cart-head"><h2 id="cart-title">Tu pedido</h2><button class="plain" id="close-cart">Cerrar</button></div>
     <div id="cart-content"></div><p id="cart-status" role="status"></p><button id="reload-menu" class="secondary" hidden>Actualizar menú</button></dialog>`;
   const quantities = {};
@@ -99,6 +100,18 @@ async function menu() {
   app.addEventListener('click', async event => {
     const button = event.target.closest('button');
     if (!button) return;
+    if (button.dataset.nutrition) {
+      const dish = config.dishes.find(item => item.id === button.dataset.nutrition);
+      const info = dish.nutrition;
+      const nutrients = [['Proteína', info.protein], ['Grasa', info.fat], ['Carbohidratos', info.carbs]];
+      document.querySelector('#nutrition-detail').innerHTML = `<h2 id="nutrition-title">${escape(dish.name)}</h2>
+        <p class="portion">Por porción · ${escape(info.portion)}</p>
+        <div class="energy"><span>Calorías</span><strong>${info.kcal} <small>kcal</small></strong></div>
+        <dl>${nutrients.map(([label, grams]) => `<div><dt>${label}</dt><dd>${grams} g</dd></div>`).join('')}</dl>
+        <p class="nutrition-note">Valores de ejemplo por porción. La receta del food truck puede variar.</p>`;
+      document.querySelector('#nutrition').showModal();
+      return;
+    }
     if (button.dataset.filter) {
       app.querySelectorAll('[data-filter]').forEach(filter => filter.setAttribute('aria-pressed', String(filter===button)));
       app.querySelectorAll('[data-category]').forEach(dish => {dish.hidden = button.dataset.filter!=='all' && dish.dataset.category!==button.dataset.filter;});
