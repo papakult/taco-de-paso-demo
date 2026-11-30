@@ -2,7 +2,7 @@ function setupPrintPreview(config) {
   const links = [...document.querySelectorAll('a[href*="menu-a4.pdf"]')];
   if (!links.length) return;
   if(config.updated || config.syncNotice){
-    for(const link of links)link.href='./print-live.html';
+    for(const link of links)link.href='./print-live.html'+(config.preview?'?preview=1':'');
     return;
   }
   const panel = document.createElement('dialog');
@@ -52,6 +52,10 @@ async function api(path, data) {
   if (menu.syncNotice || data.revision!==menu.revision) {
     const error=new Error('El menú cambió o está sin conexión. Actualiza y revisa los precios.');
     error.status=409; throw error;
+  }
+  if(menu.preview) {
+    const demo = await import('./owner/demo-store.js');
+    return demo.savePreviewOrder(menu, data, 'demo');
   }
   const res=await fetch(ownerURL+'/api/demo-order',{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,revision:menu.serverRevision}),signal:AbortSignal.timeout(12000)});
   if(!res.ok){const error=new Error((await res.json()).error||'No se pudo registrar el pedido. Vuelve a intentar.');error.status=res.status;throw error}
@@ -106,6 +110,11 @@ async function menu() {
     <div id="cart-content"></div><p id="cart-status" role="status"></p><button id="reload-menu" class="secondary" hidden>Actualizar menú</button></dialog>`;
   document.querySelector('#nutrition').addEventListener('click', closeOnBackdrop);
   if(config.syncNotice) document.querySelector('.demo-message').textContent=config.syncNotice;
+  if(config.preview){
+    document.querySelector('.demo-message').textContent='Vista previa del editor · Cambios de este navegador';
+    for(const link of app.querySelectorAll('a[href="./tv.html"]'))link.href='./tv.html?preview=1';
+    app.querySelector('.store-wordmark').href='./?preview=1';
+  }
   const watermark=config.logo;
   if(watermark)for(const tile of app.querySelectorAll('.dish-picture')){
     const img=document.createElement('img');img.src=watermark;img.alt='';img.className='truck-watermark';tile.append(img);
@@ -115,7 +124,7 @@ async function menu() {
     for(const src of config.locationPhotos){const img=new Image();img.src=src;img.alt='Ubicación de la ventanilla';gallery.append(img)}
     app.querySelector('.footer-location').after(gallery);
   }
-  const ownerLink=document.createElement('a');ownerLink.href=ownerURL;ownerLink.textContent='Panel del dueño';
+  const ownerLink=document.createElement('a');ownerLink.href='./owner/';ownerLink.textContent='Panel del dueño';
   app.querySelector('.store-footer').append(ownerLink);
   setupPrintPreview(config);
   const quantities = {};

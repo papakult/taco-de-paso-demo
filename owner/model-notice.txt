@@ -1,0 +1,1 @@
+Digit recognition weights trained on MNIST handwritten digits, Yann LeCun and Corinna Cortes, based on NIST data. Model weights distributed under CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/). Source: https://keras.io/api/datasets/mnist/
