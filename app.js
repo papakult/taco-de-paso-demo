@@ -1,47 +1,3 @@
-function setupPhotoAlbum(album) {
-  if (!album?.photos?.length) return;
-  const area = app.querySelector('.dish-area');
-  const section = document.createElement('section');
-  section.className = 'source-album';
-  section.setAttribute('aria-labelledby','album-heading');
-  const photos = album.photos;
-  section.innerHTML = `<header><div><h3 id="album-heading">${escape(album.name)}</h3><p>Fotos del menú en la ventanilla · ${photos.length} fotos</p></div></header>
-    <div id="album-photos" class="album-photos">${photos.map((photo,i)=>`<button type="button" data-photo-index="${i}" aria-haspopup="dialog" ${i>=4?'hidden':''}>
-      <img src="${escape(album.base+'thumb-'+photo.file)}" alt="" loading="lazy" width="325" height="420">
-      <span><small>${String(i+1).padStart(2,'0')}</small> ${escape(photo.caption)}</span></button>`).join('')}</div>
-    <button type="button" class="album-toggle" aria-expanded="false" aria-controls="album-photos">Ver las ${photos.length} fotos</button>
-    ${album.contactPhoto ? `<details class="album-contact"><summary>Contacto de ${escape(album.name)}</summary><p>Servicio de taquizas y pedidos por teléfono.</p><img loading="lazy" src="${escape(album.base+album.contactPhoto)}" alt="El Jefe Tacos, teléfono para pedidos: 323-350-3994"></details>` : ''}`;
-  area.querySelector('h2').after(section);
-  const panel=document.createElement('dialog');
-  panel.className='album-modal';
-  panel.setAttribute('aria-labelledby','album-caption');
-  panel.innerHTML='<form method="dialog"><button autofocus>× Cerrar</button></form><img alt=""><p id="album-caption" aria-live="polite"></p><footer><button data-step="-1">Anterior</button><button data-step="1">Siguiente</button></footer>';
-  document.body.append(panel);
-  let active=0;
-  function show(index) {
-    active=index;
-    const photo=photos[index];
-    panel.querySelector('img').src=album.base+photo.file;
-    panel.querySelector('p').textContent=(index+1)+' / '+photos.length+' · '+photo.caption;
-    panel.querySelector('[data-step="-1"]').disabled=index===0;
-    panel.querySelector('[data-step="1"]').disabled=index===photos.length-1;
-  }
-  const trigger=section.querySelector('.album-toggle');
-  trigger.onclick=()=>{
-    const expand=trigger.getAttribute('aria-expanded')==='false';
-    section.querySelectorAll('[data-photo-index]').forEach((btn,i)=>{btn.hidden=!expand&&i>=4;});
-    trigger.setAttribute('aria-expanded',String(expand));
-    trigger.textContent=expand?'Ver menos fotos':'Ver las '+photos.length+' fotos';
-    if(!expand)section.scrollIntoView({block:'start'});
-  };
-  section.querySelector('.album-photos').onclick=e=>{
-    const btn=e.target.closest('[data-photo-index]');if(!btn)return;
-    show(Number(btn.dataset.photoIndex));panel.showModal();
-  };
-  panel.onclick=e=>{const b=e.target.closest('[data-step]');if(b)show(active+Number(b.dataset.step));else closeOnBackdrop(e);};
-  panel.onkeydown=e=>{const step=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(step){e.preventDefault();show(Math.max(0,Math.min(photos.length-1,active+step)));}};
-}
-
 function setupPrintPreview(config) {
   const links = [...document.querySelectorAll('a[href*="menu-a4.pdf"]')];
   if (!links.length) return;
@@ -52,7 +8,7 @@ function setupPrintPreview(config) {
   for (let i = 0; i < config.dishes.length; i += 2) {
     const page = pages.length + 1;
     const names = config.dishes.slice(i, i + 2).map(d => escape(d.name) + ', ' + money(d.price)).join('. ');
-    pages.push(`<figure><img width="827" height="1170" src="./assets/print/menu-${page}.jpg" alt="Página ${page}. ${names}"></figure>`);
+    pages.push(`<figure><img loading="lazy" width="827" height="1170" src="./assets/print/menu-${page}.jpg" alt="Página ${page}. ${names}"></figure>`);
   }
   panel.innerHTML = `<header><div><h2 id="print-preview-title">Menú en PDF</h2><small>${pages.length} páginas · A4</small></div>
     <form method="dialog"><button type="submit" autofocus><span aria-hidden="true">×</span> Cerrar</button></form></header>
@@ -86,7 +42,7 @@ const image = (src, alt, className = '') => src
   : `<div class="photo-placeholder ${className}" aria-hidden="true"></div>`;
 
 async function api(path, data) {
-  const response = await fetch('./sample.json?v=7', {cache:'no-store'});
+  const response = await fetch('./sample.json?v=8', {cache:'no-store'});
   if (!response.ok) throw new Error('No se pudo abrir el menú.');
   const menu = await response.json();
   if (path === 'menu') return menu;
@@ -95,7 +51,7 @@ async function api(path, data) {
   return {id};
 }
 
-const categoryNames = {tacos:'Tacos',quesadillas:'Quesadillas',bebidas:'Bebidas',burritos:'Burritos',antojitos:'Antojitos',otros:'Más del menú'};
+const categoryNames = {tacos:'Tacos',quesadillas:'Quesadillas',bebidas:'Bebidas',burritos:'Burritos',antojitos:'Antojitos',platos:'Platos y combos',tortas:'Tortas y cemitas',otros:'Más del menú'};
 const categoryOf = dish => dish.category || ({tacos:'tacos',birria:'quesadillas',horchata:'bebidas'}[dish.id] || 'otros');
 
 function storefront(config, compact = false) {
@@ -103,23 +59,25 @@ function storefront(config, compact = false) {
   const categories = [...new Set(config.dishes.map(categoryOf))];
   const mainId = compact ? 'preview-items' : 'menu-items';
   return `<article class="store theme-${config.theme} ${compact ? 'compact' : ''}">
-    <div class="store-top"><a href="./" class="store-wordmark">${config.logo ? image(config.logo, '', 'tenant-logo') : ''}<span class="tenant-name">${title}</span></a>${compact ? '<span>Vista previa</span>' : '<nav aria-label="Sitio"><a href="#menu-items">Menú</a><a href="./menu-a4.pdf?v=7">PDF</a><a class="tv-link" href="./tv.html">TV</a></nav><span class="store-demo">Demostración</span>'}</div>
+    <div class="store-top"><a href="./" class="store-wordmark">${config.logo ? image(config.logo, '', 'tenant-logo') : ''}<span class="tenant-name">${title}</span></a>${compact ? '<span>Vista previa</span>' : '<nav aria-label="Sitio"><a href="#menu-items">Menú</a><a href="./menu-a4.pdf?v=8">PDF</a><a class="tv-link" href="./tv.html">TV</a></nav><span class="store-demo">Demostración</span>'}</div>
     <div class="store-hero"><div class="store-copy">
       <p class="store-location">${escape(config.location)}</p><h${compact ? '3' : '1'}>${escape(config.headline)}</h${compact ? '3' : '1'}>
       ${compact ? '' : '<p class="pickup-line">Pide desde el cel y recoge en la ventanilla.</p><a class="button gold" href="#menu-items">Ver el menú <span aria-hidden="true">↓</span></a>'}
     </div>${image(config.hero, 'Foto de portada del menú', 'hero-photo')}</div>
     <section class="dish-area" id="${mainId}">
       <h${compact ? '4' : '2'}>El menú</h${compact ? '4' : '2'}>
+      ${config.dishes.some(d => d.number) ? '<p class="catalog-note">Catálogo de muestra. Fotos ilustrativas y precios de prueba en USD. Toca una foto para ver los valores por porción.</p>' : ''}
       ${compact ? '' : `<div class="filter-row" aria-label="Filtrar el menú"><button type="button" data-filter="all" aria-pressed="true">Todo</button>${categories.map(c=>`<button type="button" data-filter="${c}" aria-pressed="false">${categoryNames[c]||'Otros'}</button>`).join('')}</div>`}
       <div class="grid menu-grid">${config.dishes.map(dish => `<article class="dish" data-category="${categoryOf(dish)}">
-        ${compact || !dish.nutrition ? `<div class="dish-picture">${image(dish.photo, dish.name)}</div>` : `<button type="button" class="dish-picture nutrition-trigger" data-nutrition="${escape(dish.id)}" aria-haspopup="dialog" aria-label="Ver información nutricional de ${escape(dish.name)}">${image(dish.photo, '')}<span>Ver nutrición</span></button>`}<div class="dish-content"><div class="dish-topline">
+        ${compact || !dish.nutrition ? `<div class="dish-picture">${image(dish.photo, dish.name)}</div>` : `<button type="button" class="dish-picture nutrition-trigger" data-nutrition="${escape(dish.id)}" aria-haspopup="dialog" aria-label="Ver información nutricional de ${escape(dish.name)}">${image(dish.photo, '')}<span>Ver nutrición</span></button>`}<div class="dish-content">${dish.number ? `<small class="catalog-source">El Jefe Tacos · ${escape(dish.number)}</small>` : '<small class="catalog-source">Taco de Paso</small>'}<div class="dish-topline">
         <h${compact ? '5' : '3'}>${escape(dish.name)}</h${compact ? '5' : '3'}><strong class="dish-price">${money(dish.price)}</strong></div>
         <p>${escape(dish.description)}</p><div class="dish-foot">
         ${compact ? '' : `<button data-add="${dish.id}" aria-label="Agregar ${escape(dish.name)}"><span aria-hidden="true">+</span> Agregar</button>`}</div>
       </div></article>`).join('')}</div>
     </section>
     ${compact ? '' : `<section class="pickup-panel"><div><h2>En la ventanilla</h2><p>${escape(config.location)}</p><p>${escape(config.hours)}</p></div>
-      <div class="pickup-actions"><a href="./menu-a4.pdf?v=7">Menú en PDF</a><a href="./tv.html">Menú para TV</a></div></section>`}
+      <div class="pickup-actions"><a href="./menu-a4.pdf?v=8">Menú en PDF</a><a href="./tv.html">Menú para TV</a></div></section>`}
+    ${!compact && config.contactSign ? `<details class="contact-sign"><summary>Contacto de El Jefe Tacos</summary><img loading="lazy" src="${escape(config.contactSign)}" alt="Teléfono de pedidos de El Jefe Tacos en su letrero"></details>` : ''}
     <footer class="store-footer"><b>${title}</b><span>Menú de muestra · Fotos y precios ilustrativos</span></footer>
   </article>`;
 }
@@ -140,7 +98,6 @@ async function menu() {
     <dialog id="cart" class="cart" aria-labelledby="cart-title"><div class="cart-head"><h2 id="cart-title">Tu pedido</h2><button class="plain" id="close-cart">Cerrar</button></div>
     <div id="cart-content"></div><p id="cart-status" role="status"></p><button id="reload-menu" class="secondary" hidden>Actualizar menú</button></dialog>`;
   document.querySelector('#nutrition').addEventListener('click', closeOnBackdrop);
-  setupPhotoAlbum(config.photoAlbum);
   setupPrintPreview(config);
   const quantities = {};
   let request = null;
@@ -160,7 +117,7 @@ async function menu() {
     const lines = getLines();
     const total = lines.reduce((sum,d) => sum + d.price * quantities[d.id], 0);
     cartValue.textContent = money(total);
-    cart.innerHTML = lines.length ? lines.map(d => `<div class="cart-line"><div><b>${escape(d.name)}</b><br>${money(d.price * quantities[d.id])}</div>
+    cart.innerHTML = lines.length ? lines.map(d => `<div class="cart-line"><div><b>${d.number ? escape(d.number)+' · ' : ''}${escape(d.name)}</b><br>${money(d.price * quantities[d.id])}</div>
       <div class="quant"><button data-qty="${d.id}" data-delta="-1" aria-label="Quitar una porción de ${escape(d.name)}">−</button>
       <span>${quantities[d.id]}</span><button data-qty="${d.id}" data-delta="1" aria-label="Agregar una porción de ${escape(d.name)}">+</button></div></div>`).join('') +
       `<p class="cart-total"><b>Total de muestra</b><b>${money(total)}</b></p>
@@ -192,7 +149,7 @@ async function menu() {
         <p class="portion">Por porción · ${escape(info.portion)}</p>
         <div class="energy"><span>Calorías</span><strong>${info.kcal} <small>kcal</small></strong></div>
         <dl>${nutrients.map(([label, grams]) => `<div><dt>${label}</dt><dd>${grams} g</dd></div>`).join('')}</dl>
-        <p class="nutrition-note">Valores de ejemplo por porción. La receta del food truck puede variar.</p>`;
+        <p class="nutrition-note">${dish.number ? 'Estimación para una porción de referencia, calculada con ingredientes de USDA FoodData Central. La receta y el tamaño de la porción de El Jefe pueden variar.' : 'Valores de ejemplo por porción. La receta del food truck puede variar.'}</p>`;
       document.querySelector('#nutrition').showModal();
       return;
     }
