@@ -1,1 +1,34 @@
-<!doctype html><html lang="es-US"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Panel del dueño · Taco de Paso</title><link rel="stylesheet" href="./owner.css"><script type="module" src="./owner.js"></script></head><body><header><div class="bar"><a class="brand" href="https://papakult.github.io/taco-de-paso-demo/">Taco de Paso</a><span>Panel del dueño</span></div></header><main id="main"><h1>Tu menú</h1><p role="status">Abriendo el panel…</p></main><div id="paper"></div></body></html>
+<!doctype html>
+<html lang="es-US">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Panel del dueño · Taco de Paso</title>
+  <link rel="stylesheet" href="./owner.css?v=2">
+  <script type="module" src="./owner.js?v=2"></script>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <div class="panel-brand">
+        <a class="brand" href="../">Taco de Paso</a>
+        <span id="panel-title">Panel del dueño</span>
+      </div>
+      <div class="language-picker">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <circle cx="12" cy="12" r="9"/>
+          <ellipse cx="12" cy="12" rx="4" ry="9"/>
+          <path d="M3 12h18"/>
+        </svg>
+        <select id="language" aria-label="Idioma">
+          <option lang="en" value="en">English</option>
+          <option lang="es" value="es" selected>Español</option>
+          <option lang="ru" value="ru">Русский</option>
+        </select>
+      </div>
+    </div>
+  </header>
+  <main id="main"><h1>Tu menú</h1><p role="status">Abriendo el panel…</p></main>
+  <div id="paper"></div>
+</body>
+</html>

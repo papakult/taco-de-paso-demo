@@ -8,3 +8,11 @@
 @media(max-width:480px){.demand{font-size:13px}.demand td,.demand th{padding:7px 2px}.bar,main{padding-inline:14px}}
 
 .panel-login{display:grid;gap:14px;max-width:390px;margin:22px 0}.panel-login input{display:block;width:100%;min-height:48px;padding:9px 11px;border:1px solid #93a18e;border-radius:6px;font:inherit}.panel-login button{justify-self:start}.account button{min-height:36px;padding:4px 9px;font-size:inherit}.demo-banner{padding:10px 12px;background:#e8eddf;border-radius:8px;font-size:15px;margin:0 0 14px}.demo-banner a{color:#234a33;font-weight:700}
+
+.panel-brand{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px}
+.language-picker{display:flex;align-items:center;position:relative;color:#fff;border:1px solid #b5c8b4;border-radius:8px}
+.language-picker svg{position:absolute;left:10px;pointer-events:none}
+.language-picker select{min-height:44px;background:#19382b;color:#fff;padding:0 9px 0 35px;border:0;border-radius:7px;font:inherit;font-size:15px}
+.language-picker select:focus-visible{outline:3px solid #fdc17c;outline-offset:3px}
+@media(max-width:440px){.panel-brand{display:grid;gap:1px}.bar .panel-brand span{font-size:13px}.bar .brand{font-size:23px}}
+@media(max-width:345px){.bar .brand{font-size:20px}.language-picker select{font-size:14px}}

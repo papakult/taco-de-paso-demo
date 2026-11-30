@@ -1,3 +1,4 @@
+import {t} from './i18n.js?v=2';
 export const perPage=15;
 const cols=6;
 const xcell=i=>450+48*i+(i>=4?10:0);
@@ -15,14 +16,14 @@ export function sheet(items,page,total,title){
  let g=rect(0,0,800,1130,'white');
  for(const x of [36,764])for(const y of [36,1094])g+=rect(x-11,y-11,22,22,'black');
  for(let i=0;i<24;i++)if((code>>>i)&1)g+=rect(245+i*13,30,9,12,'black');
- g+=text(44,89,title+' / Precios',32,true)+text(44,120,'Una cifra por casilla. Escribe con tinta oscura. Deja en blanco lo que sigue igual.',16);
- g+=text(44,158,'Platillo',17,true)+text(450,158,'Dólares',17,true)+text(xcell(4),158,'Centavos',17,true);
+ g+=text(44,89,title+' / '+t('Precios'),32,true)+text(44,120,t('Una cifra por casilla. Escribe con tinta oscura. Deja en blanco lo que sigue igual.'),16);
+ g+=text(44,158,t('Platillo'),17,true)+text(450,158,t('Dólares'),17,true)+text(xcell(4),158,t('Centavos'),17,true);
  items.forEach((d,r)=>{let y=ycell(r);g+=text(44,y+26,d.name,Math.min(21,Math.floor(610/Math.max(1,d.name.length))),true);
  g+=text(44,y+43,d.number||'',13);
  for(let j=0;j<cols;j++)g+='<rect x="'+xcell(j)+'" y="'+y+'" width="42" height="43" fill="none" stroke="#a3a3a3" stroke-width="1.2"/>';
  g+=text(xcell(4)-12,y+35,'.',24,true)+rect(44,y+50,701,1,'#dddddd')});
- g+=text(64,1100,'Hoja '+(page+1)+' de '+total+'   /   Fotografía la hoja completa con las cuatro marcas.',16);
- return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1130" role="img" aria-label="Hoja de precios '+(page+1)+'">'+g+'</svg>';
+ g+=text(64,1100,t('Hoja {page} de {total}   /   Fotografía la hoja completa con las cuatro marcas.',{page:page+1,total}),16);
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1130" role="img" aria-label="'+xml(t('Hoja de precios {page}',{page:page+1}))+'">'+g+'</svg>';
 }
 // Locate the four printed black squares. The encoded row signature rejects incorrect geometry or stale catalogs.
 function markers(gray,w,h){
@@ -56,10 +57,10 @@ function align(gray,w,h,sets){
  if(signatures.has(code))return {page:signatures.get(code),read};
  }
  }
- throw Error('No se reconoció la hoja. Usa el formato actual, incluye las cuatro marcas y evita sombras. También puedes editar los precios a mano.');
+ throw Error(t('No se reconoció la hoja. Usa el formato actual, incluye las cuatro marcas y evita sombras. También puedes editar los precios a mano.'));
 }
 let model;
-async function weights(){if(!model){const r=await fetch(new URL('./digits.bin', import.meta.url));if(!r.ok)throw Error('No se pudo cargar el lector. Vuelve a intentar.');model=new Float32Array(await r.arrayBuffer())}return model}
+async function weights(){if(!model){const r=await fetch(new URL('./digits.bin', import.meta.url));if(!r.ok)throw Error(t('No se pudo cargar el lector. Vuelve a intentar.'));model=new Float32Array(await r.arrayBuffer())}return model}
 function classify(bits,m){
  let x0=32,y0=32,x1=-1,y1=-1,count=0;
  for(let i=0;i<1024;i++)if(bits[i]){const x=i%32,y=i>>5;x0=Math.min(x,x0);x1=Math.max(x,x1);y0=Math.min(y,y0);y1=Math.max(y,y1);count++}
