@@ -92,4 +92,17 @@ button.nutrition-trigger{display:block;position:relative;width:100%;padding:0;bo
 .compact .store-wordmark .tenant-logo{width:30px;height:30px}
 @media(max-width:560px){.store-wordmark .tenant-logo{width:37px;height:37px}.store-wordmark{gap:.35rem}}
 
+.nutrition-panel .nutrition-return{margin-top:.8rem;justify-content:stretch}
+.nutrition-return button{width:100%}
+.print-preview{margin:auto;width:min(640px,calc(100% - 1rem));height:min(880px,90dvh);max-height:95vh;padding:0;border:1px solid #b9ac93;border-radius:12px;background:#faf3e6;color:#19372c}
+.print-preview[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.print-preview::backdrop{background:#10241dd1}
+.print-preview header,.print-preview footer{display:flex;justify-content:space-between;align-items:center;gap:.4rem;padding:.6rem 1rem}
+.print-preview h2{font:400 1.6rem/1.1 "DM Serif",Georgia,serif}
+.print-preview section{overflow:auto;overscroll-behavior:contain;background:#d1c4ae;min-height:0;padding:.5rem}
+.print-preview figure{margin:0 auto .6rem}.print-preview figure img{width:100%;height:auto}
+.print-preview button,.print-preview footer a{background:transparent;color:#19372c;border:1px solid #ab9e87;border-radius:2rem;min-height:44px;padding:.42rem .85rem;font-size:.9rem}
+.print-preview footer a{display:inline-flex;align-items:center;text-decoration:none;background:#19372c;color:white;font-weight:bold}
+body:has(.print-preview[open]),body:has(.nutrition-panel[open]){overflow:hidden}
+
 .public-demo .store-demo{display:none}.public-demo .demo-message{padding:.65rem 1rem;background:#e7d8b5;color:#243a2e;text-align:center;font-size:.83rem}.public-demo .store-top nav{gap:clamp(.5rem,1.8vw,1.6rem)}.public-demo .store-top nav a{white-space:nowrap}@media(max-width:380px){.public-demo .store-wordmark{font-size:1.28rem}.public-demo .store-top nav a{font-size:.72rem}}

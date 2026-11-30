@@ -1,3 +1,33 @@
+function setupPrintPreview(config) {
+  const links = [...document.querySelectorAll('a[href*="menu-a4.pdf"]')];
+  if (!links.length) return;
+  const panel = document.createElement('dialog');
+  panel.className = 'print-preview';
+  panel.setAttribute('aria-labelledby', 'print-preview-title');
+  const pages = [];
+  for (let i = 0; i < config.dishes.length; i += 2) {
+    const page = pages.length + 1;
+    const names = config.dishes.slice(i, i + 2).map(d => escape(d.name) + ', ' + money(d.price)).join('. ');
+    pages.push(`<figure><img width="827" height="1170" src="./assets/print/menu-${page}.jpg" alt="Página ${page}. ${names}"></figure>`);
+  }
+  panel.innerHTML = `<header><div><h2 id="print-preview-title">Menú en PDF</h2><small>${pages.length} páginas · A4</small></div>
+    <form method="dialog"><button type="submit" autofocus><span aria-hidden="true">×</span> Cerrar</button></form></header>
+    <section tabindex="0" aria-label="Páginas del menú">${pages.join('')}</section>
+    <footer><form method="dialog"><button type="submit">Volver al menú</button></form>
+    <a href="${escape(links[0].getAttribute('href'))}" download="Taco de Paso - Menu A4.pdf">Descargar PDF</a></footer>`;
+  document.body.append(panel);
+  for (const link of links) {
+    link.setAttribute('aria-haspopup', 'dialog');
+    link.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      panel.showModal();
+      panel.querySelector('section').scrollTop = 0;
+    });
+  }
+  panel.addEventListener('click', closeOnBackdrop);
+}
+
 'use strict';
 
 const app = document.querySelector('#app');
@@ -12,7 +42,7 @@ const image = (src, alt, className = '') => src
   : `<div class="photo-placeholder ${className}" aria-hidden="true"></div>`;
 
 async function api(path, data) {
-  const response = await fetch('./sample.json?v=5', {cache:'no-store'});
+  const response = await fetch('./sample.json?v=6', {cache:'no-store'});
   if (!response.ok) throw new Error('No se pudo abrir el menú.');
   const menu = await response.json();
   if (path === 'menu') return menu;
@@ -29,7 +59,7 @@ function storefront(config, compact = false) {
   const categories = [...new Set(config.dishes.map(categoryOf))];
   const mainId = compact ? 'preview-items' : 'menu-items';
   return `<article class="store theme-${config.theme} ${compact ? 'compact' : ''}">
-    <div class="store-top"><a href="./" class="store-wordmark">${config.logo ? image(config.logo, '', 'tenant-logo') : ''}<span class="tenant-name">${title}</span></a>${compact ? '<span>Vista previa</span>' : '<nav aria-label="Sitio"><a href="#menu-items">Menú</a><a href="./menu-a4.pdf?v=5">PDF</a><a class="tv-link" href="./tv.html">TV</a></nav><span class="store-demo">Demostración</span>'}</div>
+    <div class="store-top"><a href="./" class="store-wordmark">${config.logo ? image(config.logo, '', 'tenant-logo') : ''}<span class="tenant-name">${title}</span></a>${compact ? '<span>Vista previa</span>' : '<nav aria-label="Sitio"><a href="#menu-items">Menú</a><a href="./menu-a4.pdf?v=6">PDF</a><a class="tv-link" href="./tv.html">TV</a></nav><span class="store-demo">Demostración</span>'}</div>
     <div class="store-hero"><div class="store-copy">
       <p class="store-location">${escape(config.location)}</p><h${compact ? '3' : '1'}>${escape(config.headline)}</h${compact ? '3' : '1'}>
       ${compact ? '' : '<p class="pickup-line">Pide desde el cel y recoge en la ventanilla.</p><a class="button gold" href="#menu-items">Ver el menú <span aria-hidden="true">↓</span></a>'}
@@ -45,9 +75,16 @@ function storefront(config, compact = false) {
       </div></article>`).join('')}</div>
     </section>
     ${compact ? '' : `<section class="pickup-panel"><div><h2>En la ventanilla</h2><p>${escape(config.location)}</p><p>${escape(config.hours)}</p></div>
-      <div class="pickup-actions"><a href="./menu-a4.pdf?v=5">Menú en PDF</a><a href="./tv.html">Menú para TV</a></div></section>`}
+      <div class="pickup-actions"><a href="./menu-a4.pdf?v=6">Menú en PDF</a><a href="./tv.html">Menú para TV</a></div></section>`}
     <footer class="store-footer"><b>${title}</b><span>Menú de muestra · Fotos y precios ilustrativos</span></footer>
   </article>`;
+}
+
+function closeOnBackdrop(event) {
+  const panel = event.currentTarget;
+  if (event.target !== panel) return;
+  const box = panel.getBoundingClientRect();
+  if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) panel.close();
 }
 
 async function menu() {
@@ -55,9 +92,11 @@ async function menu() {
   document.title = config.name + ' | Menú';
   app.innerHTML = '<p class="demo-message">Demo pública · Los pedidos se simulan.</p>' + storefront(config) + `<div class="fixed-cart"><button id="cart-open">${icon('shopping-bag')} <span>Mi pedido</span><b id="count">0</b><strong id="cart-value">$0.00</strong></button></div>
     <div id="menu-feedback" class="screen-reader-only" role="status"></div>
-    <dialog id="nutrition" class="nutrition-panel" aria-labelledby="nutrition-title"><form method="dialog"><button autofocus aria-label="Cerrar información nutricional">Cerrar</button></form><div id="nutrition-detail"></div></dialog>
+    <dialog id="nutrition" class="nutrition-panel" aria-labelledby="nutrition-title"><form method="dialog"><button autofocus aria-label="Cerrar información nutricional"><span aria-hidden="true">×</span> Cerrar</button></form><div id="nutrition-detail"></div><form method="dialog" class="nutrition-return"><button>Volver al menú</button></form></dialog>
     <dialog id="cart" class="cart" aria-labelledby="cart-title"><div class="cart-head"><h2 id="cart-title">Tu pedido</h2><button class="plain" id="close-cart">Cerrar</button></div>
     <div id="cart-content"></div><p id="cart-status" role="status"></p><button id="reload-menu" class="secondary" hidden>Actualizar menú</button></dialog>`;
+  document.querySelector('#nutrition').addEventListener('click', closeOnBackdrop);
+  setupPrintPreview(config);
   const quantities = {};
   let request = null;
   let busy = false;

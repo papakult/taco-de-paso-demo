@@ -12,7 +12,7 @@ let index = 0;
 let pages = 1;
 let refreshed = '';
 const esc=value=>String(value??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
-const source='./sample.json?v=5';
+const source='./sample.json?v=6';
 const qrSrc='./qr.svg';
 
 function update() {
