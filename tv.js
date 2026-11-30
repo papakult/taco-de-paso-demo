@@ -12,13 +12,13 @@ let index = 0;
 let pages = 1;
 let refreshed = '';
 const esc=value=>String(value??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
-const source='./sample.json?v=4';
+const source='./sample.json?v=5';
 const qrSrc='./qr.svg';
 
 function update() {
   const items = config.dishes.slice(index*countPerPage,(index+1)*countPerPage);
   frame.className = 'tv-stage ' + (config.theme === 'night' ? 'tv-night' : 'tv-day');
-  frame.innerHTML = `<header class="tv-heading"><div><p>${esc(config.location)}</p><h1>${esc(config.name)}</h1></div><div class="tv-menu-title">Menú</div></header>
+  frame.innerHTML = `<header class="tv-heading"><div class="tv-tenant">${config.logo ? `<img class="tenant-logo" src="${esc(config.logo)}" alt="">` : ''}<div><p>${esc(config.location)}</p><h1>${esc(config.name)}</h1></div></div><div class="tv-menu-title">Menú</div></header>
     <div class="tv-grid">${items.map(dish=>`<article class="tv-dish">
         ${dish.photo ? `<img src="${esc(dish.photo)}" alt="">` : '<div class="tv-no-photo"></div>'}
         <div><h2>${esc(dish.name)}</h2><p>${esc(dish.description)}</p></div><strong>${usd.format(dish.price/100)}</strong></article>`).join('')}</div>

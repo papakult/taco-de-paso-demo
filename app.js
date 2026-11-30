@@ -12,7 +12,7 @@ const image = (src, alt, className = '') => src
   : `<div class="photo-placeholder ${className}" aria-hidden="true"></div>`;
 
 async function api(path, data) {
-  const response = await fetch('./sample.json?v=4', {cache:'no-store'});
+  const response = await fetch('./sample.json?v=5', {cache:'no-store'});
   if (!response.ok) throw new Error('No se pudo abrir el menú.');
   const menu = await response.json();
   if (path === 'menu') return menu;
@@ -29,7 +29,7 @@ function storefront(config, compact = false) {
   const categories = [...new Set(config.dishes.map(categoryOf))];
   const mainId = compact ? 'preview-items' : 'menu-items';
   return `<article class="store theme-${config.theme} ${compact ? 'compact' : ''}">
-    <div class="store-top"><a href="./" class="store-wordmark">${title}</a>${compact ? '<span>Vista previa</span>' : '<nav aria-label="Sitio"><a href="#menu-items">Menú</a><a href="./menu-a4.pdf?v=4">PDF</a><a class="tv-link" href="./tv.html">TV</a></nav><span class="store-demo">Demostración</span>'}</div>
+    <div class="store-top"><a href="./" class="store-wordmark">${config.logo ? image(config.logo, '', 'tenant-logo') : ''}<span class="tenant-name">${title}</span></a>${compact ? '<span>Vista previa</span>' : '<nav aria-label="Sitio"><a href="#menu-items">Menú</a><a href="./menu-a4.pdf?v=5">PDF</a><a class="tv-link" href="./tv.html">TV</a></nav><span class="store-demo">Demostración</span>'}</div>
     <div class="store-hero"><div class="store-copy">
       <p class="store-location">${escape(config.location)}</p><h${compact ? '3' : '1'}>${escape(config.headline)}</h${compact ? '3' : '1'}>
       ${compact ? '' : '<p class="pickup-line">Pide desde el cel y recoge en la ventanilla.</p><a class="button gold" href="#menu-items">Ver el menú <span aria-hidden="true">↓</span></a>'}
@@ -45,7 +45,7 @@ function storefront(config, compact = false) {
       </div></article>`).join('')}</div>
     </section>
     ${compact ? '' : `<section class="pickup-panel"><div><h2>En la ventanilla</h2><p>${escape(config.location)}</p><p>${escape(config.hours)}</p></div>
-      <div class="pickup-actions"><a href="./menu-a4.pdf?v=4">Menú en PDF</a><a href="./tv.html">Menú para TV</a></div></section>`}
+      <div class="pickup-actions"><a href="./menu-a4.pdf?v=5">Menú en PDF</a><a href="./tv.html">Menú para TV</a></div></section>`}
     <footer class="store-footer"><b>${title}</b><span>Menú de muestra · Fotos y precios ilustrativos</span></footer>
   </article>`;
 }

@@ -85,4 +85,11 @@ button.nutrition-trigger{display:block;position:relative;width:100%;padding:0;bo
 .nutrition-panel dl{margin:0}.nutrition-panel dd{font-weight:700;margin:0;font-variant-numeric:tabular-nums}
 .nutrition-note{font-size:.82rem;color:#56624f;margin:1.1rem 0 .2rem}
 
+.store-wordmark,.tv-tenant{display:flex;align-items:center;gap:.55rem;min-width:0}
+.store-wordmark .tenant-name{font:inherit;overflow-wrap:anywhere}
+.store-wordmark .tenant-logo{display:block;flex:0 0 auto;width:46px;height:46px;object-fit:contain}
+.tv-tenant{gap:1.25cqw}.tv-tenant .tenant-logo{width:6.7cqw;height:6.7cqw;object-fit:contain}
+.compact .store-wordmark .tenant-logo{width:30px;height:30px}
+@media(max-width:560px){.store-wordmark .tenant-logo{width:37px;height:37px}.store-wordmark{gap:.35rem}}
+
 .public-demo .store-demo{display:none}.public-demo .demo-message{padding:.65rem 1rem;background:#e7d8b5;color:#243a2e;text-align:center;font-size:.83rem}.public-demo .store-top nav{gap:clamp(.5rem,1.8vw,1.6rem)}.public-demo .store-top nav a{white-space:nowrap}@media(max-width:380px){.public-demo .store-wordmark{font-size:1.28rem}.public-demo .store-top nav a{font-size:.72rem}}

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="Chik, Taco de Paso">
+  <path fill="#F9D796" d="M80 3Q96 3 107 14Q124 14 132 26Q146 31 147 48Q157 59 157 79Q157 98 147 111Q144 128 130 133Q119 148 105 147Q93 157 80 157Q64 157 53 147Q37 148 27 134Q11 126 12 111Q3 99 3 80Q3 62 13 49Q13 32 29 26Q39 12 54 14Q67 3 80 3Z"/>
+  <circle cx="80" cy="80" r="65" fill="#A52F1D"/>
+  <circle cx="80" cy="80" r="60" fill="none" stroke="#F9D796" stroke-width="1.5"/>
+  <g fill="#F9D796">
+    <path d="M36 60C44 61 48 66 53 74C48 59 43 54 34 49C46 45 56 52 64 65C61 55 56 48 49 44C62 41 73 54 77 66C81 62 84 55 84 47C85 35 96 31 107 36Q115 39 117 47L127 52L116 57C115 72 115 86 103 95C87 107 64 104 53 93C46 86 44 75 36 60Z"/>
+    <path d="M87 35C82 30 84 26 87 24Q92 25 95 30Q94 20 99 18Q105 20 104 29Q110 22 114 26Q116 32 109 36Z"/>
+    <path d="M110 60Q119 61 119 68Q116 73 111 68Z"/>
+    <path d="m49 104 2.3 3.3 3.9 1.4-3.9 1.5-2.3 3.3-2.2-3.3-4-1.5 4-1.4zm64 0 2.3 3.3 3.9 1.4-3.9 1.5-2.3 3.3-2.2-3.3-4-1.5 4-1.4z"/>
+  </g>
+  <path fill="#A52F1D" d="M58 72C68 77 79 78 99 64Q96 83 83 92Q68 100 58 72Z"/>
+  <path d="M65 77Q79 87 93 73" fill="none" stroke="#F9D796" stroke-width="2.6" stroke-linecap="round"/>
+  <circle cx="106" cy="45" r="3.2" fill="#462D21"/>
+  <g transform="translate(0 2)" fill="none" stroke="#F9D796" stroke-width="4.8" stroke-linecap="square" stroke-linejoin="round">
+    <path d="M60 115C48 110 47 131 60 126M67 113V128M77 113V128M67 120.5H77M85 113V128M94 113V128M104 113L95 121L104 128"/>
+  </g>
+</svg>
