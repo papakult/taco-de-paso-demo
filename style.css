@@ -104,5 +104,17 @@ button.nutrition-trigger{display:block;position:relative;width:100%;padding:0;bo
 .print-preview button,.print-preview footer a{background:transparent;color:#19372c;border:1px solid #ab9e87;border-radius:2rem;min-height:44px;padding:.42rem .85rem;font-size:.9rem}
 .print-preview footer a{display:inline-flex;align-items:center;text-decoration:none;background:#19372c;color:white;font-weight:bold}
 body:has(.print-preview[open]),body:has(.nutrition-panel[open]){overflow:hidden}
+.source-album{padding:1.2rem 0 1.5rem;margin:0 0 1.2rem;border-bottom:1px solid var(--menu-rule)}
+.source-album header h3{font:400 clamp(1.65rem,4vw,2.8rem)/1.1 "DM Serif",Georgia,serif}.source-album header p{color:var(--muted);font-size:.9rem}
+.album-photos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin:.8rem 0}
+.album-photos button{padding:0;display:block;border:0;text-align:left;background:none;color:var(--text);border-radius:0}
+.album-photos button[hidden]{display:none}.album-photos img{width:100%;height:auto;aspect-ratio:1;object-fit:cover}
+.album-photos button span{display:block;padding:.45rem 0}.album-photos small{color:var(--muted);font-variant-numeric:tabular-nums}
+.album-toggle,.album-modal button{background:#244735;color:#fff5dc;border:0;min-height:44px;border-radius:1.4rem}
+.album-modal{margin:auto;background:#fff7e7;color:#20372b;width:min(500px,95vw);max-height:94dvh;padding:.8rem;border:0;border-radius:10px}
+.album-modal::backdrop{background:#11251ce0}.album-modal img{width:100%;height:min(57dvh,500px);object-fit:contain}
+.album-modal form,.album-modal footer{display:flex;justify-content:flex-end}.album-modal footer{justify-content:space-between}.album-modal p{text-align:center;font-weight:bold}
+@media(max-width:620px){.album-photos{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}.album-photos button span{font-size:.83rem}}
+.album-contact{margin-top:1rem;font-size:.92rem;color:var(--muted)}.album-contact summary{cursor:pointer;width:fit-content;padding:.25rem 0}.album-contact img{width:min(100%,300px);height:auto}
 
 .public-demo .store-demo{display:none}.public-demo .demo-message{padding:.65rem 1rem;background:#e7d8b5;color:#243a2e;text-align:center;font-size:.83rem}.public-demo .store-top nav{gap:clamp(.5rem,1.8vw,1.6rem)}.public-demo .store-top nav a{white-space:nowrap}@media(max-width:380px){.public-demo .store-wordmark{font-size:1.28rem}.public-demo .store-top nav a{font-size:.72rem}}

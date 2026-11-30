@@ -1,3 +1,47 @@
+function setupPhotoAlbum(album) {
+  if (!album?.photos?.length) return;
+  const area = app.querySelector('.dish-area');
+  const section = document.createElement('section');
+  section.className = 'source-album';
+  section.setAttribute('aria-labelledby','album-heading');
+  const photos = album.photos;
+  section.innerHTML = `<header><div><h3 id="album-heading">${escape(album.name)}</h3><p>Fotos del menú en la ventanilla · ${photos.length} fotos</p></div></header>
+    <div id="album-photos" class="album-photos">${photos.map((photo,i)=>`<button type="button" data-photo-index="${i}" aria-haspopup="dialog" ${i>=4?'hidden':''}>
+      <img src="${escape(album.base+'thumb-'+photo.file)}" alt="" loading="lazy" width="325" height="420">
+      <span><small>${String(i+1).padStart(2,'0')}</small> ${escape(photo.caption)}</span></button>`).join('')}</div>
+    <button type="button" class="album-toggle" aria-expanded="false" aria-controls="album-photos">Ver las ${photos.length} fotos</button>
+    ${album.contactPhoto ? `<details class="album-contact"><summary>Contacto de ${escape(album.name)}</summary><p>Servicio de taquizas y pedidos por teléfono.</p><img loading="lazy" src="${escape(album.base+album.contactPhoto)}" alt="El Jefe Tacos, teléfono para pedidos: 323-350-3994"></details>` : ''}`;
+  area.querySelector('h2').after(section);
+  const panel=document.createElement('dialog');
+  panel.className='album-modal';
+  panel.setAttribute('aria-labelledby','album-caption');
+  panel.innerHTML='<form method="dialog"><button autofocus>× Cerrar</button></form><img alt=""><p id="album-caption" aria-live="polite"></p><footer><button data-step="-1">Anterior</button><button data-step="1">Siguiente</button></footer>';
+  document.body.append(panel);
+  let active=0;
+  function show(index) {
+    active=index;
+    const photo=photos[index];
+    panel.querySelector('img').src=album.base+photo.file;
+    panel.querySelector('p').textContent=(index+1)+' / '+photos.length+' · '+photo.caption;
+    panel.querySelector('[data-step="-1"]').disabled=index===0;
+    panel.querySelector('[data-step="1"]').disabled=index===photos.length-1;
+  }
+  const trigger=section.querySelector('.album-toggle');
+  trigger.onclick=()=>{
+    const expand=trigger.getAttribute('aria-expanded')==='false';
+    section.querySelectorAll('[data-photo-index]').forEach((btn,i)=>{btn.hidden=!expand&&i>=4;});
+    trigger.setAttribute('aria-expanded',String(expand));
+    trigger.textContent=expand?'Ver menos fotos':'Ver las '+photos.length+' fotos';
+    if(!expand)section.scrollIntoView({block:'start'});
+  };
+  section.querySelector('.album-photos').onclick=e=>{
+    const btn=e.target.closest('[data-photo-index]');if(!btn)return;
+    show(Number(btn.dataset.photoIndex));panel.showModal();
+  };
+  panel.onclick=e=>{const b=e.target.closest('[data-step]');if(b)show(active+Number(b.dataset.step));else closeOnBackdrop(e);};
+  panel.onkeydown=e=>{const step=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(step){e.preventDefault();show(Math.max(0,Math.min(photos.length-1,active+step)));}};
+}
+
 function setupPrintPreview(config) {
   const links = [...document.querySelectorAll('a[href*="menu-a4.pdf"]')];
   if (!links.length) return;
@@ -42,7 +86,7 @@ const image = (src, alt, className = '') => src
   : `<div class="photo-placeholder ${className}" aria-hidden="true"></div>`;
 
 async function api(path, data) {
-  const response = await fetch('./sample.json?v=6', {cache:'no-store'});
+  const response = await fetch('./sample.json?v=7', {cache:'no-store'});
   if (!response.ok) throw new Error('No se pudo abrir el menú.');
   const menu = await response.json();
   if (path === 'menu') return menu;
@@ -59,7 +103,7 @@ function storefront(config, compact = false) {
   const categories = [...new Set(config.dishes.map(categoryOf))];
   const mainId = compact ? 'preview-items' : 'menu-items';
   return `<article class="store theme-${config.theme} ${compact ? 'compact' : ''}">
-    <div class="store-top"><a href="./" class="store-wordmark">${config.logo ? image(config.logo, '', 'tenant-logo') : ''}<span class="tenant-name">${title}</span></a>${compact ? '<span>Vista previa</span>' : '<nav aria-label="Sitio"><a href="#menu-items">Menú</a><a href="./menu-a4.pdf?v=6">PDF</a><a class="tv-link" href="./tv.html">TV</a></nav><span class="store-demo">Demostración</span>'}</div>
+    <div class="store-top"><a href="./" class="store-wordmark">${config.logo ? image(config.logo, '', 'tenant-logo') : ''}<span class="tenant-name">${title}</span></a>${compact ? '<span>Vista previa</span>' : '<nav aria-label="Sitio"><a href="#menu-items">Menú</a><a href="./menu-a4.pdf?v=7">PDF</a><a class="tv-link" href="./tv.html">TV</a></nav><span class="store-demo">Demostración</span>'}</div>
     <div class="store-hero"><div class="store-copy">
       <p class="store-location">${escape(config.location)}</p><h${compact ? '3' : '1'}>${escape(config.headline)}</h${compact ? '3' : '1'}>
       ${compact ? '' : '<p class="pickup-line">Pide desde el cel y recoge en la ventanilla.</p><a class="button gold" href="#menu-items">Ver el menú <span aria-hidden="true">↓</span></a>'}
@@ -75,7 +119,7 @@ function storefront(config, compact = false) {
       </div></article>`).join('')}</div>
     </section>
     ${compact ? '' : `<section class="pickup-panel"><div><h2>En la ventanilla</h2><p>${escape(config.location)}</p><p>${escape(config.hours)}</p></div>
-      <div class="pickup-actions"><a href="./menu-a4.pdf?v=6">Menú en PDF</a><a href="./tv.html">Menú para TV</a></div></section>`}
+      <div class="pickup-actions"><a href="./menu-a4.pdf?v=7">Menú en PDF</a><a href="./tv.html">Menú para TV</a></div></section>`}
     <footer class="store-footer"><b>${title}</b><span>Menú de muestra · Fotos y precios ilustrativos</span></footer>
   </article>`;
 }
@@ -96,6 +140,7 @@ async function menu() {
     <dialog id="cart" class="cart" aria-labelledby="cart-title"><div class="cart-head"><h2 id="cart-title">Tu pedido</h2><button class="plain" id="close-cart">Cerrar</button></div>
     <div id="cart-content"></div><p id="cart-status" role="status"></p><button id="reload-menu" class="secondary" hidden>Actualizar menú</button></dialog>`;
   document.querySelector('#nutrition').addEventListener('click', closeOnBackdrop);
+  setupPhotoAlbum(config.photoAlbum);
   setupPrintPreview(config);
   const quantities = {};
   let request = null;
