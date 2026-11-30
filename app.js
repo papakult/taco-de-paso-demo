@@ -12,7 +12,7 @@ function setupPrintPreview(config) {
   for (let i = 0; i < config.dishes.length; i += 2) {
     const page = pages.length + 1;
     const names = config.dishes.slice(i, i + 2).map(d => escape(d.name) + ', ' + money(d.price)).join('. ');
-    pages.push(`<figure><img loading="lazy" width="827" height="1170" src="./assets/print/menu-${page}.jpg" alt="Página ${page}. ${names}"></figure>`);
+    pages.push(`<figure><img loading="lazy" width="827" height="1170" src="./assets/print/menu-${page}.jpg?v=10" alt="Página ${page}. ${names}"></figure>`);
   }
   panel.innerHTML = `<header><div><h2 id="print-preview-title">Menú en PDF</h2><small>${pages.length} páginas · A4</small></div>
     <form method="dialog"><button type="submit" autofocus><span aria-hidden="true">×</span> Cerrar</button></form></header>
@@ -53,8 +53,9 @@ async function api(path, data) {
     const error=new Error('El menú cambió o está sin conexión. Actualiza y revisa los precios.');
     error.status=409; throw error;
   }
-  const id = crypto.randomUUID().split('-')[0].toUpperCase();
-  return {id};
+  const res=await fetch(ownerURL+'/api/demo-order',{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,revision:menu.serverRevision}),signal:AbortSignal.timeout(12000)});
+  if(!res.ok){const error=new Error((await res.json()).error||'No se pudo registrar el pedido. Vuelve a intentar.');error.status=res.status;throw error}
+  return await res.json();
 }
 
 const categoryNames = {tacos:'Tacos',quesadillas:'Quesadillas',bebidas:'Bebidas',burritos:'Burritos',antojitos:'Antojitos',platos:'Platos y combos',tortas:'Tortas y cemitas',otros:'Más del menú'};
@@ -65,7 +66,7 @@ function storefront(config, compact = false) {
   const categories = [...new Set(config.dishes.map(categoryOf))];
   const mainId = compact ? 'preview-items' : 'menu-items';
   return `<article class="store theme-${config.theme} ${compact ? 'compact' : ''}">
-    <div class="store-top"><a href="./" class="store-wordmark">${config.logo ? image(config.logo, '', 'tenant-logo') : ''}<span class="tenant-name">${title}</span></a>${compact ? '<span>Vista previa</span>' : '<nav aria-label="Sitio"><a href="#menu-items">Menú</a><a href="./menu-a4.pdf?v=8">PDF</a><a class="tv-link" href="./tv.html">TV</a></nav><span class="store-demo">Demostración</span>'}</div>
+    <div class="store-top"><a href="./" class="store-wordmark">${config.logo ? image(config.logo, '', 'tenant-logo') : ''}<span class="tenant-name">${title}</span></a>${compact ? '<span>Vista previa</span>' : '<nav aria-label="Sitio"><a href="#menu-items">Menú</a><a href="./menu-a4.pdf?v=10">PDF</a><a class="tv-link" href="./tv.html">TV</a></nav><span class="store-demo">Demostración</span>'}</div>
     <div class="store-hero"><div class="store-copy">
       <p class="store-location">${escape(config.location)}</p><h${compact ? '3' : '1'}>${escape(config.headline)}</h${compact ? '3' : '1'}>
       ${compact ? '' : '<p class="pickup-line">Pide desde el cel y recoge en la ventanilla.</p><a class="button gold" href="#menu-items">Ver el menú <span aria-hidden="true">↓</span></a>'}
@@ -75,16 +76,16 @@ function storefront(config, compact = false) {
       ${config.dishes.some(d => d.number) ? '<p class="catalog-note">Catálogo de muestra. Fotos ilustrativas y precios de prueba en USD. Toca una foto para ver los valores por porción.</p>' : ''}
       ${compact ? '' : `<div class="filter-row" aria-label="Filtrar el menú"><button type="button" data-filter="all" aria-pressed="true">Todo</button>${categories.map(c=>`<button type="button" data-filter="${c}" aria-pressed="false">${categoryNames[c]||'Otros'}</button>`).join('')}</div>`}
       <div class="grid menu-grid">${config.dishes.map(dish => `<article class="dish" data-category="${categoryOf(dish)}">
-        ${compact || !dish.nutrition ? `<div class="dish-picture">${image(dish.photo, dish.name)}</div>` : `<button type="button" class="dish-picture nutrition-trigger" data-nutrition="${escape(dish.id)}" aria-haspopup="dialog" aria-label="Ver información nutricional de ${escape(dish.name)}">${image(dish.photo, '')}<span>Ver nutrición</span></button>`}<div class="dish-content">${dish.number ? `<small class="catalog-source">El Jefe Tacos · ${escape(dish.number)}</small>` : '<small class="catalog-source">Taco de Paso</small>'}<div class="dish-topline">
+        ${compact || !dish.nutrition ? `<div class="dish-picture">${image(dish.photo, dish.name)}</div>` : `<button type="button" class="dish-picture nutrition-trigger" data-nutrition="${escape(dish.id)}" aria-haspopup="dialog" aria-label="Ver información nutricional de ${escape(dish.name)}">${image(dish.photo, '')}<span>Ver nutrición</span></button>`}<div class="dish-content">${dish.number ? `<small class="catalog-source">${dish.number.startsWith('EJ-')?'El Jefe Tacos':title} · ${escape(dish.number)}</small>` : '<small class="catalog-source">Taco de Paso</small>'}<div class="dish-topline">
         <h${compact ? '5' : '3'}>${escape(dish.name)}</h${compact ? '5' : '3'}><strong class="dish-price">${money(dish.price)}</strong></div>
         <p>${escape(dish.description)}</p><div class="dish-foot">
         ${compact ? '' : `<button data-add="${dish.id}" aria-label="Agregar ${escape(dish.name)}"><span aria-hidden="true">+</span> Agregar</button>`}</div>
       </div></article>`).join('')}</div>
     </section>
     ${compact ? '' : `<section class="pickup-panel"><div><h2>En la ventanilla</h2><p>${escape(config.location)}</p><p>${escape(config.hours)}</p></div>
-      <div class="pickup-actions"><a href="./menu-a4.pdf?v=8">Menú en PDF</a><a href="./tv.html">Menú para TV</a></div></section>`}
+      <div class="pickup-actions"><a href="./menu-a4.pdf?v=10">Menú en PDF</a><a href="./tv.html">Menú para TV</a></div></section>`}
     ${!compact && config.contactSign ? `<details class="contact-sign"><summary>Contacto de El Jefe Tacos</summary><img loading="lazy" src="${escape(config.contactSign)}" alt="Teléfono de pedidos de El Jefe Tacos en su letrero"></details>` : ''}
-    <footer class="store-footer"><b>${title}</b><span>Menú de muestra · Fotos y precios ilustrativos</span></footer>
+    <footer class="store-footer"><div class="footer-location">${config.logo ? image(config.logo,'','tenant-logo') : ''}<div><b>${title}</b><p>${escape(config.location)}</p></div></div><span>Menú de muestra · Fotos y precios ilustrativos</span></footer>
   </article>`;
 }
 
@@ -112,7 +113,7 @@ async function menu() {
   if(config.locationPhotos?.length){
     const gallery=document.createElement('div');gallery.className='location-photos';
     for(const src of config.locationPhotos){const img=new Image();img.src=src;img.alt='Ubicación de la ventanilla';gallery.append(img)}
-    app.querySelector('.pickup-panel').after(gallery);
+    app.querySelector('.footer-location').after(gallery);
   }
   const ownerLink=document.createElement('a');ownerLink.href=ownerURL;ownerLink.textContent='Panel del dueño';
   app.querySelector('.store-footer').append(ownerLink);
@@ -167,7 +168,7 @@ async function menu() {
         <p class="portion">Por porción · ${escape(info.portion)}</p>
         <div class="energy"><span>Calorías</span><strong>${info.kcal} <small>kcal</small></strong></div>
         <dl>${nutrients.map(([label, grams]) => `<div><dt>${label}</dt><dd>${grams} g</dd></div>`).join('')}</dl>
-        <p class="nutrition-note">${dish.number ? 'Estimación para una porción de referencia, calculada con ingredientes de USDA FoodData Central. La receta y el tamaño de la porción de El Jefe pueden variar.' : 'Valores de ejemplo por porción. La receta del food truck puede variar.'}</p>`;
+        <p class="nutrition-note">${dish.number?.startsWith('EJ-') ? 'Estimación para una porción de referencia, calculada con ingredientes de USDA FoodData Central. La receta y el tamaño de la porción de El Jefe pueden variar.' : 'Valores de ejemplo por porción. La receta del food truck puede variar.'}</p>`;
       document.querySelector('#nutrition').showModal();
       return;
     }

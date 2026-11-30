@@ -1,4 +1,4 @@
 # Taco de Paso
-[Abrir el menú de demostración](https://papakult.github.io/taco-de-paso-demo/?v=8#menu-items)
+[Abrir el menú de demostración](https://papakult.github.io/taco-de-paso-demo/?v=10#menu-items)
 
-Public review build for the Food Truck Web Studio demo. Open index.html via HTTP. It shows a sample food truck menu, a local checkout simulation, a sample A4 PDF, and a 16:9 TV display. Photos and prices are illustrative. No customer information, payments, or real orders are collected.
+Public review build for the Food Truck Web Studio demo. Open index.html via HTTP. It shows a sample food truck menu, a simulated checkout with test orders counted separately in the owner report, a sample A4 PDF, and a 16:9 TV display. Photos and prices are illustrative. No customer information, payments, or real orders are collected.

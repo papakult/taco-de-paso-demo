@@ -1,7 +1,7 @@
 'use strict';
 const ownerURL='https://taco-de-paso-menu-owner.zanystarling6.chatgpt.site';
 async function readLiveMenu(){
- const base=await fetch('./sample.json?v=8',{cache:'no-store'});
+ const base=await fetch('./sample.json?v=10',{cache:'no-store'});
  if(!base.ok)throw Error('No se pudo abrir el menú.');
  const menu=await base.json();
  const cache='taco-live-'+menu.revision;
@@ -17,12 +17,15 @@ async function readLiveMenu(){
  menu.syncNotice='No pudimos comprobar los precios actuales. Confírmalos en la ventanilla.';
  }
  if(update){
+ menu.serverRevision=update.revision;
  menu.revision+=':'+update.revision;
  menu.updated=update.revision!=='initial';
+ if(Array.isArray(update.dishes))menu.dishes=update.dishes;
+ if(update.address)menu.location=update.address;
  for(const dish of menu.dishes)if(Object.hasOwn(update.prices,dish.id))dish.price=update.prices[dish.id];
  if(update.logo!==null)menu.logo=update.logo;
  if(update.photos.length)menu.hero=update.photos[0];
- menu.locationPhotos=update.photos.slice(1);
+ menu.locationPhotos=update.photos;
  }
  return menu;
 }

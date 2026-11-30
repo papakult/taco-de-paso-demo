@@ -21,7 +21,7 @@ function update() {
   frame.innerHTML = `<header class="tv-heading"><div class="tv-tenant">${config.logo ? `<img class="tenant-logo" src="${esc(config.logo)}" alt="">` : ''}<div><p>${esc(config.location)}</p><h1>${esc(config.name)}</h1></div></div><div class="tv-menu-title">Menú</div></header>
     <div class="tv-grid">${items.map(dish=>`<article class="tv-dish">
         ${dish.photo ? `<img src="${esc(dish.photo)}" alt="">` : '<div class="tv-no-photo"></div>'}
-        <div>${dish.number ? `<small>El Jefe Tacos · ${esc(dish.number)}</small>` : ''}<h2>${esc(dish.name)}</h2><p>${esc(dish.description)}</p></div><strong>${usd.format(dish.price/100)}</strong></article>`).join('')}</div>
+        <div>${dish.number ? `<small>${dish.number.startsWith('EJ-')?'El Jefe Tacos':esc(config.name)} · ${esc(dish.number)}</small>` : ''}<h2>${esc(dish.name)}</h2><p>${esc(dish.description)}</p></div><strong>${usd.format(dish.price/100)}</strong></article>`).join('')}</div>
     <footer class="tv-footer"><div><b>Escanea para ver el menú</b><small>Menú de muestra · Precios en USD</small></div><img src="${qrSrc}" alt="Código QR del menú"></footer>`;
   track.hidden = pages < 2;
   pageText.textContent = `Página ${index+1} de ${pages}`;
