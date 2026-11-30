@@ -29,9 +29,8 @@ function update() {
 
 async function refresh() {
   try {
-    const reply=await fetch(source,{cache:'no-store'});
-    if(!reply.ok) throw new Error();
-    const next=await reply.json();
+    const next=await readLiveMenu();
+    status.textContent=next.syncNotice||'';
     if(!Array.isArray(next.dishes) || !next.dishes.length) throw new Error();
     if(next.revision===refreshed) return;
     config = next;

@@ -1,6 +1,10 @@
 function setupPrintPreview(config) {
   const links = [...document.querySelectorAll('a[href*="menu-a4.pdf"]')];
   if (!links.length) return;
+  if(config.updated || config.syncNotice){
+    for(const link of links)link.href='./print-live.html';
+    return;
+  }
   const panel = document.createElement('dialog');
   panel.className = 'print-preview';
   panel.setAttribute('aria-labelledby', 'print-preview-title');
@@ -42,11 +46,13 @@ const image = (src, alt, className = '') => src
   : `<div class="photo-placeholder ${className}" aria-hidden="true"></div>`;
 
 async function api(path, data) {
-  const response = await fetch('./sample.json?v=8', {cache:'no-store'});
-  if (!response.ok) throw new Error('No se pudo abrir el menú.');
-  const menu = await response.json();
+  const menu = await readLiveMenu();
   if (path === 'menu') return menu;
   if (path !== 'order' || !data) throw new Error('Operación de demo inválida.');
+  if (menu.syncNotice || data.revision!==menu.revision) {
+    const error=new Error('El menú cambió o está sin conexión. Actualiza y revisa los precios.');
+    error.status=409; throw error;
+  }
   const id = crypto.randomUUID().split('-')[0].toUpperCase();
   return {id};
 }
@@ -98,6 +104,18 @@ async function menu() {
     <dialog id="cart" class="cart" aria-labelledby="cart-title"><div class="cart-head"><h2 id="cart-title">Tu pedido</h2><button class="plain" id="close-cart">Cerrar</button></div>
     <div id="cart-content"></div><p id="cart-status" role="status"></p><button id="reload-menu" class="secondary" hidden>Actualizar menú</button></dialog>`;
   document.querySelector('#nutrition').addEventListener('click', closeOnBackdrop);
+  if(config.syncNotice) document.querySelector('.demo-message').textContent=config.syncNotice;
+  const watermark=config.logo;
+  if(watermark)for(const tile of app.querySelectorAll('.dish-picture')){
+    const img=document.createElement('img');img.src=watermark;img.alt='';img.className='truck-watermark';tile.append(img);
+  }
+  if(config.locationPhotos?.length){
+    const gallery=document.createElement('div');gallery.className='location-photos';
+    for(const src of config.locationPhotos){const img=new Image();img.src=src;img.alt='Ubicación de la ventanilla';gallery.append(img)}
+    app.querySelector('.pickup-panel').after(gallery);
+  }
+  const ownerLink=document.createElement('a');ownerLink.href=ownerURL;ownerLink.textContent='Panel del dueño';
+  app.querySelector('.store-footer').append(ownerLink);
   setupPrintPreview(config);
   const quantities = {};
   let request = null;
