@@ -12,7 +12,7 @@ const image = (src, alt, className = '') => src
   : `<div class="photo-placeholder ${className}" aria-hidden="true"></div>`;
 
 async function api(path, data) {
-  const response = await fetch('./sample.json', {cache:'no-store'});
+  const response = await fetch('./sample.json?v=3', {cache:'no-store'});
   if (!response.ok) throw new Error('No se pudo abrir el menú.');
   const menu = await response.json();
   if (path === 'menu') return menu;
@@ -21,28 +21,39 @@ async function api(path, data) {
   return {id};
 }
 
+const categoryNames = {tacos:'Tacos',quesadillas:'Quesadillas',bebidas:'Bebidas',otros:'Más del menú'};
+const categoryOf = dish => dish.category || ({tacos:'tacos',birria:'quesadillas',horchata:'bebidas'}[dish.id] || 'otros');
+
 function storefront(config, compact = false) {
   const title = escape(config.name);
+  const categories = [...new Set(config.dishes.map(categoryOf))];
+  const mainId = compact ? 'preview-items' : 'menu-items';
   return `<article class="store theme-${config.theme} ${compact ? 'compact' : ''}">
-    <div class="store-top"><a href="./" class="store-wordmark">${title}</a>${compact ? '<span>Vista previa</span>' : '<nav aria-label="Sitio"><a href="#menu-items">Menú</a><a href="./menu-a4.pdf">PDF</a><a class="tv-link" href="./tv.html">TV</a></nav><span class="store-demo">Demo · sin cobro</span>'}</div>
+    <div class="store-top"><a href="./" class="store-wordmark">${title}</a>${compact ? '<span>Vista previa</span>' : '<nav aria-label="Sitio"><a href="#menu-items">Menú</a><a href="./menu-a4.pdf">PDF</a><a class="tv-link" href="./tv.html">TV</a></nav><span class="store-demo">Demostración</span>'}</div>
     <div class="store-hero"><div class="store-copy">
       <p class="store-location">${escape(config.location)}</p><h${compact ? '3' : '1'}>${escape(config.headline)}</h${compact ? '3' : '1'}>
-      <p>${escape(config.hours)}</p>${compact ? '' : '<a class="button gold" href="#menu-items">Ver el menú</a>'}
-    </div>${image(config.hero, 'Foto del food truck', 'hero-photo')}</div>
-    <section class="dish-area" id="${compact ? 'preview-items' : 'menu-items'}"><h${compact ? '4' : '2'}>El menú</h${compact ? '4' : '2'}>
-      <div class="grid menu-grid">${config.dishes.map(dish => `<article class="dish">
-       ${image(dish.photo, dish.name)}<div class="dish-content"><h${compact ? '5' : '3'}>${escape(dish.name)}</h${compact ? '5' : '3'}>
-       <p>${escape(dish.description)}</p><div class="dish-foot"><strong>${money(dish.price)}</strong>
-       ${compact ? '' : `<button data-add="${dish.id}" aria-label="Agregar ${escape(dish.name)}">Agregar</button>`}</div>
+      ${compact ? '' : '<p class="pickup-line">Pide desde el cel y recoge en la ventanilla.</p><a class="button gold" href="#menu-items">Ver el menú <span aria-hidden="true">↓</span></a>'}
+    </div>${image(config.hero, 'Foto de portada del menú', 'hero-photo')}</div>
+    <section class="dish-area" id="${mainId}">
+      <h${compact ? '4' : '2'}>El menú</h${compact ? '4' : '2'}>
+      ${compact ? '' : `<div class="filter-row" aria-label="Filtrar el menú"><button type="button" data-filter="all" aria-pressed="true">Todo</button>${categories.map(c=>`<button type="button" data-filter="${c}" aria-pressed="false">${categoryNames[c]||'Otros'}</button>`).join('')}</div>`}
+      <div class="grid menu-grid">${config.dishes.map(dish => `<article class="dish" data-category="${categoryOf(dish)}">
+        <div class="dish-picture">${image(dish.photo, dish.name)}</div><div class="dish-content"><div class="dish-topline">
+        <h${compact ? '5' : '3'}>${escape(dish.name)}</h${compact ? '5' : '3'}><strong class="dish-price">${money(dish.price)}</strong></div>
+        <p>${escape(dish.description)}</p><div class="dish-foot">
+        ${compact ? '' : `<button data-add="${dish.id}" aria-label="Agregar ${escape(dish.name)}"><span aria-hidden="true">+</span> Agregar</button>`}</div>
       </div></article>`).join('')}</div>
-    </section><footer class="store-footer">Fotos y precios de muestra</footer>
+    </section>
+    ${compact ? '' : `<section class="pickup-panel"><div><h2>En la ventanilla</h2><p>${escape(config.location)}</p><p>${escape(config.hours)}</p></div>
+      <div class="pickup-actions"><a href="./menu-a4.pdf">Menú en PDF</a><a href="./tv.html">Menú para TV</a></div></section>`}
+    <footer class="store-footer"><b>${title}</b><span>Menú de muestra · Fotos y precios ilustrativos</span></footer>
   </article>`;
 }
 
 async function menu() {
   const config = await api('menu');
   document.title = config.name + ' | Menú';
-  app.innerHTML = '<p class="demo-message">Demo pública. El pedido se simula en este navegador.</p>' + storefront(config) + `<div class="fixed-cart"><button id="cart-open">${icon('shopping-bag')} <span>Mi pedido</span><b id="count">0</b><strong id="cart-value">$0.00</strong></button></div>
+  app.innerHTML = '<p class="demo-message">Demo pública · Los pedidos se simulan.</p>' + storefront(config) + `<div class="fixed-cart"><button id="cart-open">${icon('shopping-bag')} <span>Mi pedido</span><b id="count">0</b><strong id="cart-value">$0.00</strong></button></div>
     <div id="menu-feedback" class="screen-reader-only" role="status"></div>
     <dialog id="cart" class="cart" aria-labelledby="cart-title"><div class="cart-head"><h2 id="cart-title">Tu pedido</h2><button class="plain" id="close-cart">Cerrar</button></div>
     <div id="cart-content"></div><p id="cart-status" role="status"></p><button id="reload-menu" class="secondary" hidden>Actualizar menú</button></dialog>`;
@@ -88,7 +99,20 @@ async function menu() {
   app.addEventListener('click', async event => {
     const button = event.target.closest('button');
     if (!button) return;
-    if (button.dataset.add) change(button.dataset.add, 1);
+    if (button.dataset.filter) {
+      app.querySelectorAll('[data-filter]').forEach(filter => filter.setAttribute('aria-pressed', String(filter===button)));
+      app.querySelectorAll('[data-category]').forEach(dish => {dish.hidden = button.dataset.filter!=='all' && dish.dataset.category!==button.dataset.filter;});
+    }
+    if (button.dataset.add && !busy) {
+      change(button.dataset.add, 1);
+      button.classList.add('added');
+      button.innerHTML = `<span aria-hidden="true">✓</span> Agregado`;
+      if (button.resetLabel) clearTimeout(button.resetLabel);
+      button.resetLabel = setTimeout(() => {
+        button.classList.remove('added');
+        button.innerHTML = '<span aria-hidden="true">+</span> Agregar';
+      }, 850);
+    }
     if (button.dataset.qty) change(button.dataset.qty, Number(button.dataset.delta));
     if (button.id === 'cart-open') dialog.showModal();
     if (button.id === 'reload-menu') location.reload();
