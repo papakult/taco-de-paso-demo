@@ -33,6 +33,7 @@ const guestLanguage = (() => {
     'En la ventanilla':['Pickup window','Окно выдачи','取餐窗口','픽업 창구'],
     'Horario por confirmar.':['Hours to be confirmed.','Часы работы уточняются.','营业时间待确认。','영업시간 확인 중입니다.'],
     'Menú en PDF':['PDF menu','Меню в PDF','PDF 菜单','PDF 메뉴'],
+    'Formatos del menú':['Menu formats','Форматы меню'],
     'Menú para TV':['TV menu','Меню для ТВ','电视菜单','TV 메뉴'],
     'Órdenes por teléfono':['Phone orders','Заказы по телефону','电话订餐','전화 주문'],
     'Servicio de taquizas':['Taco catering','Кейтеринг с тако','塔可餐饮服务','타코 케이터링'],

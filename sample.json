@@ -12,7 +12,7 @@
   ],
   "logo": "./assets/visit/el-jefe-logo.webp",
   "orderPhone": "323.350.3994",
-  "revision": "public-demo-17",
+  "revision": "public-demo-18",
   "dishes": [
     {"id": "ej-aguas","number": "EJ-01","name": "Agua Fresca","description": "Bebida de fruta sobre hielo. La porción de ejemplo es de piña.","category": "bebidas","price": 400,"photo": "./assets/visit/aguas-studio.webp", "legacyPhoto": "./assets/jefe-studio/aguas.jpg","nutrition": {"protein": 0,"fat": 0,"carbs": 32,"kcal": 130,"portion": "1 vaso (471 g)"},"displayNumber": 1},
     {"id": "ej-cemita","number": "EJ-02","name": "Cemita","description": "Pan de ajonjolí con carne, aguacate y queso.","category": "tortas","price": 1200,"photo": "./assets/jefe-studio/cemita.jpg","nutrition": {"protein": 38,"fat": 20,"carbs": 52,"kcal": 545,"portion": "1 cemita (256 g)"},"displayNumber": 2,"ingredients": ["Pan con ajonjolí","Carne","Aguacate","Queso"],"paperPhoto": "./assets/visit/cemita-paper.webp"},
@@ -48,7 +48,7 @@
     {"id": "elote","name": "Esquites","description": "Elote en vaso con queso cotija, chile, mayonesa y limón.","price": 550,"photo": "./assets/elote.jpg","category": "antojitos","nutrition": {"portion": "1 vaso (160 g)","protein": 7,"fat": 13,"carbs": 28,"kcal": 257},"number": "TD-08","displayNumber": 32,"ingredients": ["Elote","Queso cotija","Chile","Mayonesa","Limón"],"paperPhoto": "./assets/visit/elote-paper.webp"},
     {"id": "horchata","name": "Horchata De La Casa","description": "Horchata fría con canela. Vaso de 16 oz.","price": 450,"photo": "./assets/visit/horchata-studio.webp", "legacyPhoto": "./assets/horchata.jpg","category": "bebidas","nutrition": {"portion": "1 vaso (16 fl oz)","protein": 3,"fat": 4,"carbs": 48,"kcal": 240},"number": "TD-09","displayNumber": 33},
     {"id": "jamaica","name": "Agua De Jamaica","description": "Agua fresca de flor de jamaica con hielo.","price": 400,"photo": "./assets/visit/jamaica-studio.webp", "legacyPhoto": "./assets/jamaica.jpg","category": "bebidas","nutrition": {"portion": "1 vaso (16 fl oz)","protein": 0,"fat": 0,"carbs": 26,"kcal": 104},"number": "TD-10","displayNumber": 34},
-    {"id": "ej-champurrado-chocolate","number": "EJ-25","name": "Champurrado De Chocolate","description": "Bebida caliente sabor a chocolate. Vaso de 16 fl oz.","price": 450,"photo": "./assets/visit/champurrado.jpg","paperPhoto": "./assets/visit/champurrado-cutout.webp","category": "bebidas","displayNumber": 35},
-    {"id": "ej-champurrado-vainilla","number": "EJ-26","name": "Champurrado De Vainilla","description": "Bebida caliente sabor a vainilla. Vaso de 16 fl oz.","price": 450,"photo": "./assets/visit/champurrado.jpg","paperPhoto": "./assets/visit/champurrado-cutout.webp","category": "bebidas","displayNumber": 36}
+    {"id": "ej-champurrado-chocolate","number": "EJ-25","name": "Champurrado de chocolate","description": "Bebida caliente sabor a chocolate. Vaso de 16 fl oz.","price": 450,"photo": "./assets/visit/champurrado.jpg","paperPhoto": "./assets/visit/champurrado-cutout.webp","category": "bebidas","displayNumber": 35},
+    {"id": "ej-champurrado-vainilla","number": "EJ-26","name": "Champurrado de vainilla","description": "Bebida caliente sabor a vainilla. Vaso de 16 fl oz.","price": 450,"photo": "./assets/visit/champurrado.jpg","paperPhoto": "./assets/visit/champurrado-cutout.webp","category": "bebidas","displayNumber": 36}
   ]
 }

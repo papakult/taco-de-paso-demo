@@ -12,7 +12,7 @@ function setupPrintPreview(config) {
   for (let i = 0; i < config.dishes.length; i += printPageSize) {
     const page = pages.length + 1;
     const names = config.dishes.slice(i, i + printPageSize).map(d => escape(d.name) + ', ' + money(d.price)).join('. ');
-    pages.push(`<figure><img loading="lazy" width="827" height="1170" src="./assets/print/menu-${page}.jpg?v=19" alt="${gt('Página {n}',{n:page})}. ${names}"></figure>`);
+    pages.push(`<figure><img loading="lazy" width="827" height="1170" src="./assets/print/menu-${page}.jpg?v=20" alt="${gt('Página {n}',{n:page})}. ${names}"></figure>`);
   }
   panel.innerHTML = `<header><div><h2 id="print-preview-title">${gt('Menú en PDF')}</h2><small>${gt('{n} páginas · A4',{n:pages.length})}</small></div>
     <form method="dialog"><button type="submit" autofocus><span aria-hidden="true">×</span> ${gt('Cerrar')}</button></form></header>
@@ -105,14 +105,14 @@ function cover(config) {
   }
   if (slides.length < 2 && !dishes.length) return image(locationPhotos[0], gt('Foto de portada del menú'), 'hero-photo');
   const hasControls = slides.length > 1;
-  return `<div class="cover-gallery" aria-label="${gt('Fotos de portada')}">
+  return `<div class="cover-gallery${hasControls ? ' has-controls' : ''}" aria-label="${gt('Fotos de portada')}">
     <div class="cover-track"${hasControls ? ' tabindex="0"' : ''}>${slides.map(({src,dish}, i) => {
       const state = i ? ' aria-hidden="true" inert' : ' aria-hidden="false"';
       const css = 'cover-slide' + (i ? '' : ' is-active');
       const photo = `<img class="hero-photo" src="${escape(src)}" alt="${dish ? '' : gt('Foto de portada {n}',{n:i+1})}" fetchpriority="${i ? 'low' : 'high'}">`;
       if (!dish) return `<div class="${css}"${state}>${photo}</div>`;
       return `<button class="${css} cover-dish" type="button" data-cover-dish="${escape(dish.id)}" aria-haspopup="dialog" aria-label="${escape(gt('Ver detalles de {name}',{name:dish.name}))}"${state}>
-        ${photo}<span class="cover-dish-label"><strong>${escape(dish.name)}</strong><span>${gt('Ver detalles')} <span aria-hidden="true">›</span></span></span>
+        <span class="cover-dish-label"><strong>${escape(dish.name)}</strong><span>${gt('Ver detalles')} <span aria-hidden="true">›</span></span></span>${photo}
       </button>`;
     }).join('')}</div>
     ${hasControls ? `<div class="cover-controls"><button data-cover="-1" aria-label="${gt('Foto anterior')}">‹</button>
@@ -128,6 +128,30 @@ function setupCover() {
   const indicator = gallery.querySelector('.cover-position');
   const pause = gallery.querySelector('.cover-pause');
   if (!pause) return;
+  const controls = gallery.querySelector('.cover-controls');
+  const cartBar = app.querySelector('.fixed-cart');
+  const zoom = Number.parseFloat(getComputedStyle(app).zoom) || 1;
+  let cartOffset = 0;
+  let layoutFrame = 0;
+  const positionCart = () => {
+    layoutFrame = 0;
+    const rail = controls.getBoundingClientRect();
+    const cart = cartBar.getBoundingClientRect();
+    const top = cart.top + cartOffset;
+    const bottom = cart.bottom + cartOffset;
+    const overlaps = rail.left < cart.right && rail.right > cart.left && rail.top < bottom && rail.bottom > top;
+    const photo = track.getBoundingClientRect();
+    cartBar.toggleAttribute('data-over-cover', photo.left < cart.right && photo.right > cart.left && photo.top < bottom && rail.bottom > top);
+    cartOffset = overlaps ? bottom - rail.top + 8 : 0;
+    cartBar.style.setProperty('--cart-cover-offset', `${cartOffset / zoom}px`);
+  };
+  const queueLayout = () => { if (!layoutFrame) layoutFrame = requestAnimationFrame(positionCart); };
+  addEventListener('scroll', queueLayout, {passive:true});
+  addEventListener('resize', queueLayout);
+  const resize = new ResizeObserver(queueLayout);
+  resize.observe(gallery);
+  resize.observe(cartBar);
+  queueLayout();
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const hover = matchMedia('(any-hover: hover)');
   const slides = [...track.children];
@@ -137,18 +161,39 @@ function setupCover() {
   let playRequested = false;
   let touch;
   let suppressTouchClick = false;
+  let running = [];
+  const stopTransition = () => {
+    for (const animation of running) animation.cancel();
+    running = [];
+    track.querySelector('.is-leaving')?.classList.remove('is-leaving');
+  };
+  const translate = offset => `translateX(${offset}%)`;
+  const settle = (slide, frames, duration) => {
+    running.push(slide.animate(frames, {duration, easing:'cubic-bezier(.22,.72,.25,1)'}));
+  };
   const slideIndex = step => (index + step + count) % count;
-  const move = step => {
+  const move = (step, offset) => {
+    stopTransition();
     const next = slideIndex(step);
-    if (document.activeElement === slides[index]) track.focus({preventScroll:true});
-    slides[index].classList.remove('is-active');
-    slides[index].setAttribute('aria-hidden', 'true');
-    slides[index].inert = true;
+    const leaving = slides[index];
+    if (document.activeElement === leaving) track.focus({preventScroll:true});
+    leaving.classList.remove('is-active');
+    leaving.setAttribute('aria-hidden', 'true');
+    leaving.inert = true;
     slides[next].classList.add('is-active');
     slides[next].setAttribute('aria-hidden', 'false');
     slides[next].inert = false;
     index = next;
     indicator.textContent = `${index+1} / ${count}`;
+    if (reduced.matches) return;
+    leaving.classList.add('is-leaving');
+    if (offset === undefined) {
+      settle(leaving, [{opacity:1}, {opacity:0}], 620);
+    } else {
+      settle(leaving, [{opacity:1,transform:translate(offset)}, {opacity:1,transform:translate(-step*100)}], 300);
+      settle(slides[next], [{transform:translate(step*100+offset)}, {transform:translate(0)}], 300);
+    }
+    running[0].onfinish = () => leaving.classList.remove('is-leaving');
   };
   gallery.querySelectorAll('[data-cover]').forEach(button => button.addEventListener('click', () => move(Number(button.dataset.cover))));
   const syncPause = () => {
@@ -162,7 +207,7 @@ function setupCover() {
     syncPause();
   });
   pause.addEventListener('blur', () => { playRequested = false; });
-  reduced.addEventListener('change', event => { paused = event.matches; syncPause(); });
+  reduced.addEventListener('change', event => { stopTransition(); paused = event.matches; syncPause(); });
   track.addEventListener('keydown', event => {
     const step = {ArrowLeft: -1, ArrowRight: 1}[event.key];
     if (!step) return;
@@ -182,6 +227,7 @@ function setupCover() {
     const dy = event.clientY - touch.y;
     if (!touch.neighbor) {
       if (Math.abs(dx) < 8 || Math.abs(dx) <= Math.abs(dy)) return;
+      stopTransition();
       track.classList.add('is-dragging');
       if (event.isTrusted) track.setPointerCapture(event.pointerId);
     }
@@ -195,20 +241,27 @@ function setupCover() {
       touch.neighbor = neighbor;
       touch.step = step;
     }
-    const offset = Math.max(-100, Math.min(100, 100 * dx / touch.width));
-    track.style.setProperty('--cover-drag', `${offset}%`);
+    touch.offset = Math.max(-100, Math.min(100, 100 * dx / touch.width));
+    track.style.setProperty('--cover-drag', `${touch.offset}%`);
   });
   function finishTouch(event) {
     if (!touch || touch.id !== event.pointerId) return;
     const dx = event.clientX - touch.x;
     const switched = event.type === 'pointerup' && Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(event.clientY - touch.y);
+    const {neighbor, offset, step} = touch;
     suppressTouchClick = Boolean(touch.neighbor) || switched;
     touch.neighbor?.classList.remove('is-neighbor');
     touch.neighbor?.style.removeProperty('--cover-side');
     track.classList.remove('is-dragging');
     track.style.removeProperty('--cover-drag');
     touch = null;
-    if (switched) move(dx < 0 ? 1 : -1);
+    if (switched) {
+      const releaseStep = dx < 0 ? 1 : -1;
+      move(releaseStep, step === releaseStep ? offset : undefined);
+    } else if (neighbor && !reduced.matches) {
+      settle(slides[index], [{transform:translate(offset)}, {transform:translate(0)}], 260);
+      settle(neighbor, [{opacity:1,transform:translate(step*100+offset)}, {opacity:1,transform:translate(step*100)}], 260);
+    }
   }
   track.addEventListener('pointerup', finishTouch);
   track.addEventListener('pointercancel', finishTouch);
@@ -253,7 +306,7 @@ function storefront(config, compact = false) {
   const categories = [...new Set(config.dishes.map(categoryOf))];
   const mainId = compact ? 'preview-items' : 'menu-items';
   return `<article class="store theme-${config.theme} ${compact ? 'compact' : ''}">
-    <div class="store-top"><a href="#inicio" class="store-wordmark">${config.logo ? image(config.logo, '', 'tenant-logo') : ''}<span class="tenant-name">${title}</span></a>${compact ? `<span>${gt('Vista previa')}</span>` : `<nav aria-label="${gt('Sitio')}"><a href="#menu-items">${gt('Menú')}</a><a href="./menu-a4.pdf?v=19">PDF</a><a class="tv-link" href="${guestLanguage.link('./tv.html'+(config.preview?'?preview=1':''))}">TV</a><button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="${gt('Tema oscuro')}"><span aria-hidden="true">☾</span></button><label class="guest-language" title="${gt('Idioma')}"><span class="language-globe" aria-hidden="true"></span><select id="guest-language" aria-label="${gt('Idioma')}">${Object.entries(guestLanguage.names).map(([key,label])=>`<option value="${key}" ${key===guestLanguage.code?'selected':''}>${label}</option>`).join('')}</select></label></nav>`}</div>
+    <div class="store-top"><a href="#inicio" class="store-wordmark">${config.logo ? image(config.logo, '', 'tenant-logo') : ''}<span class="tenant-name">${title}</span></a>${compact ? `<span>${gt('Vista previa')}</span>` : `<nav aria-label="${gt('Sitio')}"><a href="#menu-items">${gt('Menú')}</a><a href="./menu-a4.pdf?v=20">PDF</a><a class="tv-link" href="${guestLanguage.link('./tv.html'+(config.preview?'?preview=1':''))}">TV</a><button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="${gt('Tema oscuro')}"><span aria-hidden="true">☾</span></button><label class="guest-language" title="${gt('Idioma')}"><span class="language-globe" aria-hidden="true"></span><select id="guest-language" aria-label="${gt('Idioma')}">${Object.entries(guestLanguage.names).map(([key,label])=>`<option value="${key}" ${key===guestLanguage.code?'selected':''}>${label}</option>`).join('')}</select></label></nav>`}</div>
     <div class="store-hero"><div class="store-copy">
       <div class="guest-local">
         <div class="guest-local-line">
@@ -270,14 +323,14 @@ function storefront(config, compact = false) {
       ${config.dishes.some(d => d.displayNumber) ? `<p class="catalog-note">${gt('Fotos ilustrativas.')}</p>` : ''}
       ${compact ? '' : `<div class="filter-row" aria-label="${gt('Filtrar el menú')}"><button type="button" data-filter="all" aria-pressed="true">${gt('Todo')}</button>${categories.map(c=>`<button type="button" data-filter="${c}" aria-pressed="false">${gt(categoryNames[c]||'Otros')}</button>`).join('')}</div>`}
       <div class="grid menu-grid">${config.dishes.map(dish => `<article class="dish" data-category="${categoryOf(dish)}">
-        ${compact ? `<div class="dish-picture">${image(dish.photo, dish.name, 'dish-photo')}</div>` : `<button type="button" class="dish-picture nutrition-trigger" data-nutrition="${escape(dish.id)}" aria-haspopup="dialog" aria-label="${escape(gt('Ver detalles de {name}',{name:dish.name}))}">${image(dish.photo, '', 'dish-photo')}<span>${gt(categoryOf(dish)==='bebidas' && dish.nutrition?'Ver nutrición':'Ver detalles')}</span></button>`}<div class="dish-content">${dish.displayNumber ? `<small class="catalog-source">#${dish.displayNumber}</small>` : ''}<div class="dish-topline">
-        <h${compact ? '5' : '3'}>${escape(dish.name)}</h${compact ? '5' : '3'}><strong class="dish-price">${money(dish.price)}</strong></div>
+        ${compact ? `<div class="dish-picture">${image(dish.photo, dish.name, 'dish-photo')}</div>` : `<button type="button" class="dish-picture nutrition-trigger" data-nutrition="${escape(dish.id)}" aria-haspopup="dialog" aria-label="${escape(gt('Ver detalles de {name}',{name:dish.name}))}">${image(dish.photo, '', 'dish-photo')}<span>${gt(categoryOf(dish)==='bebidas' && dish.nutrition?'Ver nutrición':'Ver detalles')}</span></button>`}<div class="dish-content"><div class="dish-topline">
+        <h${compact ? '5' : '3'}>${dish.displayNumber ? `<span class="catalog-source">#${escape(dish.displayNumber)}</span> ` : ''}${escape(dish.name)}</h${compact ? '5' : '3'}><strong class="dish-price">${money(dish.price)}</strong></div>
         <p>${escape(dish.description)}</p><div class="dish-foot">
         ${compact ? '' : `<button data-add="${escape(dish.id)}" aria-label="${escape(gt('Agregar al carrito: {name}',{name:dish.name}))}"><span aria-hidden="true">+</span> ${gt('Agregar al carrito')}</button>`}</div>
       </div></article>`).join('')}</div>
     </section>
     ${compact ? '' : `<section class="pickup-panel"><div><h2>${gt('En la ventanilla')}</h2><p>${escape(config.location)}</p><p>${escape(gt(config.hours))}</p></div>
-      <div class="pickup-actions"><a href="./menu-a4.pdf?v=19">${gt('Menú en PDF')}</a><a href="${guestLanguage.link('./tv.html'+(config.preview?'?preview=1':''))}">${gt('Menú para TV')}</a></div></section>`}
+      <nav class="pickup-actions" aria-label="${gt('Formatos del menú')}"><a href="./menu-a4.pdf?v=20">${gt('Menú en PDF')}</a><a href="${guestLanguage.link('./tv.html'+(config.preview?'?preview=1':''))}">${gt('Menú para TV')}</a></nav></section>`}
     ${compact ? '' : storeContact(config.orderPhone)}
     <footer class="store-footer"><div class="footer-location">${config.logo ? image(config.logo,'','tenant-logo') : ''}<div><b>${title}</b><p>${escape(config.location)}</p></div></div><a href="#inicio">${gt('Volver arriba')} ↑</a></footer>
   </article>`;
@@ -352,7 +405,9 @@ async function menu() {
   const reload = document.querySelector('#reload-menu');
   const getLines = () => config.dishes.filter(d => quantities[d.id] > 0);
   function render() {
-    count.textContent = Object.values(quantities).reduce((a,b)=>a+b,0);
+    const itemCount = Object.values(quantities).reduce((a,b)=>a+b,0);
+    count.textContent = itemCount;
+    count.toggleAttribute('data-empty', itemCount===0);
     const lines = getLines();
     const total = lines.reduce((sum,d) => sum + d.price * quantities[d.id], 0);
     cartValue.textContent = money(total);

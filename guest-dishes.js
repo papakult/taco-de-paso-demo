@@ -132,8 +132,9 @@ Limón|Lime|Лайм|青柠|라임`.trim().split('\n').map(line=>line.split('|')
     if(index<0||!value)return value;
     const units={vaso:['cup','стакан','杯','컵'],tacos:['tacos','тако','份塔可','개 타코'],
       porción:['serving','порция','份','인분'],piezas:['pieces','шт.','件','개'],
-      plato:['plate','блюдо','盘','접시'],combo:['combo','комбо','套','세트']};
-    return value.replace(/vaso|tacos|porción|piezas|plato|combo/g,unit=>units[unit][index]);
+      plato:['plate','блюдо','盘','접시'],combo:['combo','комбо','套','세트'],
+      'con guarnición':['with sides','с гарниром','配小菜','사이드 포함']};
+    return value.replace(/con guarnición|vaso|tacos|porción|piezas|plato|combo/g,unit=>units[unit][index]);
   };
   return translate;
 })();
