@@ -32,7 +32,7 @@
 .panel-login button { justify-self: center; }
 .price-sheet { max-width: 38rem; margin: 1.3rem auto; text-align: center; border-block: 1px solid #c8d1c6; padding: 0 0 .5rem; }
 .price-sheet p { max-width: 52ch; margin-inline: auto; }
-.cash-price-hint { text-align: center; }
+.cash-price-hint, .gallery-count { text-align: center; }
 .review input[data-price] { min-height: 44px; }
 .catalog-row img { object-fit: contain; background: transparent; }
 @media(max-width: 450px) { .actions > .primary { flex-grow: 0; } }

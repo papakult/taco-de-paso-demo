@@ -1,13 +1,13 @@
 import {money,pasteCashPrice,readPrice,updateCashPrice} from './cash-price.js?v=3';
-import {dishCount,language,selectLanguage,t} from './i18n.js?v=7';
+import {dishCount,language,selectLanguage,t} from './i18n.js?v=8';
 import {demoState,saveDemoState} from './demo-store.js?v=7';
 import {allDishes,dishPhoto,menuDishes} from './catalog-tools.js?v=5';
-import {catalogView} from './catalog-view.js?v=9';
+import {catalogView} from './catalog-view.js?v=10';
 import {packagingTeaser,packagingView} from './packaging.js?v=2';
 import {mountPackagingOrder} from './packaging-order.js?v=1';
-import {reportView,loadReport,saveSale} from './report-view.js?v=8';
+import {reportView,loadReport,saveSale} from './report-view.js?v=9';
 let base,options;
-import {pages,sheet,scan} from './sheet.js?v=7';
+import {pages,sheet,scan} from './sheet.js?v=8';
 const main=document.querySelector('#main'),paper=document.querySelector('#paper');
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let original,state,catalog,shop,sets,step=0,busy=false,manual=false;
@@ -16,6 +16,8 @@ const panelLogo=$('panel-logo');
 const brandName=$('panel-brand-name').textContent;
 const LOGIN_KEY='taco-preview-entered';
 const PACKAGING_STEP=5;
+const MAX_GALLERY_PHOTOS=10;
+const GALLERY_PHOTO_LENGTH=145000;
 const labels=['Fotos','Precios','Publicar','Catálogo','Reporte mensual','Platos con tu marca'];
 function notice(s,error=false){const n=$('note');if(n){n.textContent=s;n.className='status '+(error?'error':'ok')}}
 function basePrice(d){return original.prices[d.id]??d.price}
@@ -37,7 +39,7 @@ const input=(label,id,accept='image/*',camera=false,multiple=false)=>'<label cla
 function visual(){
  const photoList=state.photos.map((src,i)=>'<figure><img src="'+esc(src)+'" alt="'+t('Foto {number} de la ubicación',{number:i+1})+'"><button data-remove="'+i+'">'+t('Quitar foto {number}',{number:i+1})+'</button></figure>').join('');
  const logo=state.logo===null?imageURL(catalog.logo):state.logo;
- return ('<h1>'+t("Fotos de tu food truck")+'</h1><p>'+t("La primera foto va en la portada. Todas aparecen al pie del menú junto a la dirección.")+'</p><label>'+t("Dirección de la ventanilla")+' <input id="address" maxlength="240" value="')+esc(state.address)+'" placeholder="'+esc(base.location)+'"></label><div class="visuals">'+(photoList||'<figure><img src="'+esc(imageURL(catalog.hero))+('" alt="'+t("Portada actual")+'"></figure>'))+'</div><div class="tools">'+input(t('Tomar foto'),'photoCam','image/*',true)+input(t('Elegir fotos'),'photos','image/*',false,true)+('</div><h2>'+t("Tu logo")+'</h2><p>'+t("Aparece en las fotos de tus platillos y al pie del menú.")+'</p>')+(logo?'<img class="logopreview" src="'+esc(logo)+('" alt="'+t("Logo actual")+'">'):'')+'<div class="tools">'+input(t('Cambiar logo'),'logo')+(logo?('<button id="removeLogo">'+t("Quitar logo")+'</button>'):'')+'</div>';
+ return ('<h1>'+t("Fotos de tu food truck")+'</h1><p>'+t("Sube hasta 10 fotos. La primera se ve al abrir el menú y las demás van cambiando solas.")+'</p><label>'+t("Dirección de la ventanilla")+' <input id="address" maxlength="240" value="')+esc(state.address)+'" placeholder="'+esc(base.location)+'"></label><div class="visuals">'+(photoList||'<figure><img src="'+esc(imageURL(catalog.hero))+('" alt="'+t("Portada actual")+'"></figure>'))+'</div><div class="tools">'+input(t('Tomar foto'),'photoCam','image/*',true)+input(t('Elegir fotos'),'photos','image/*',false,true)+('</div><p class="gallery-count" role="status">'+t('{count} de {max} fotos',{count:state.photos.length,max:MAX_GALLERY_PHOTOS})+'</p><p class="gallery-count"><a href="https://taco-de-paso-menu-owner.zanystarling6.chatgpt.site/" target="_blank" rel="noopener">'+t('Abrir el panel para publicar fotos')+'</a></p><h2>'+t("Tu logo")+'</h2><p>'+t("Aparece en las fotos de tus platillos y al pie del menú.")+'</p>')+(logo?'<img class="logopreview" src="'+esc(logo)+('" alt="'+t("Logo actual")+'">'):'')+'<div class="tools">'+input(t('Cambiar logo'),'logo')+(logo?('<button id="removeLogo">'+t("Quitar logo")+'</button>'):'')+'</div>';
 }
 function table(){
  const visible=catalog.dishes.filter(d=>manual||rows.has(d.id));
@@ -69,14 +71,14 @@ function draw(msg='',error=false,refreshReport=true){
  if(step===PACKAGING_STEP)mountPackagingOrder($('packaging-order'),packaging,esc);
  if(step===4&&refreshReport)loadReport(esc);
 }
-async function prep(file,logo){
+async function prep(file,logo,maxLength=246000){
  if(file.size>24000000)throw Error(t('Elige una imagen de menos de 24 MB.'));
  const bmp=await createImageBitmap(file);
- try{for(const side of (logo?[340,250,170]:[1000,800,620])){
+ try{for(const side of (logo?[340,250,170]:[1000,800,620,490,380])){
  const ratio=Math.min(1,side/Math.max(bmp.width,bmp.height)),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(bmp.width*ratio));cv.height=Math.max(1,Math.round(bmp.height*ratio));const c=cv.getContext('2d');
  if(!logo){c.fillStyle='white';c.fillRect(0,0,cv.width,cv.height)}
  c.drawImage(bmp,0,0,cv.width,cv.height);const data=cv.toDataURL(logo?'image/png':'image/jpeg',.75);
- if(data.length<=246000)return data;
+ if(data.length<=maxLength)return data;
  }throw Error(t('La imagen es demasiado grande. Recórtala y vuelve a elegirla.'))}finally{bmp.close()}
 }
 main.addEventListener('paste',pasteCashPrice);
@@ -111,8 +113,10 @@ main.addEventListener('change',async e=>{
  try{
  if(el.id==='logo'){state.logo=await prep(files[0],true);draw(t('Logo listo para revisar.'))}
  else if(['photos','photoCam'].includes(el.id)){
- if(state.photos.length+files.length>3)throw Error(t('Puedes guardar hasta tres fotos. Quita una para reemplazarla.'));
- state.photos.push(...await Promise.all(files.map(f=>prep(f,false))));draw(t('Fotos listas para revisar.'));
+ if(state.photos.length+files.length>MAX_GALLERY_PHOTOS)throw Error(t('Puedes guardar hasta {max} fotos. Quita una para reemplazarla.',{max:MAX_GALLERY_PHOTOS}));
+ const photos=[];
+ for(const file of files)photos.push(await prep(file,false,GALLERY_PHOTO_LENGTH));
+ state.photos.push(...photos);draw(t('Fotos listas para revisar.'));
  }else{
  let count=0,done=0;
  for(const f of files){if(f.size>24000000)throw Error(t('Reduce el tamaño de la foto.'));const out=await scan(f,sets);done++;

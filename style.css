@@ -210,3 +210,39 @@ body[data-page="menu"] #app { zoom: 1.05; }
 .order-receipt { padding: 0; margin: .65rem 0 0; list-style: none; }
 .order-receipt li { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem 0; }
 .order-receipt li b { white-space: nowrap; }
+
+.store-top .theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid #c7aa7873;
+  border-radius: 50%;
+  background: transparent;
+  color: #faeed6;
+}
+.store-top .theme-toggle > span { font-size: 1.35rem; line-height: 1; }
+.store-top .theme-toggle:hover, .store-top .theme-toggle[aria-pressed="true"] { background: #faeed6; color: #142a24; }
+.store-top .theme-toggle:focus-visible { outline-color: #ffc17a; }
+body[data-page="menu"].menu-night { background: #1d3028; color: #f9edd6; color-scheme: dark; }
+.menu-night :is(.cart, .nutrition-panel, .print-preview) { background: #20362d; color: #f9edd6; border-color: #789080; }
+.menu-night :is(.cart-pickup, .print-preview section) { background: #2d473c; }
+.menu-night :is(.cart-line, .cart-total, .nutrition-panel .energy, .nutrition-panel dl div) { border-color: #789080; }
+.menu-night :is(.nutrition-note, .nutrition-panel .portion) { color: #e2d7bc; }
+.menu-night :is(.cart .plain, .cart .secondary, .nutrition-panel form button, .print-preview button) {
+  color: #f9edd6;
+  border-color: #a6b6a4;
+  background: transparent;
+}
+.menu-night :is(.cart .quant button, .cart #send-order, .print-preview footer a) { background: #f6c87c; color: #203029; border-color: #f6c87c; }
+.menu-night .cart #cart-status { color: #f9edd6; }
+@media (max-width: 420px) {
+  .public-demo .store-top nav { gap: .15rem; }
+}
+@media (max-width: 380px) {
+  .public-demo .store-top .store-wordmark { font-size: 1.04rem; gap: .28rem; }
+  .public-demo .store-top .tenant-logo { width: 30px; height: 34px; }
+}

@@ -64,9 +64,37 @@ async function api(path, data) {
 
 const categoryNames = {tacos:'Tacos',quesadillas:'Quesadillas',bebidas:'Bebidas',burritos:'Burritos',antojitos:'Antojitos',platos:'Platos y combos',tortas:'Tortas y cemitas',otros:'Más del menú'};
 const categoryOf = dish => dish.category || ({tacos:'tacos',birria:'quesadillas',horchata:'bebidas'}[dish.id] || 'otros');
+const themeKey = 'taco-guest-theme';
+
+function guestTheme() {
+  try { return localStorage.getItem(themeKey); } catch { return null; }
+}
+
+document.body.classList.toggle('menu-night', guestTheme() === 'night');
+
+function setupTheme(defaultTheme) {
+  const store = app.querySelector('.store');
+  const button = app.querySelector('#theme-toggle');
+  const symbol = button.querySelector('span');
+  let night = (guestTheme() ?? defaultTheme) === 'night';
+  function apply() {
+    store.classList.toggle('theme-night', night);
+    store.classList.toggle('theme-day', !night);
+    document.body.classList.toggle('menu-night', night);
+    button.setAttribute('aria-pressed', String(night));
+    button.title = night ? 'Volver al tema claro' : 'Activar tema oscuro';
+    symbol.textContent = night ? '☀' : '☾';
+  }
+  button.addEventListener('click', () => {
+    night = !night;
+    try { localStorage.setItem(themeKey, night ? 'night' : 'day'); } catch {}
+    apply();
+  });
+  apply();
+}
 
 function cover(config) {
-  const photos = [...new Set([config.hero, ...(config.heroGallery || [])].filter(Boolean))].slice(0, 5);
+  const photos = [...new Set([config.hero, ...(config.heroGallery || [])].filter(Boolean))].slice(0, 10);
   if (photos.length < 2) return image(photos[0], 'Foto de portada del menú', 'hero-photo');
   return `<div class="cover-gallery" aria-label="Fotos de portada">
     <div class="cover-track" tabindex="0">${photos.map((src, i) =>
@@ -135,7 +163,7 @@ function storefront(config, compact = false) {
   const categories = [...new Set(config.dishes.map(categoryOf))];
   const mainId = compact ? 'preview-items' : 'menu-items';
   return `<article class="store theme-${config.theme} ${compact ? 'compact' : ''}">
-    <div class="store-top"><a href="#inicio" class="store-wordmark">${config.logo ? image(config.logo, '', 'tenant-logo') : ''}<span class="tenant-name">${title}</span></a>${compact ? '<span>Vista previa</span>' : '<nav aria-label="Sitio"><a href="#menu-items">Menú</a><a href="./menu-a4.pdf?v=16">PDF</a><a class="tv-link" href="./tv.html">TV</a></nav>'}</div>
+    <div class="store-top"><a href="#inicio" class="store-wordmark">${config.logo ? image(config.logo, '', 'tenant-logo') : ''}<span class="tenant-name">${title}</span></a>${compact ? '<span>Vista previa</span>' : '<nav aria-label="Sitio"><a href="#menu-items">Menú</a><a href="./menu-a4.pdf?v=16">PDF</a><a class="tv-link" href="./tv.html">TV</a><button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="Tema oscuro"><span aria-hidden="true">☾</span></button></nav>'}</div>
     <div class="store-hero"><div class="store-copy">
       <p class="store-location">${escape(config.location)}</p><h${compact ? '3' : '1'}>${escape(config.headline)}</h${compact ? '3' : '1'}>
       ${compact ? '' : '<p class="pickup-line">Pide desde el cel y recoge en la ventanilla.</p><a class="button gold" href="#menu-items">Ver el menú <span aria-hidden="true">↓</span></a>'}
@@ -175,6 +203,7 @@ async function menu() {
     <dialog id="cart" class="cart" aria-labelledby="cart-title"><div class="cart-head"><h2 id="cart-title">Tu pedido</h2><button class="plain" id="close-cart">Cerrar</button></div>
     <div id="cart-content"></div><p id="cart-status" role="status"></p><button id="reload-menu" class="secondary" hidden>Actualizar menú</button></dialog>`;
   document.querySelector('#nutrition').addEventListener('click', closeOnBackdrop);
+  setupTheme(config.theme);
   setupCover();
   if(config.preview){
     for(const link of app.querySelectorAll('a[href="./tv.html"]'))link.href='./tv.html?preview=1';
@@ -185,7 +214,7 @@ async function menu() {
   }
   if(config.locationPhotos?.length){
     const gallery=document.createElement('div');gallery.className='location-photos';
-    for(const src of config.locationPhotos){const img=new Image();img.src=src;img.alt='Ubicación de la ventanilla';gallery.append(img)}
+    for(const src of config.locationPhotos){const img=new Image();img.loading='lazy';img.src=src;img.alt='Ubicación de la ventanilla';gallery.append(img)}
     app.querySelector('.footer-location').after(gallery);
   }
   const ownerLink=document.createElement('a');ownerLink.href='./owner/';ownerLink.textContent='Panel del dueño';
