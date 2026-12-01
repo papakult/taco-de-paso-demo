@@ -1,6 +1,12 @@
 'use strict';
 const ownerURL='https://taco-de-paso-menu-owner.zanystarling6.chatgpt.site';
 const printPageSize=6;
+function drinksLast(menu){
+ const drinks=[];
+ const food=[];
+ for(const dish of menu.dishes)(dish.category==='bebidas' ? drinks : food).push(dish);
+ return {...menu,dishes:[...food,...drinks]};
+}
 async function readLiveMenu(){
  const base=await fetch('./sample.json?v=14',{cache:'no-store'});
  if(!base.ok)throw Error('No se pudo abrir el menú.');
@@ -8,7 +14,7 @@ async function readLiveMenu(){
  if(new URLSearchParams(location.search).has('preview')){
    const [demo, options]=await Promise.all([import('./owner/demo-store.js?v=6'),fetch('./plate-options.json?v=13')]);
    if(!options.ok)throw Error('No pudimos abrir la vista previa.');
-   return demo.demoMenu(menu,await options.json());
+   return drinksLast(demo.demoMenu(menu,await options.json()));
  }
  const cache='taco-live-'+menu.revision;
  let update;
@@ -54,5 +60,5 @@ async function readLiveMenu(){
  }else{
    menu.dishes=menu.dishes.map(dish=>({...dish,photo:dish.paperPhoto||dish.photo}));
  }
- return menu;
+ return drinksLast(menu);
 }
