@@ -200,6 +200,20 @@ function setupCover() {
   }, 6500);
 }
 
+function storeContact(phone) {
+  if (!phone) return '';
+  const digits = phone.replace(/\D/g, '');
+  const international = digits.length === 10 ? '1' + digits : digits;
+  return `<section class="store-contact" aria-labelledby="phone-orders-title">
+    <h2 id="phone-orders-title">${gt('Órdenes por teléfono')}</h2>
+    <p class="order-phone">${escape(phone)}</p><p>${gt('Servicio de taquizas')}</p>
+    <div class="contact-actions">
+      <a class="button" href="tel:+${international}">${icon('phone')} ${gt('Llamar')}</a>
+      <a class="button" href="https://wa.me/${international}" target="_blank" rel="noopener" aria-label="${gt('Escribir por WhatsApp')}">${icon('message-circle')} WhatsApp</a>
+    </div>
+  </section>`;
+}
+
 function storefront(config, compact = false) {
   const title = escape(config.name);
   const categories = [...new Set(config.dishes.map(categoryOf))];
@@ -230,7 +244,7 @@ function storefront(config, compact = false) {
     </section>
     ${compact ? '' : `<section class="pickup-panel"><div><h2>${gt('En la ventanilla')}</h2><p>${escape(config.location)}</p><p>${escape(gt(config.hours))}</p></div>
       <div class="pickup-actions"><a href="./menu-a4.pdf?v=16">${gt('Menú en PDF')}</a><a href="${guestLanguage.link('./tv.html'+(config.preview?'?preview=1':''))}">${gt('Menú para TV')}</a></div></section>`}
-    ${!compact && config.orderPhone ? `<section class="store-contact" aria-labelledby="phone-orders-title"><h2 id="phone-orders-title">${gt('Órdenes por teléfono')}</h2><p class="order-phone">${escape(config.orderPhone)}</p><p>${gt('Servicio de taquizas')}</p></section>` : ''}
+    ${compact ? '' : storeContact(config.orderPhone)}
     <footer class="store-footer"><div class="footer-location">${config.logo ? image(config.logo,'','tenant-logo') : ''}<div><b>${title}</b><p>${escape(config.location)}</p></div></div><a href="#inicio">${gt('Volver arriba')} ↑</a></footer>
   </article>`;
 }

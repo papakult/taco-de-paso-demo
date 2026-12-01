@@ -1,6 +1,6 @@
 const guestLanguage = (() => {
-  const names={es:'Español',en:'English',ru:'Русский',zh:'简体中文',ko:'한국어'};
-  const locales={es:'es-US',en:'en-US',ru:'ru-RU',zh:'zh-CN',ko:'ko-KR'};
+  const names={es:'Español',en:'English',ru:'Русский'};
+  const locales={es:'es-US',en:'en-US',ru:'ru-RU'};
   const strings = {
     'Menú':['Menu','Меню','菜单','메뉴'],
     'Sitio':['Site navigation','Навигация сайта','网站导航','사이트 탐색'],
@@ -36,6 +36,8 @@ const guestLanguage = (() => {
     'Menú para TV':['TV menu','Меню для ТВ','电视菜单','TV 메뉴'],
     'Órdenes por teléfono':['Phone orders','Заказы по телефону','电话订餐','전화 주문'],
     'Servicio de taquizas':['Taco catering','Кейтеринг с тако','塔可餐饮服务','타코 케이터링'],
+    'Llamar':['Call','Позвонить'],
+    'Escribir por WhatsApp':['Message on WhatsApp','Написать в WhatsApp'],
     'Volver arriba':['Back to top','Наверх','返回顶部','맨 위로'],
     'Panel del dueño':['Owner dashboard','Кабинет владельца','店主管理面板','점주 대시보드'],
     'Vista previa':['Preview','Предпросмотр','预览','미리보기'],
@@ -102,7 +104,7 @@ const guestLanguage = (() => {
   let saved;
   try{saved=localStorage.getItem('taco-guest-language')}catch{}
   const code=Object.hasOwn(names,requested)?requested:Object.hasOwn(names,saved)?saved:'es';
-  const index=['en','ru','zh','ko'].indexOf(code);
+  const index=['en','ru'].indexOf(code);
   const tr=(message,params={})=>(strings[message]?.[index]??message).replace(/\{(\w+)\}/g,(token,key)=>Object.hasOwn(params,key)?String(params[key]):token);
   const link=source=>{
     const target=new URL(source,location.href);
