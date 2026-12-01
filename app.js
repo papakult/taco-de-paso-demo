@@ -135,10 +135,11 @@ function setupCover() {
   let index = 0;
   let paused = reduced.matches;
   let playRequested = false;
-  let touchStart;
+  let touch;
   let suppressTouchClick = false;
+  const slideIndex = step => (index + step + count) % count;
   const move = step => {
-    const next = (index + step + count) % count;
+    const next = slideIndex(step);
     if (document.activeElement === slides[index]) track.focus({preventScroll:true});
     slides[index].classList.remove('is-active');
     slides[index].setAttribute('aria-hidden', 'true');
@@ -169,20 +170,51 @@ function setupCover() {
     move(step);
   });
   track.addEventListener('pointerdown', event => {
+    if (touch) return;
     suppressTouchClick = false;
-    if (event.pointerType === 'touch') touchStart = [event.clientX, event.clientY];
-  });
-  track.addEventListener('pointerup', event => {
-    if (!touchStart) return;
-    const [x, y] = touchStart;
-    touchStart = null;
-    const dx = event.clientX - x;
-    if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(event.clientY - y)) {
-      suppressTouchClick = true;
-      move(dx < 0 ? 1 : -1);
+    if (event.pointerType === 'touch') {
+      touch = { id: event.pointerId, x: event.clientX, y: event.clientY, width: track.getBoundingClientRect().width, neighbor: null };
     }
   });
-  track.addEventListener('pointercancel', () => { touchStart = null; });
+  track.addEventListener('pointermove', event => {
+    if (!touch || touch.id !== event.pointerId) return;
+    const dx = event.clientX - touch.x;
+    const dy = event.clientY - touch.y;
+    if (!touch.neighbor) {
+      if (Math.abs(dx) < 8 || Math.abs(dx) <= Math.abs(dy)) return;
+      track.classList.add('is-dragging');
+      if (event.isTrusted) track.setPointerCapture(event.pointerId);
+    }
+    const step = dx < 0 ? 1 : -1;
+    const neighbor = slides[slideIndex(step)];
+    if (neighbor !== touch.neighbor || step !== touch.step) {
+      touch.neighbor?.classList.remove('is-neighbor');
+      touch.neighbor?.style.removeProperty('--cover-side');
+      neighbor.classList.add('is-neighbor');
+      neighbor.style.setProperty('--cover-side', `${step * 100}%`);
+      touch.neighbor = neighbor;
+      touch.step = step;
+    }
+    const offset = Math.max(-100, Math.min(100, 100 * dx / touch.width));
+    track.style.setProperty('--cover-drag', `${offset}%`);
+  });
+  function finishTouch(event) {
+    if (!touch || touch.id !== event.pointerId) return;
+    const dx = event.clientX - touch.x;
+    const switched = event.type === 'pointerup' && Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(event.clientY - touch.y);
+    suppressTouchClick = Boolean(touch.neighbor) || switched;
+    touch.neighbor?.classList.remove('is-neighbor');
+    touch.neighbor?.style.removeProperty('--cover-side');
+    track.classList.remove('is-dragging');
+    track.style.removeProperty('--cover-drag');
+    touch = null;
+    if (switched) move(dx < 0 ? 1 : -1);
+  }
+  track.addEventListener('pointerup', finishTouch);
+  track.addEventListener('pointercancel', finishTouch);
+  track.addEventListener('lostpointercapture', event => {
+    if (event.target === track) finishTouch(event);
+  });
   track.addEventListener('click', event => {
     if (suppressTouchClick && event.detail) {
       event.preventDefault();
@@ -194,7 +226,7 @@ function setupCover() {
     const {top, bottom} = gallery.getBoundingClientRect();
     const focusInGallery = gallery.matches(':focus-within') && !(playRequested && document.activeElement === pause);
     const pointerOverGallery = hover.matches && gallery.matches(':hover') && !(playRequested && pause.matches(':hover'));
-    if (!paused && !touchStart && !document.hidden && top < innerHeight && bottom > 0 &&
+    if (!paused && !touch && !document.hidden && top < innerHeight && bottom > 0 &&
         !document.querySelector('dialog[open]') &&
         !focusInGallery && !pointerOverGallery) move(1);
   }, 6500);
