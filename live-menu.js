@@ -8,11 +8,11 @@ function drinksLast(menu){
  return {...menu,dishes:[...food,...drinks]};
 }
 async function readLiveMenu(){
- const base=await fetch('./sample.json?v=17',{cache:'no-store'});
+ const base=await fetch('./sample.json?v=18',{cache:'no-store'});
  if(!base.ok)throw Error('No se pudo abrir el menú.');
  const menu=await base.json();
  if(new URLSearchParams(location.search).has('preview')){
-   const [demo, options]=await Promise.all([import('./owner/demo-store.js?v=8'),fetch('./plate-options.json?v=13')]);
+   const [demo, options]=await Promise.all([import('./owner/demo-store.js?v=8'),fetch('./plate-options.json?v=14')]);
    if(!options.ok)throw Error('No pudimos abrir la vista previa.');
    return drinksLast(demo.demoMenu(menu,await options.json()));
  }

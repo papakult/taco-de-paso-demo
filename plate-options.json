@@ -4,8 +4,8 @@
     "plastic": "./assets/plate-options/ej-cemita-plastic.webp"
   },
   "ej-sopes": {
-    "paper": "./assets/visit/sopes-paper.webp",
-    "plastic": "./assets/plate-options/ej-sopes-plastic.webp"
+    "paper": "./assets/visit/sopes-paper-v2.webp",
+    "plastic": "./assets/plate-options/ej-sopes-plastic-v2.webp"
   },
   "ej-birriaplate": {
     "paper": "./assets/visit/ej-birriaplate-paper.webp",
