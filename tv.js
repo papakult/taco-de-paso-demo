@@ -1,4 +1,8 @@
 'use strict';
+const tvText=guestLanguage.tr;
+const returnLink=document.querySelector('.tv-exit');
+returnLink.textContent=tvText('Volver al menú');
+for(const [id,text] of [['tv-prev','Anterior'],['tv-next','Siguiente'],['tv-full','Pantalla completa']])document.getElementById(id).textContent=tvText(text);
 const frame = document.querySelector('#tv-stage');
 const shell = document.querySelector('#tv-shell');
 const track = document.querySelector('#tv-controls');
@@ -6,7 +10,7 @@ const pageText = document.querySelector('#tv-pagination');
 const status = document.querySelector('#tv-notice');
 const expand = document.querySelector('#tv-full');
 const countPerPage = 4;
-const usd = new Intl.NumberFormat('en-US', {style:'currency',currency:'USD'});
+const usd = new Intl.NumberFormat(guestLanguage.locale, {style:'currency',currency:'USD'});
 let config;
 let index = 0;
 let pages = 1;
@@ -18,28 +22,30 @@ const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 function update() {
   const items = config.dishes.slice(index*countPerPage,(index+1)*countPerPage);
   frame.className = 'tv-stage ' + (config.theme === 'night' ? 'tv-night' : 'tv-day');
-  frame.innerHTML = `<header class="tv-heading"><div class="tv-tenant">${config.logo ? `<img class="tenant-logo" src="${esc(config.logo)}" alt="">` : ''}<div><p>${esc(config.location)}</p><h1>${esc(config.name)}</h1></div></div><div class="tv-menu-title">Menú</div></header>
+  frame.innerHTML = `<header class="tv-heading"><div class="tv-tenant">${config.logo ? `<img class="tenant-logo" src="${esc(config.logo)}" alt="">` : ''}<div><p>${esc(config.location)}</p><h1>${esc(config.name)}</h1></div></div><div class="tv-menu-title">${tvText('Menú')}</div></header>
     <div class="tv-grid">${items.map(dish=>`<article class="tv-dish">
         ${dish.photo ? `<div class="tv-picture"><img src="${esc(dish.photo)}" alt=""></div>` : '<div class="tv-no-photo"></div>'}
         <div>${dish.displayNumber ? `<small>#${dish.displayNumber}</small>` : ''}<h2>${esc(dish.name)}</h2><p>${esc(dish.description)}</p></div><strong>${usd.format(dish.price/100)}</strong></article>`).join('')}</div>
-    <footer class="tv-footer"><div><b>Escanea para ver el menú</b><small>Menú de muestra · Precios en USD</small></div><img src="${qrSrc}" alt="Código QR del menú"></footer>`;
+    <footer class="tv-footer"><div><b>${tvText('Escanea para ver el menú')}</b><small>${tvText('Menú de muestra · Precios en USD')}</small></div><img src="${qrSrc}" alt="${tvText('Código QR del menú')}"></footer>`;
   track.hidden = pages < 2;
-  pageText.textContent = `Página ${index+1} de ${pages}`;
+  pageText.textContent = tvText('Página {n} de {total}',{n:index+1,total:pages});
 }
 
 async function refresh() {
   try {
     const next=await readLiveMenu();
-    status.textContent=next.syncNotice||'';
+    status.textContent=tvText(next.syncNotice||'');
+    document.title=next.name+' | '+tvText('Menú para TV');
+    returnLink.href=guestLanguage.link('./'+(next.preview?'?preview=1':''));
     if(!Array.isArray(next.dishes) || !next.dishes.length) throw new Error();
     if(next.revision===refreshed) return;
-    config = next;
+    config = {...next,dishes:next.dishes.map(guestDishes)};
     refreshed = next.revision;
     pages = Math.max(1, Math.ceil(config.dishes.length/countPerPage));
     index = Math.min(index,pages-1);
     update();
   } catch {
-    if (!config) frame.textContent = 'No se pudo cargar el menú. Recarga la página.';
+    if (!config) frame.textContent = tvText('No se pudo cargar el menú. Recarga la página.');
   }
 }
 
@@ -64,11 +70,11 @@ expand.addEventListener('click', async () => {
     await shell.requestFullscreen();
     status.textContent='';
   } catch {
-    status.textContent = 'El menú mantiene el formato 16:9. Usa la pantalla completa del navegador si está disponible.';
+    status.textContent = tvText('El menú mantiene el formato 16:9. Usa la pantalla completa del navegador si está disponible.');
   }
 });
 document.addEventListener('fullscreenchange',()=>{
-  expand.textContent=document.fullscreenElement ? 'Salir de pantalla completa' : 'Pantalla completa';
+  expand.textContent=tvText(document.fullscreenElement ? 'Salir de pantalla completa' : 'Pantalla completa');
 });
 refresh();
 setInterval(refresh,30000);

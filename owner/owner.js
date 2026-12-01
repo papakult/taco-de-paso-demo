@@ -1,13 +1,13 @@
 import {money,pasteCashPrice,readPrice,updateCashPrice} from './cash-price.js?v=3';
-import {dishCount,language,selectLanguage,t} from './i18n.js?v=8';
-import {demoState,saveDemoState} from './demo-store.js?v=7';
+import {dishCount,language,selectLanguage,t} from './i18n.js?v=9';
+import {demoState,saveDemoState} from './demo-store.js?v=8';
 import {allDishes,dishPhoto,menuDishes} from './catalog-tools.js?v=5';
-import {catalogView} from './catalog-view.js?v=10';
+import {catalogView} from './catalog-view.js?v=11';
 import {packagingTeaser,packagingView} from './packaging.js?v=2';
 import {mountPackagingOrder} from './packaging-order.js?v=1';
-import {reportView,loadReport,saveSale} from './report-view.js?v=9';
+import {reportView,loadReport,saveSale} from './report-view.js?v=10';
 let base,options;
-import {pages,sheet,scan} from './sheet.js?v=8';
+import {pages,sheet,scan} from './sheet.js?v=9';
 const main=document.querySelector('#main'),paper=document.querySelector('#paper');
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let original,state,catalog,shop,sets,step=0,busy=false,manual=false;
@@ -39,7 +39,8 @@ const input=(label,id,accept='image/*',camera=false,multiple=false)=>'<label cla
 function visual(){
  const photoList=state.photos.map((src,i)=>'<figure><img src="'+esc(src)+'" alt="'+t('Foto {number} de la ubicación',{number:i+1})+'"><button data-remove="'+i+'">'+t('Quitar foto {number}',{number:i+1})+'</button></figure>').join('');
  const logo=state.logo===null?imageURL(catalog.logo):state.logo;
- return ('<h1>'+t("Fotos de tu food truck")+'</h1><p>'+t("Sube hasta 10 fotos. La primera se ve al abrir el menú y las demás van cambiando solas.")+'</p><label>'+t("Dirección de la ventanilla")+' <input id="address" maxlength="240" value="')+esc(state.address)+'" placeholder="'+esc(base.location)+'"></label><div class="visuals">'+(photoList||'<figure><img src="'+esc(imageURL(catalog.hero))+('" alt="'+t("Portada actual")+'"></figure>'))+'</div><div class="tools">'+input(t('Tomar foto'),'photoCam','image/*',true)+input(t('Elegir fotos'),'photos','image/*',false,true)+('</div><p class="gallery-count" role="status">'+t('{count} de {max} fotos',{count:state.photos.length,max:MAX_GALLERY_PHOTOS})+'</p><p class="gallery-count"><a href="https://taco-de-paso-menu-owner.zanystarling6.chatgpt.site/" target="_blank" rel="noopener">'+t('Abrir el panel para publicar fotos')+'</a></p><h2>'+t("Tu logo")+'</h2><p>'+t("Aparece en las fotos de tus platillos y al pie del menú.")+'</p>')+(logo?'<img class="logopreview" src="'+esc(logo)+('" alt="'+t("Logo actual")+'">'):'')+'<div class="tools">'+input(t('Cambiar logo'),'logo')+(logo?('<button id="removeLogo">'+t("Quitar logo")+'</button>'):'')+'</div>';
+ const settings=localSettings(state,base.location,t,esc)+ '<p class="local-examples"><a href="../?preview=1&holiday=independence">'+t('Vista previa: Día de la Independencia')+'</a> · <a href="../?preview=1&holiday=thanksgiving">'+t('Vista previa: Día de Acción de Gracias')+'</a></p>';
+ return ('<h1>'+t("Fotos de tu food truck")+'</h1><p>'+t("Sube hasta 10 fotos. La primera se ve al abrir el menú y las demás van cambiando solas.")+'</p><label>'+t("Dirección de la ventanilla")+' <input id="address" maxlength="240" value="')+esc(state.address)+'" placeholder="'+esc(base.location)+'"></label>'+settings+'<div class="visuals">'+(photoList||'<figure><img src="'+esc(imageURL(catalog.hero))+('" alt="'+t("Portada actual")+'"></figure>'))+'</div><div class="tools">'+input(t('Tomar foto'),'photoCam','image/*',true)+input(t('Elegir fotos'),'photos','image/*',false,true)+('</div><p class="gallery-count" role="status">'+t('{count} de {max} fotos',{count:state.photos.length,max:MAX_GALLERY_PHOTOS})+'</p><p class="gallery-count"><a href="https://taco-de-paso-menu-owner.zanystarling6.chatgpt.site/" target="_blank" rel="noopener">'+t('Abrir el panel para publicar fotos')+'</a></p><h2>'+t("Tu logo")+'</h2><p>'+t("Aparece en las fotos de tus platillos y al pie del menú.")+'</p>')+(logo?'<img class="logopreview" src="'+esc(logo)+('" alt="'+t("Logo actual")+'">'):'')+'<div class="tools">'+input(t('Cambiar logo'),'logo')+(logo?('<button id="removeLogo">'+t("Quitar logo")+'</button>'):'')+'</div>';
 }
 function table(){
  const visible=catalog.dishes.filter(d=>manual||rows.has(d.id));
@@ -56,8 +57,8 @@ function review(){
  const dishes=allDishes(base,state);
  const p=changes(dishes), edited=dishes.filter(d=>(p[d.id]??d.price)!==basePrice(d));
  const photoChange=JSON.stringify(original.photos)!==JSON.stringify(state.photos),logoChange=original.logo!==state.logo;
- const extra=['address','custom','hidden','plates'].filter(k=>JSON.stringify(original[k])!==JSON.stringify(state[k]));
- return {dirty:!!(edited.length||photoChange||logoChange||extra.length),html:('<h1>'+t("Revisa tu menú")+'</h1><div class="summary">')+(edited.map(d=>'<p>'+esc(d.name)+'<br><s>'+money(basePrice(d))+'</s> &nbsp; <strong>'+money(p[d.id]??d.price)+'</strong></p>').join(''))+(photoChange?'<p>'+t('Fotos de la ubicación: {count}',{count:state.photos.length})+'</p>':'')+(logoChange?('<p>'+t("Logo actualizado")+'</p>'):'')+extra.map(k=>'<p>'+({address:esc(t('Dirección: {address}',{address:state.address||base.location})),custom:t('Platillos propios: {count}',{count:state.custom.length}),hidden:t('Platillos visibles: {count}',{count:catalog.dishes.length}),plates:t('Presentaciones actualizadas')})[k]+'</p>').join('')+(!edited.length&&!photoChange&&!logoChange&&!extra.length?('<p>'+t("Tu menú está al día.")+'</p>'):'')+'</div>'};
+ const extra=['address','city','weatherStation','weatherTheme','custom','hidden','plates'].filter(k=>JSON.stringify(original[k])!==JSON.stringify(state[k]));
+ return {dirty:!!(edited.length||photoChange||logoChange||extra.length),html:('<h1>'+t("Revisa tu menú")+'</h1><div class="summary">')+(edited.map(d=>'<p>'+esc(d.name)+'<br><s>'+money(basePrice(d))+'</s> &nbsp; <strong>'+money(p[d.id]??d.price)+'</strong></p>').join(''))+(photoChange?'<p>'+t('Fotos de la ubicación: {count}',{count:state.photos.length})+'</p>':'')+(logoChange?('<p>'+t("Logo actualizado")+'</p>'):'')+extra.map(k=>'<p>'+({address:esc(t('Dirección: {address}',{address:state.address||base.location})),city:t('Ciudad, hora y clima'),weatherStation:t('Estación cercana y zona horaria'),weatherTheme:t('Diseño según el clima'),custom:t('Platillos propios: {count}',{count:state.custom.length}),hidden:t('Platillos visibles: {count}',{count:catalog.dishes.length}),plates:t('Presentaciones actualizadas')})[k]+'</p>').join('')+(!edited.length&&!photoChange&&!logoChange&&!extra.length?('<p>'+t("Tu menú está al día.")+'</p>'):'')+'</div>'};
 }
 function draw(msg='',error=false,refreshReport=true){
  catalog={...base,dishes:menuDishes(base,{...state,prices:{}},options)};sets=pages(catalog.dishes);
@@ -68,6 +69,7 @@ function draw(msg='',error=false,refreshReport=true){
  const packaging={brand:catalog.name,logo:imageURL(logo),menuUrl:new URL('#menu-items',shop).href};
  main.innerHTML=('<div class="demo-banner"><p>'+t("Modo de prueba. Los cambios se guardan en este navegador.")+'</p><div class="demo-preview-links"><a href="../?preview=1#menu-items" target="_blank" rel="noopener">'+t("Abrir vista previa del menú")+'</a><a href="../print-live.html?preview=1" target="_blank" rel="noopener">'+t("PDF de la vista previa")+'</a><a href="../tv.html?preview=1" target="_blank" rel="noopener">'+t("TV de la vista previa")+'</a></div></div><nav class="nav" aria-label="'+t("Pasos")+'">')+[0,3,1,2,4,PACKAGING_STEP].map(i=>'<button data-step="'+i+'" '+(i===step?'aria-current="step"':'')+'>'+t(labels[i])+'</button>').join('')+'</nav>'+(step===0?packagingTeaser(PACKAGING_STEP)+visual():step===1?prices():step===2?summary.html:step===3?catalogView(allDishes(base,state),state,options,shop,esc,money):step===PACKAGING_STEP?packagingView(packaging,esc):reportView(menuDishes(base,original,options),esc))+'<p role="status" id="note" class="status"></p><div class="actions">'+(step>0&&step<=2?'<button data-step="'+(step-1)+('">'+t("Atrás")+'</button>'):'')+(step<2?'<button class="primary" data-step="'+(step+1)+'">'+(step===0?t('Seguir a precios'):t('Revisar cambios'))+'</button>':step===3?('<button class="primary" data-step="2">'+t("Revisar cambios")+'</button>'):step>=4?'':summary.dirty?('<button class="primary" id="publish">'+t("Guardar en la vista previa")+'</button>'):('<a class="btn primary" href="../?preview=1#menu-items">'+t("Ver vista previa")+'</a>'))+'</div><p class="account"><a href="'+shop+('">'+t("Ver menú público")+'</a> · <button type="button" id="exit">'+t("Salir del panel")+'</button></p>');
  notice(msg,error);
+ if(step===0)mountLocalSettings(main,state,document.documentElement.lang,t);
  if(step===PACKAGING_STEP)mountPackagingOrder($('packaging-order'),packaging,esc);
  if(step===4&&refreshReport)loadReport(esc);
 }

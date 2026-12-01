@@ -144,6 +144,18 @@ const translations = {
   "Hoja {page} de {total}   /   Fotografía la hoja completa con las cuatro marcas.": ["Page {page} of {total}   /   Photograph the entire sheet, including all four markers.", "Лист {page} из {total}   /   Сфотографируйте весь лист и все четыре метки."],
   "Hoja de precios {page}": ["Price sheet {page}", "Лист цен {page}"]
 };
+Object.assign(translations,{
+  "Ciudad, hora y clima":["City, time and weather","Город, время и погода"],
+  "Ciudad que aparece en el menú":["City shown on the menu","Город на витрине"],
+  "Estación cercana y zona horaria":["Nearby station and time zone","Ближайшая станция и часовой пояс"],
+  "Activar diseño según el clima":["Enable the weather theme","Включить оформление по погоде"],
+  "Diseño según el clima":["Weather theme","Оформление по погоде"],
+  "La temperatura y la humedad se actualizan desde la estación que elijas.":["Temperature and humidity come from the station you select.","Температура и влажность обновляются по выбранной станции."],
+  "Clima no disponible":["Weather unavailable","Погода недоступна"],
+  "humedad":["humidity","влажность"],
+  "Vista previa: Día de la Independencia":["Preview Independence Day","Предпросмотр Дня независимости"],
+  "Vista previa: Día de Acción de Gracias":["Preview Thanksgiving","Предпросмотр Дня благодарения"]
+});
 const preferenceKey = 'taco-owner-language';
 let current = 'es';
 

@@ -12,7 +12,7 @@ async function readLiveMenu(){
  if(!base.ok)throw Error('No se pudo abrir el menú.');
  const menu=await base.json();
  if(new URLSearchParams(location.search).has('preview')){
-   const [demo, options]=await Promise.all([import('./owner/demo-store.js?v=7'),fetch('./plate-options.json?v=13')]);
+   const [demo, options]=await Promise.all([import('./owner/demo-store.js?v=8'),fetch('./plate-options.json?v=13')]);
    if(!options.ok)throw Error('No pudimos abrir la vista previa.');
    return drinksLast(demo.demoMenu(menu,await options.json()));
  }
@@ -51,6 +51,9 @@ async function readLiveMenu(){
    });
  }
  if(update.address)menu.location=update.address;
+ if(update.city)menu.city=update.city;
+ if(update.weatherStation)menu.weatherStation=update.weatherStation;
+ if(typeof update.weatherTheme==='boolean')menu.weatherTheme=update.weatherTheme;
  for(const dish of menu.dishes)if(Object.hasOwn(update.prices,dish.id))dish.price=update.prices[dish.id];
  if(update.logo!==null)menu.logo=update.logo;
  if(update.photos.length){
