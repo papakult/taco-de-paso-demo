@@ -109,7 +109,7 @@ function cover(config) {
     <div class="cover-track"${hasControls ? ' tabindex="0"' : ''}>${slides.map(({src,dish}, i) => {
       const state = i ? ' aria-hidden="true" inert' : ' aria-hidden="false"';
       const css = 'cover-slide' + (i ? '' : ' is-active');
-      const photo = `<img class="hero-photo" src="${escape(src)}" alt="${dish ? '' : gt('Foto de portada {n}',{n:i+1})}" fetchpriority="${i ? 'low' : 'high'}">`;
+      const photo = `<img class="hero-photo" src="${escape(src)}" alt="${dish ? '' : gt('Foto de portada {n}',{n:i+1})}" fetchpriority="${i === 0 ? 'high' : i < 3 ? 'auto' : 'low'}">`;
       if (!dish) return `<div class="${css}"${state}>${photo}</div>`;
       return `<button class="${css} cover-dish" type="button" data-cover-dish="${escape(dish.id)}" aria-haspopup="dialog" aria-label="${escape(gt('Ver detalles de {name}',{name:dish.name}))}"${state}>
         <span class="cover-dish-label"><strong>${escape(dish.name)}</strong><span>${gt('Ver detalles')} <span aria-hidden="true">›</span></span></span>${photo}
@@ -162,6 +162,8 @@ function setupCover() {
   let touch;
   let suppressTouchClick = false;
   let running = [];
+  let navigation = 0;
+  const photos = slides.map(slide => slide.querySelector('img'));
   const stopTransition = () => {
     for (const animation of running) animation.cancel();
     running = [];
@@ -172,9 +174,8 @@ function setupCover() {
     running.push(slide.animate(frames, {duration, easing:'cubic-bezier(.22,.72,.25,1)'}));
   };
   const slideIndex = step => (index + step + count) % count;
-  const move = (step, offset) => {
+  const showSlide = (next, step, offset) => {
     stopTransition();
-    const next = slideIndex(step);
     const leaving = slides[index];
     if (document.activeElement === leaving) track.focus({preventScroll:true});
     leaving.classList.remove('is-active');
@@ -194,6 +195,24 @@ function setupCover() {
       settle(slides[next], [{transform:translate(step*100+offset)}, {transform:translate(0)}], 300);
     }
     running[0].onfinish = () => leaving.classList.remove('is-leaving');
+  };
+  const move = (step, offset) => {
+    const request = ++navigation;
+    function choose(distance) {
+      if (request !== navigation || distance >= count) return;
+      const next = slideIndex(step * distance);
+      const photo = photos[next];
+      if (photo.complete) {
+        if (photo.naturalWidth) showSlide(next, step, distance === 1 ? offset : undefined);
+        else choose(distance + 1);
+        return;
+      }
+      photo.fetchPriority = 'high';
+      photo.decode().then(() => {
+        if (request === navigation) showSlide(next, step);
+      }, () => choose(distance + 1));
+    }
+    choose(1);
   };
   gallery.querySelectorAll('[data-cover]').forEach(button => button.addEventListener('click', () => move(Number(button.dataset.cover))));
   const syncPause = () => {
@@ -225,14 +244,18 @@ function setupCover() {
     if (!touch || touch.id !== event.pointerId) return;
     const dx = event.clientX - touch.x;
     const dy = event.clientY - touch.y;
+    const step = dx < 0 ? 1 : -1;
+    const next = slideIndex(step);
     if (!touch.neighbor) {
       if (Math.abs(dx) < 8 || Math.abs(dx) <= Math.abs(dy)) return;
+      if (!photos[next].complete || !photos[next].naturalWidth) return;
+      navigation++;
       stopTransition();
       track.classList.add('is-dragging');
       if (event.isTrusted) track.setPointerCapture(event.pointerId);
     }
-    const step = dx < 0 ? 1 : -1;
-    const neighbor = slides[slideIndex(step)];
+    if (!photos[next].complete || !photos[next].naturalWidth) return;
+    const neighbor = slides[next];
     if (neighbor !== touch.neighbor || step !== touch.step) {
       touch.neighbor?.classList.remove('is-neighbor');
       touch.neighbor?.style.removeProperty('--cover-side');
