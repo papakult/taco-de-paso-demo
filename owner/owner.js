@@ -1,9 +1,9 @@
 import {money,pasteCashPrice,readPrice,updateCashPrice} from './cash-price.js?v=3';
 import {dishCount,language,selectLanguage,t} from './i18n.js?v=4';
-import {demoState,saveDemoState} from './demo-store.js?v=5';
-import {allDishes,menuDishes} from './catalog-tools.js?v=4';
-import {catalogView} from './catalog-view.js?v=6';
-import {reportView,loadReport,saveSale} from './report-view.js?v=5';
+import {demoState,saveDemoState} from './demo-store.js?v=6';
+import {allDishes,dishPhoto,menuDishes} from './catalog-tools.js?v=5';
+import {catalogView} from './catalog-view.js?v=7';
+import {reportView,loadReport,saveSale} from './report-view.js?v=6';
 let base,options;
 import {pages,sheet,scan} from './sheet.js?v=5';
 const main=document.querySelector('#main'),paper=document.querySelector('#paper');
@@ -14,14 +14,16 @@ const LOGIN_KEY='taco-preview-entered';
 const labels=['Fotos','Precios','Publicar','Catálogo','Reporte mensual'];
 function notice(s,error=false){const n=$('note');if(n){n.textContent=s;n.className='status '+(error?'error':'ok')}}
 function basePrice(d){return original.prices[d.id]??d.price}
-function changes(){
+function changes(dishes=allDishes(base,state)){
  const prices={...original.prices};
+ const byId=new Map(dishes.map(dish=>[dish.id,dish]));
  for(const [id,row] of rows){
- if(row.value===''||!catalog.dishes.some(d=>d.id===id))continue;
+ const dish=byId.get(id);
+ if(row.value===''||!dish)continue;
  const cents=readPrice(row.value);
- if(cents===null)throw Error(t('Revisa el precio de {dish}.',{dish:catalog.dishes.find(d=>d.id===id).name}));
+ if(cents===null)throw Error(t('Revisa el precio de {dish}.',{dish:dish.name}));
  if(row.weak&&!row.checked)throw Error(t('Confirma las cifras marcadas antes de publicar.'));
- if(cents===catalog.dishes.find(d=>d.id===id).price)delete prices[id];else prices[id]=cents;
+ if(cents===dish.price)delete prices[id];else prices[id]=cents;
  }
  return prices;
 }
@@ -44,7 +46,8 @@ function prices(){
  return '<h1>'+t('Precios')+'</h1><div class="tools">'+manualButton+'</div>'+(manual?editor+instructions:instructions+editor);
 }
 function review(){
- const p=changes(), edited=catalog.dishes.filter(d=>(p[d.id]??d.price)!==basePrice(d));
+ const dishes=allDishes(base,state);
+ const p=changes(dishes), edited=dishes.filter(d=>(p[d.id]??d.price)!==basePrice(d));
  const photoChange=JSON.stringify(original.photos)!==JSON.stringify(state.photos),logoChange=original.logo!==state.logo;
  const extra=['address','custom','hidden','plates'].filter(k=>JSON.stringify(original[k])!==JSON.stringify(state[k]));
  return {dirty:!!(edited.length||photoChange||logoChange||extra.length),html:('<h1>'+t("Revisa tu menú")+'</h1><div class="summary">')+(edited.map(d=>'<p>'+esc(d.name)+'<br><s>'+money(basePrice(d))+'</s> &nbsp; <strong>'+money(p[d.id]??d.price)+'</strong></p>').join(''))+(photoChange?'<p>'+t('Fotos de la ubicación: {count}',{count:state.photos.length})+'</p>':'')+(logoChange?('<p>'+t("Logo actualizado")+'</p>'):'')+extra.map(k=>'<p>'+({address:esc(t('Dirección: {address}',{address:state.address||base.location})),custom:t('Platillos propios: {count}',{count:state.custom.length}),hidden:t('Platillos visibles: {count}',{count:catalog.dishes.length}),plates:t('Presentaciones actualizadas')})[k]+'</p>').join('')+(!edited.length&&!photoChange&&!logoChange&&!extra.length?('<p>'+t("Tu menú está al día.")+'</p>'):'')+'</div>'};
@@ -79,7 +82,17 @@ main.addEventListener('change',async e=>{
  const el=e.target;
  if(el.id==='report-month'||el.id==='report-source'){await loadReport(esc);return}
  if(el.dataset.visible){const id=el.dataset.visible;if(!el.checked&&allDishes(base,state).length-state.hidden.length===1){el.checked=true;notice(t('Deja un platillo visible.'),true);return}state.hidden=state.hidden.filter(v=>v!==id);if(!el.checked)state.hidden.push(id);main.querySelector('h1+p').textContent=dishCount(allDishes(base,state),state);notice(t('Cambio listo para revisar.'));return}
- if(el.dataset.plate){const id=el.dataset.plate;if(el.value)state.plates[id]=el.value;else delete state.plates[id];const d=allDishes(base,state).find(d=>d.id===id),src=(options[id]||d.variants||{})[el.value]||d.photo;const img=el.closest('article').querySelector('img');if(img&&src)img.src=new URL(src,shop).href;notice(t('Foto seleccionada.'));return}
+ if(el.dataset.plate){
+ const id=el.dataset.plate, material=el.value;
+ if(material)state.plates[id]=material;
+ else delete state.plates[id];
+ const dish=allDishes(base,state).find(d=>d.id===id);
+ const source=dishPhoto(dish,material,options);
+ const img=el.closest('article').querySelector('img');
+ if(img&&source)img.src=new URL(source,shop).href;
+ notice(t('Foto seleccionada.'));
+ return
+ }
  if(el.closest('#new-dish'))return;
  if(el.dataset.ok){rows.get(el.dataset.ok).checked=el.checked;return}
  if(!el.files?.length||busy)return;

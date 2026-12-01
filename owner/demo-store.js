@@ -1,4 +1,4 @@
-import {catalogDefaults,menuDishes} from './catalog-tools.js?v=4';
+import {catalogDefaults,menuDishes} from './catalog-tools.js?v=5';
 
 const stateKey = 'taco-de-paso-editor-preview-v1';
 const ordersKey = 'taco-de-paso-editor-preview-orders-v1';
