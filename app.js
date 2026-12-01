@@ -12,7 +12,7 @@ function setupPrintPreview(config) {
   for (let i = 0; i < config.dishes.length; i += printPageSize) {
     const page = pages.length + 1;
     const names = config.dishes.slice(i, i + printPageSize).map(d => escape(d.name) + ', ' + money(d.price)).join('. ');
-    pages.push(`<figure><img loading="lazy" width="827" height="1170" src="./assets/print/menu-${page}.jpg?v=13" alt="Página ${page}. ${names}"></figure>`);
+    pages.push(`<figure><img loading="lazy" width="827" height="1170" src="./assets/print/menu-${page}.jpg?v=14" alt="Página ${page}. ${names}"></figure>`);
   }
   panel.innerHTML = `<header><div><h2 id="print-preview-title">Menú en PDF</h2><small>${pages.length} páginas · A4</small></div>
     <form method="dialog"><button type="submit" autofocus><span aria-hidden="true">×</span> Cerrar</button></form></header>
@@ -114,7 +114,7 @@ function storefront(config, compact = false) {
   const categories = [...new Set(config.dishes.map(categoryOf))];
   const mainId = compact ? 'preview-items' : 'menu-items';
   return `<article class="store theme-${config.theme} ${compact ? 'compact' : ''}">
-    <div class="store-top"><a href="#inicio" class="store-wordmark">${config.logo ? image(config.logo, '', 'tenant-logo') : ''}<span class="tenant-name">${title}</span></a>${compact ? '<span>Vista previa</span>' : '<nav aria-label="Sitio"><a href="#menu-items">Menú</a><a href="./menu-a4.pdf?v=13">PDF</a><a class="tv-link" href="./tv.html">TV</a></nav>'}</div>
+    <div class="store-top"><a href="#inicio" class="store-wordmark">${config.logo ? image(config.logo, '', 'tenant-logo') : ''}<span class="tenant-name">${title}</span></a>${compact ? '<span>Vista previa</span>' : '<nav aria-label="Sitio"><a href="#menu-items">Menú</a><a href="./menu-a4.pdf?v=14">PDF</a><a class="tv-link" href="./tv.html">TV</a></nav>'}</div>
     <div class="store-hero"><div class="store-copy">
       <p class="store-location">${escape(config.location)}</p><h${compact ? '3' : '1'}>${escape(config.headline)}</h${compact ? '3' : '1'}>
       ${compact ? '' : '<p class="pickup-line">Pide desde el cel y recoge en la ventanilla.</p><a class="button gold" href="#menu-items">Ver el menú <span aria-hidden="true">↓</span></a>'}
@@ -131,7 +131,7 @@ function storefront(config, compact = false) {
       </div></article>`).join('')}</div>
     </section>
     ${compact ? '' : `<section class="pickup-panel"><div><h2>En la ventanilla</h2><p>${escape(config.location)}</p><p>${escape(config.hours)}</p></div>
-      <div class="pickup-actions"><a href="./menu-a4.pdf?v=13">Menú en PDF</a><a href="./tv.html">Menú para TV</a></div></section>`}
+      <div class="pickup-actions"><a href="./menu-a4.pdf?v=14">Menú en PDF</a><a href="./tv.html">Menú para TV</a></div></section>`}
     ${!compact && config.contactSign ? `<details class="contact-sign"><summary>Contacto de El Jefe Tacos</summary><img loading="lazy" src="${escape(config.contactSign)}" alt="Teléfono de pedidos de El Jefe Tacos en su letrero"></details>` : ''}
     <footer class="store-footer"><div class="footer-location">${config.logo ? image(config.logo,'','tenant-logo') : ''}<div><b>${title}</b><p>${escape(config.location)}</p></div></div><a href="#inicio">Volver arriba ↑</a></footer>
   </article>`;

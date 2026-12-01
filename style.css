@@ -166,10 +166,10 @@ body:has(.print-preview[open]),body:has(.nutrition-panel[open]){overflow:hidden}
 .dish-content p { margin-inline: auto; }
 .dish-topline { flex-wrap: wrap; justify-content: center; }
 .dish-content h3 { font-weight: 720; }
-.dish:not([data-category=bebidas]) .dish-picture { background: transparent; }
-.store .dish:not([data-category=bebidas]) .dish-picture img.truck-watermark { opacity: .48; }
-.dish:not([data-category=bebidas]) .dish-picture > img:not(.truck-watermark) { object-fit: contain; padding: 5% 6%; }
-.dish:not([data-category=bebidas]) .nutrition-trigger span { position: static; display: table; margin: 0 auto .35rem; padding: .29rem .68rem; }
+.dish .dish-picture { background: transparent; }
+.store .dish .dish-picture img.truck-watermark { opacity: .48; }
+.dish .dish-picture > img:not(.truck-watermark) { object-fit: contain; padding: 5% 6%; }
+.dish .nutrition-trigger span { position: static; display: table; margin: 0 auto .35rem; padding: .29rem .68rem; }
 .fixed-cart { left: 50%; right: auto; transform: translateX(-50%); bottom: calc(.7rem + env(safe-area-inset-bottom)); }
 .store-footer { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
 .nutrition-panel form, .nutrition-panel .nutrition-return { justify-content: center; }

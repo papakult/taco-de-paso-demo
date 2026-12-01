@@ -2,7 +2,7 @@
 const ownerURL='https://taco-de-paso-menu-owner.zanystarling6.chatgpt.site';
 const printPageSize=6;
 async function readLiveMenu(){
- const base=await fetch('./sample.json?v=13',{cache:'no-store'});
+ const base=await fetch('./sample.json?v=14',{cache:'no-store'});
  if(!base.ok)throw Error('No se pudo abrir el menú.');
  const menu=await base.json();
  if(new URLSearchParams(location.search).has('preview')){
@@ -38,7 +38,8 @@ async function readLiveMenu(){
        ...dish,
        displayNumber:original.displayNumber,
        ingredients:dish.ingredients ?? original.ingredients,
-       photo:dish.photo===original.photo ? (original.paperPhoto || dish.photo) : dish.photo,
+       photo:dish.photo===original.photo || (original.legacyPhoto && dish.photo===original.legacyPhoto)
+         ? (original.paperPhoto || original.photo) : dish.photo,
      };
    });
  }
