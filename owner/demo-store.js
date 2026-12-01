@@ -46,7 +46,8 @@ export function savePreviewOrder(menu, data, source) {
   const lines = Object.entries(data.items).map(([key,qty])=>{
     const item = available.get(key);
     if (!item || !Number.isInteger(qty) || qty<1 || qty>99) throw Error('Revisa las porciones.');
-    return {id:key,number:item.number,name:item.name,qty,price:item.price};
+    const number=item.displayNumber ? '#'+item.displayNumber : item.number;
+    return {id:key,number,name:item.name,qty,price:item.price};
   });
   if (!lines.length) throw Error('Elige un platillo.');
   previous.push({request:data.request, source, day:dateLA.format(new Date()), lines});

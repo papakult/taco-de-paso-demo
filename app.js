@@ -54,7 +54,7 @@ async function api(path, data) {
     error.status=409; throw error;
   }
   if(menu.preview) {
-    const demo = await import('./owner/demo-store.js');
+    const demo = await import('./owner/demo-store.js?v=5');
     return demo.savePreviewOrder(menu, data, 'demo');
   }
   const res=await fetch(ownerURL+'/api/demo-order',{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,revision:menu.serverRevision}),signal:AbortSignal.timeout(12000)});
@@ -274,6 +274,9 @@ async function menu() {
     }
   });
   render();
+  if (location.hash === '#menu-items') {
+    document.querySelector('#menu-items').scrollIntoView({behavior:'instant'});
+  }
 }
 
 menu().catch(error => { app.textContent = 'El demo no se pudo abrir. ' + error.message; });

@@ -12,7 +12,7 @@ let index = 0;
 let pages = 1;
 let refreshed = '';
 const esc=value=>String(value??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
-const qrSrc='./qr.svg';
+const qrSrc='./qr.svg?v=14';
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 
 function update() {

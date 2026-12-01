@@ -1,11 +1,11 @@
 import {money,pasteCashPrice,readPrice,updateCashPrice} from './cash-price.js?v=3';
-import {dishCount,language,selectLanguage,t} from './i18n.js?v=3';
-import {demoState,saveDemoState} from './demo-store.js?v=4';
+import {dishCount,language,selectLanguage,t} from './i18n.js?v=4';
+import {demoState,saveDemoState} from './demo-store.js?v=5';
 import {allDishes,menuDishes} from './catalog-tools.js?v=4';
 import {catalogView} from './catalog-view.js?v=5';
-import {reportView,loadReport,saveSale} from './report-view.js?v=3';
+import {reportView,loadReport,saveSale} from './report-view.js?v=4';
 let base,options;
-import {pages,sheet,scan} from './sheet.js?v=3';
+import {pages,sheet,scan} from './sheet.js?v=4';
 const main=document.querySelector('#main'),paper=document.querySelector('#paper');
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let original,state,catalog,shop,sets,step=0,busy=false,manual=false;
@@ -52,7 +52,7 @@ function review(){
 function draw(msg='',error=false,refreshReport=true){
  catalog={...base,dishes:menuDishes(base,{...state,prices:{}},options)};sets=pages(catalog.dishes);
  const summary=step===2?review():null;
- main.innerHTML=('<p class="demo-banner">'+t("Modo de prueba. Los cambios se guardan en este navegador.")+' <a href="../?preview=1#menu-items" target="_blank" rel="noopener">'+t("Abrir vista previa del menú")+'</a></p><nav class="nav" aria-label="'+t("Pasos")+'">')+[0,3,1,2,4].map(i=>'<button data-step="'+i+'" '+(i===step?'aria-current="step"':'')+'>'+t(labels[i])+'</button>').join('')+'</nav>'+(step===0?visual():step===1?prices():step===2?summary.html:step===3?catalogView(allDishes(base,state),state,options,shop,esc,money):reportView(menuDishes(base,original,options),esc))+'<p role="status" id="note" class="status"></p><div class="actions">'+(step>0&&step<=2?'<button data-step="'+(step-1)+('">'+t("Atrás")+'</button>'):'')+(step<2?'<button class="primary" data-step="'+(step+1)+'">'+(step===0?t('Seguir a precios'):t('Revisar cambios'))+'</button>':step===3?('<button class="primary" data-step="2">'+t("Revisar cambios")+'</button>'):step===4?'':summary.dirty?('<button class="primary" id="publish">'+t("Guardar en la vista previa")+'</button>'):('<a class="btn primary" href="../?preview=1#menu-items">'+t("Ver vista previa")+'</a>'))+'</div><p class="account"><a href="'+shop+('">'+t("Ver menú público")+'</a> · <button type="button" id="exit">'+t("Salir del panel")+'</button></p>');
+ main.innerHTML=('<div class="demo-banner"><p>'+t("Modo de prueba. Los cambios se guardan en este navegador.")+'</p><div class="demo-preview-links"><a href="../?preview=1#menu-items" target="_blank" rel="noopener">'+t("Abrir vista previa del menú")+'</a><a href="../print-live.html?preview=1" target="_blank" rel="noopener">'+t("PDF de la vista previa")+'</a><a href="../tv.html?preview=1" target="_blank" rel="noopener">'+t("TV de la vista previa")+'</a></div></div><nav class="nav" aria-label="'+t("Pasos")+'">')+[0,3,1,2,4].map(i=>'<button data-step="'+i+'" '+(i===step?'aria-current="step"':'')+'>'+t(labels[i])+'</button>').join('')+'</nav>'+(step===0?visual():step===1?prices():step===2?summary.html:step===3?catalogView(allDishes(base,state),state,options,shop,esc,money):reportView(menuDishes(base,original,options),esc))+'<p role="status" id="note" class="status"></p><div class="actions">'+(step>0&&step<=2?'<button data-step="'+(step-1)+('">'+t("Atrás")+'</button>'):'')+(step<2?'<button class="primary" data-step="'+(step+1)+'">'+(step===0?t('Seguir a precios'):t('Revisar cambios'))+'</button>':step===3?('<button class="primary" data-step="2">'+t("Revisar cambios")+'</button>'):step===4?'':summary.dirty?('<button class="primary" id="publish">'+t("Guardar en la vista previa")+'</button>'):('<a class="btn primary" href="../?preview=1#menu-items">'+t("Ver vista previa")+'</a>'))+'</div><p class="account"><a href="'+shop+('">'+t("Ver menú público")+'</a> · <button type="button" id="exit">'+t("Salir del panel")+'</button></p>');
  notice(msg,error);if(step===4&&refreshReport)loadReport(esc);
 }
 async function prep(file,logo){

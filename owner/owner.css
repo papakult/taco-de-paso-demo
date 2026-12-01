@@ -32,3 +32,6 @@
 .review input[data-price] { min-height: 44px; }
 .catalog-row img { object-fit: contain; background: transparent; }
 @media(max-width: 450px) { .actions > .primary { flex-grow: 0; } }
+.demo-banner p { margin: 0; }
+.demo-preview-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 .65rem; }
+.demo-preview-links a { min-height: 44px; display: inline-flex; align-items: center; }

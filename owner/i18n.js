@@ -39,6 +39,8 @@ const translations = {
   "Logo actualizado": ["Logo updated", "Логотип обновлен"],
   "Presentaciones actualizadas": ["Dish photos updated", "Фото подачи обновлены"],
   "Tu menú está al día.": ["Your menu is up to date.", "Меню актуально."],
+  "PDF de la vista previa": ["PDF preview", "PDF предпросмотра"],
+  "TV de la vista previa": ["TV preview", "ТВ предпросмотра"],
   "Modo de prueba. Los cambios se guardan en este navegador.": ["Demo mode. Changes are saved in this browser.", "Режим демо. Изменения сохраняются в этом браузере."],
   "Abrir vista previa del menú": ["Open menu preview", "Открыть предпросмотр меню"],
   "Pasos": ["Dashboard sections", "Разделы кабинета"],

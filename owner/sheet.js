@@ -19,7 +19,7 @@ export function sheet(items,page,total,title){
  g+=text(44,89,title+' / '+t('Precios'),32,true)+text(44,120,t('Una cifra por casilla. Escribe con tinta oscura. Deja en blanco lo que sigue igual.'),16);
  g+=text(44,158,t('Platillo'),17,true)+text(450,158,t('Dólares'),17,true)+text(xcell(4),158,t('Centavos'),17,true);
  items.forEach((d,r)=>{let y=ycell(r);g+=text(44,y+26,d.name,Math.min(21,Math.floor(610/Math.max(1,d.name.length))),true);
- g+=text(44,y+43,d.number||'',13);
+ g+=text(44,y+43,d.displayNumber ? '#'+d.displayNumber : d.number||'',13);
  for(let j=0;j<cols;j++)g+='<rect x="'+xcell(j)+'" y="'+y+'" width="42" height="43" fill="none" stroke="#a3a3a3" stroke-width="1.2"/>';
  g+=text(xcell(4)-12,y+35,'.',24,true)+rect(44,y+50,701,1,'#dddddd')});
  g+=text(64,1100,t('Hoja {page} de {total}   /   Fotografía la hoja completa con las cuatro marcas.',{page:page+1,total}),16);
