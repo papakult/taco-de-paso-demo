@@ -140,7 +140,19 @@ const translations = {
   "Agregado al borrador: {dish}": ["Added to draft: {dish}", "Добавлено в черновик: {dish}"],
   "Comparado con {month}. Horario de Los Ángeles.": ["Compared with {month}. Los Angeles time.", "Сравнение с {month}. Время Лос-Анджелеса."],
   "Hoja {page} de {total}   /   Fotografía la hoja completa con las cuatro marcas.": ["Page {page} of {total}   /   Photograph the entire sheet, including all four markers.", "Лист {page} из {total}   /   Сфотографируйте весь лист и все четыре метки."],
-  "Hoja de precios {page}": ["Price sheet {page}", "Лист цен {page}"]
+  "Hoja de precios {page}": ["Price sheet {page}", "Лист цен {page}"],
+  "Platos con tu marca": ["Your branded plates", "Ваша фирменная посуда"],
+  "El sabor les queda en la memoria. Tu QR los lleva al menú.": ["They remember the taste. Your QR code takes them back to your menu.", "Вкус запоминается. QR ведёт обратно в ваше меню."],
+  "Ver el cómic": ["See the comic", "Смотреть комикс"],
+  "Una forma de que quien te compra por primera vez recuerde tu nombre y encuentre tu menú.": ["Give first-time customers an easy way to remember your name and find your menu.", "Новый гость запомнит название вашей точки и сможет снова открыть меню."],
+  "Terminó sus tacos. El plato quedó en el carro.": ["He finished his tacos and left the plate in the car.", "Гость съел тако. Тарелка осталась в машине."],
+  "Va a tirar el plato y se acuerda del sabor.": ["He goes to toss the plate and remembers how good they tasted.", "Собрался выбросить тарелку и вспомнил вкус тако."],
+  "Escanea el QR del plato con su cel.": ["He scans the QR code on the plate with his phone.", "Сканирует QR на тарелке телефоном."],
+  "Abre tu menú y vuelve a pedir.": ["He opens your menu and orders again.", "Открывает ваше меню и заказывает снова."],
+  "Código QR del menú público": ["QR code for the guest menu", "QR-код гостевого меню"],
+  "Así se vería tu plato": ["A preview of your plate", "Как будет выглядеть ваша тарелка"],
+  "Plato blanco, tu nombre bien visible y un QR que abre el menú de tu punto.": ["A white plate, your name front and center, and a QR code that opens your menu.", "Белая тарелка, крупное название и QR на меню вашей точки."],
+  "Abrir el menú del QR": ["Open the QR menu", "Открыть меню по QR"]
 };
 const preferenceKey = 'taco-owner-language';
 let current = 'es';
