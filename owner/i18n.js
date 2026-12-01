@@ -67,7 +67,7 @@ const translations = {
   "Cambios guardados. Ya puedes abrir la vista previa.": ["Changes saved. You can now open the preview.", "Изменения сохранены. Можно открыть предпросмотр."],
   "Escribe un código.": ["Enter a code.", "Введите код."],
   "Revisa el nombre y el precio.": ["Check the name and price.", "Проверьте название и цену."],
-  "Prueba el editor de Taco de Paso. Escribe cualquier código para entrar.": ["Try the Taco de Paso editor. Enter any code to get started.", "Попробуйте редактор Taco de Paso. Для входа подойдет любой код."],
+  "Prueba el editor de {brand}. Escribe cualquier código para entrar.": ["Try the {brand} editor. Enter any code to get started.", "Попробуйте редактор {brand}. Для входа подойдет любой код."],
   "Código de acceso": ["Access code", "Код доступа"],
   "Entrar al panel": ["Open dashboard", "Войти в кабинет"],
   "No pudimos abrir el catálogo. Recarga la página.": ["We couldn’t open the catalog. Reload the page.", "Не удалось открыть каталог. Обновите страницу."],

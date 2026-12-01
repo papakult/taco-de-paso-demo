@@ -28,7 +28,7 @@ export function demoMenu(catalog, options) {
     dishes: menuDishes(catalog,state,options),
     location: state.address || catalog.location,
     hero: state.photos[0] || catalog.hero,
-    heroGallery:state.photos.length ? state.photos : catalog.heroGallery,
+    heroGallery:[...state.photos, ...(catalog.heroGallery || [])],
     logo: state.logo ?? catalog.logo,
     locationPhotos: state.photos,
   };

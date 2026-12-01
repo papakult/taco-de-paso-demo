@@ -83,7 +83,7 @@ button.nutrition-trigger{display:block;position:relative;width:100%;padding:0;bo
 .nutrition-panel .energy,.nutrition-panel dl div{display:flex;justify-content:space-between;align-items:baseline;padding:.55rem 0;border-bottom:1px solid #d6cbb5}
 .nutrition-panel .energy strong{font-size:1.8rem}.nutrition-panel .energy small{font-size:.9rem}
 .nutrition-panel dl{margin:0}.nutrition-panel dd{font-weight:700;margin:0;font-variant-numeric:tabular-nums}
-.nutrition-note{font-size:.82rem;color:#56624f;margin:1.1rem 0 .2rem}
+.nutrition-note{font-size:.82rem;color:#56624f;margin:1.1rem 0 .2rem;text-align:center}
 
 .store-wordmark,.tv-tenant{display:flex;align-items:center;gap:.55rem;min-width:0}
 .store-wordmark .tenant-name{font:inherit;overflow-wrap:anywhere}
@@ -134,14 +134,18 @@ body:has(.print-preview[open]),body:has(.nutrition-panel[open]){overflow:hidden}
 .print-preview h2, .tv-heading h1, .tv-menu-title, .tv-dish h2, .tv-dish strong {
   font-family: var(--menu-font);
 }
+body[data-page="menu"] #app { zoom: 1.05; }
 .store:not(.compact) .store-hero { max-width: 1440px; margin-inline: auto; }
 .store:not(.compact) .store-copy h1 { font-weight: 780; font-size: clamp(2.65rem,6.3vw,6.65rem); line-height: 1; }
 .store-top nav { justify-content: center; }
 .store-top nav a { display: inline-flex; align-items: center; min-height: 44px; }
 .cover-gallery { position: relative; min-width: 0; align-self: stretch; }
-.cover-track { display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
-.cover-track::-webkit-scrollbar { display: none; }
-.store:not(.compact) .cover-track .hero-photo { flex: 0 0 100%; scroll-snap-align: center; scroll-snap-stop: always; }
+.cover-track { display: grid; grid-template: 1fr / minmax(0, 1fr); height: 100%; overflow: hidden; background: #142a24; touch-action: pan-y pinch-zoom; }
+.cover-track .hero-photo { grid-area: 1 / 1; opacity: 0; }
+.cover-track .hero-photo.is-active { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .cover-track .hero-photo { transition: opacity .85s ease-in-out; }
+}
 .cover-controls {
   position: absolute;
   inset: auto 0 .8rem;

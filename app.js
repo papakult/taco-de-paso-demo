@@ -12,13 +12,13 @@ function setupPrintPreview(config) {
   for (let i = 0; i < config.dishes.length; i += printPageSize) {
     const page = pages.length + 1;
     const names = config.dishes.slice(i, i + printPageSize).map(d => escape(d.name) + ', ' + money(d.price)).join('. ');
-    pages.push(`<figure><img loading="lazy" width="827" height="1170" src="./assets/print/menu-${page}.jpg?v=15" alt="Página ${page}. ${names}"></figure>`);
+    pages.push(`<figure><img loading="lazy" width="827" height="1170" src="./assets/print/menu-${page}.jpg?v=16" alt="Página ${page}. ${names}"></figure>`);
   }
   panel.innerHTML = `<header><div><h2 id="print-preview-title">Menú en PDF</h2><small>${pages.length} páginas · A4</small></div>
     <form method="dialog"><button type="submit" autofocus><span aria-hidden="true">×</span> Cerrar</button></form></header>
     <section tabindex="0" aria-label="Páginas del menú">${pages.join('')}</section>
     <footer><form method="dialog"><button type="submit">Volver al menú</button></form>
-    <a href="${escape(links[0].getAttribute('href'))}" download="Taco de Paso - Menu A4.pdf">Descargar PDF</a></footer>`;
+    <a href="${escape(links[0].getAttribute('href'))}" download="${escape(config.name)} - Menu A4.pdf">Descargar PDF</a></footer>`;
   document.body.append(panel);
   for (const link of links) {
     link.setAttribute('aria-haspopup', 'dialog');
@@ -54,7 +54,7 @@ async function api(path, data) {
     error.status=409; throw error;
   }
   if(menu.preview) {
-    const demo = await import('./owner/demo-store.js?v=6');
+    const demo = await import('./owner/demo-store.js?v=7');
     return demo.savePreviewOrder(menu, data, 'demo');
   }
   const res=await fetch(ownerURL+'/api/demo-order',{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,revision:menu.serverRevision}),signal:AbortSignal.timeout(12000)});
@@ -66,11 +66,11 @@ const categoryNames = {tacos:'Tacos',quesadillas:'Quesadillas',bebidas:'Bebidas'
 const categoryOf = dish => dish.category || ({tacos:'tacos',birria:'quesadillas',horchata:'bebidas'}[dish.id] || 'otros');
 
 function cover(config) {
-  const photos = [...new Set([config.hero, ...(config.heroGallery || [])].filter(Boolean))];
+  const photos = [...new Set([config.hero, ...(config.heroGallery || [])].filter(Boolean))].slice(0, 5);
   if (photos.length < 2) return image(photos[0], 'Foto de portada del menú', 'hero-photo');
   return `<div class="cover-gallery" aria-label="Fotos de portada">
     <div class="cover-track" tabindex="0">${photos.map((src, i) =>
-      `<img class="hero-photo" src="${escape(src)}" alt="Foto de portada ${i+1}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}>`).join('')}</div>
+      `<img class="hero-photo${i ? '' : ' is-active'}" src="${escape(src)}" alt="Foto de portada ${i+1}" aria-hidden="${i > 0}" ${i ? 'fetchpriority="low"' : 'fetchpriority="high"'}>`).join('')}</div>
     <div class="cover-controls"><button data-cover="-1" aria-label="Foto anterior">‹</button>
       <span aria-hidden="true" class="cover-position">1 / ${photos.length}</span>
       <button data-cover="1" aria-label="Siguiente foto">›</button><button class="cover-pause" aria-label="Pausar fotos">Ⅱ</button></div>
@@ -84,15 +84,20 @@ function setupCover() {
   const indicator = gallery.querySelector('.cover-position');
   const pause = gallery.querySelector('.cover-pause');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const count = track.children.length;
+  const slides = [...track.children];
+  const count = slides.length;
+  let index = 0;
   let paused = reduced.matches;
-  let interacting = false;
-  const position = () => Math.round(track.scrollLeft / track.clientWidth);
+  let touchStart;
   const move = step => {
-    const next = (position() + step + count) % count;
-    track.scrollTo({left:track.clientWidth * next, behavior:reduced.matches ? 'instant' : 'smooth'});
+    const next = (index + step + count) % count;
+    slides[index].classList.remove('is-active');
+    slides[index].setAttribute('aria-hidden', 'true');
+    slides[next].classList.add('is-active');
+    slides[next].setAttribute('aria-hidden', 'false');
+    index = next;
+    indicator.textContent = `${index+1} / ${count}`;
   };
-  track.addEventListener('scroll', () => { indicator.textContent = `${position()+1} / ${count}`; }, {passive:true});
   gallery.querySelectorAll('[data-cover]').forEach(button => button.addEventListener('click', () => move(Number(button.dataset.cover))));
   const syncPause = () => {
     pause.setAttribute('aria-label', paused ? 'Reproducir fotos' : 'Pausar fotos');
@@ -100,13 +105,29 @@ function setupCover() {
   };
   syncPause();
   pause.addEventListener('click', () => { paused = !paused; syncPause(); });
-  track.addEventListener('pointerdown', () => {interacting = true;});
-  track.addEventListener('pointerup', () => {interacting = false;});
-  track.addEventListener('pointercancel', () => {interacting = false;});
+  reduced.addEventListener('change', event => { paused = event.matches; syncPause(); });
+  track.addEventListener('keydown', event => {
+    const step = {ArrowLeft: -1, ArrowRight: 1}[event.key];
+    if (!step) return;
+    event.preventDefault();
+    move(step);
+  });
+  track.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'touch') touchStart = [event.clientX, event.clientY];
+  });
+  track.addEventListener('pointerup', event => {
+    if (!touchStart) return;
+    const [x, y] = touchStart;
+    touchStart = null;
+    const dx = event.clientX - x;
+    if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(event.clientY - y)) move(dx < 0 ? 1 : -1);
+  });
+  track.addEventListener('pointercancel', () => { touchStart = null; });
   setInterval(() => {
-    if (!paused && !reduced.matches && !interacting && !document.hidden &&
-        !gallery.matches(':hover, :focus-within') && track.getBoundingClientRect().bottom > 0) move(1);
-  }, 10000);
+    const {top, bottom} = gallery.getBoundingClientRect();
+    if (!paused && !touchStart && !document.hidden && top < innerHeight && bottom > 0 &&
+        !gallery.matches(':hover, :focus-within')) move(1);
+  }, 6500);
 }
 
 function storefront(config, compact = false) {
@@ -114,14 +135,14 @@ function storefront(config, compact = false) {
   const categories = [...new Set(config.dishes.map(categoryOf))];
   const mainId = compact ? 'preview-items' : 'menu-items';
   return `<article class="store theme-${config.theme} ${compact ? 'compact' : ''}">
-    <div class="store-top"><a href="#inicio" class="store-wordmark">${config.logo ? image(config.logo, '', 'tenant-logo') : ''}<span class="tenant-name">${title}</span></a>${compact ? '<span>Vista previa</span>' : '<nav aria-label="Sitio"><a href="#menu-items">Menú</a><a href="./menu-a4.pdf?v=15">PDF</a><a class="tv-link" href="./tv.html">TV</a></nav>'}</div>
+    <div class="store-top"><a href="#inicio" class="store-wordmark">${config.logo ? image(config.logo, '', 'tenant-logo') : ''}<span class="tenant-name">${title}</span></a>${compact ? '<span>Vista previa</span>' : '<nav aria-label="Sitio"><a href="#menu-items">Menú</a><a href="./menu-a4.pdf?v=16">PDF</a><a class="tv-link" href="./tv.html">TV</a></nav>'}</div>
     <div class="store-hero"><div class="store-copy">
       <p class="store-location">${escape(config.location)}</p><h${compact ? '3' : '1'}>${escape(config.headline)}</h${compact ? '3' : '1'}>
       ${compact ? '' : '<p class="pickup-line">Pide desde el cel y recoge en la ventanilla.</p><a class="button gold" href="#menu-items">Ver el menú <span aria-hidden="true">↓</span></a>'}
     </div>${cover(config)}</div>
     <section class="dish-area" id="${mainId}">
       <h${compact ? '4' : '2'}>El menú</h${compact ? '4' : '2'}>
-      ${config.dishes.some(d => d.displayNumber) ? '<p class="catalog-note">Menú de muestra · Fotos de platillos ilustrativas. Toca una foto para ver los detalles.</p>' : ''}
+      ${config.dishes.some(d => d.displayNumber) ? '<p class="catalog-note">Fotos ilustrativas.</p>' : ''}
       ${compact ? '' : `<div class="filter-row" aria-label="Filtrar el menú"><button type="button" data-filter="all" aria-pressed="true">Todo</button>${categories.map(c=>`<button type="button" data-filter="${c}" aria-pressed="false">${categoryNames[c]||'Otros'}</button>`).join('')}</div>`}
       <div class="grid menu-grid">${config.dishes.map(dish => `<article class="dish" data-category="${categoryOf(dish)}">
         ${compact || (categoryOf(dish)==='bebidas' && !dish.nutrition) ? `<div class="dish-picture">${image(dish.photo, dish.name, 'dish-photo')}</div>` : `<button type="button" class="dish-picture nutrition-trigger" data-nutrition="${escape(dish.id)}" aria-haspopup="dialog" aria-label="Ver detalles de ${escape(dish.name)}">${image(dish.photo, '', 'dish-photo')}<span>${categoryOf(dish)==='bebidas'?'Ver nutrición':'Ver detalles'}</span></button>`}<div class="dish-content">${dish.displayNumber ? `<small class="catalog-source">#${dish.displayNumber}</small>` : ''}<div class="dish-topline">
@@ -131,7 +152,7 @@ function storefront(config, compact = false) {
       </div></article>`).join('')}</div>
     </section>
     ${compact ? '' : `<section class="pickup-panel"><div><h2>En la ventanilla</h2><p>${escape(config.location)}</p><p>${escape(config.hours)}</p></div>
-      <div class="pickup-actions"><a href="./menu-a4.pdf?v=15">Menú en PDF</a><a href="./tv.html">Menú para TV</a></div></section>`}
+      <div class="pickup-actions"><a href="./menu-a4.pdf?v=16">Menú en PDF</a><a href="./tv.html">Menú para TV</a></div></section>`}
     ${!compact && config.contactSign ? `<details class="contact-sign"><summary>Contacto de El Jefe Tacos</summary><img loading="lazy" src="${escape(config.contactSign)}" alt="Teléfono de pedidos de El Jefe Tacos en su letrero"></details>` : ''}
     <footer class="store-footer"><div class="footer-location">${config.logo ? image(config.logo,'','tenant-logo') : ''}<div><b>${title}</b><p>${escape(config.location)}</p></div></div><a href="#inicio">Volver arriba ↑</a></footer>
   </article>`;
@@ -147,16 +168,15 @@ function closeOnBackdrop(event) {
 async function menu() {
   const config = await api('menu');
   document.title = config.name + ' | Menú';
-  app.innerHTML = '<p class="demo-message">Demo pública · Los pedidos se simulan.</p>' + storefront(config) + `<div class="fixed-cart"><button id="cart-open">${icon('shopping-bag')} <span>Mi pedido</span><b id="count">0</b><strong id="cart-value">$0.00</strong></button></div>
+  const notice = config.preview ? 'Vista previa del editor · Cambios de este navegador' : config.syncNotice;
+  app.innerHTML = (notice ? `<p class="demo-message" role="status">${escape(notice)}</p>` : '') + storefront(config) + `<div class="fixed-cart"><button id="cart-open">${icon('shopping-bag')} <span>Mi pedido</span><b id="count">0</b><strong id="cart-value">$0.00</strong></button></div>
     <div id="menu-feedback" class="screen-reader-only" role="status"></div>
     <dialog id="nutrition" class="nutrition-panel" aria-labelledby="nutrition-title"><form method="dialog"><button autofocus aria-label="Cerrar información nutricional"><span aria-hidden="true">×</span> Cerrar</button></form><div id="nutrition-detail"></div><form method="dialog" class="nutrition-return"><button>Volver al menú</button></form></dialog>
     <dialog id="cart" class="cart" aria-labelledby="cart-title"><div class="cart-head"><h2 id="cart-title">Tu pedido</h2><button class="plain" id="close-cart">Cerrar</button></div>
     <div id="cart-content"></div><p id="cart-status" role="status"></p><button id="reload-menu" class="secondary" hidden>Actualizar menú</button></dialog>`;
   document.querySelector('#nutrition').addEventListener('click', closeOnBackdrop);
   setupCover();
-  if(config.syncNotice) document.querySelector('.demo-message').textContent=config.syncNotice;
   if(config.preview){
-    document.querySelector('.demo-message').textContent='Vista previa del editor · Cambios de este navegador';
     for(const link of app.querySelectorAll('a[href="./tv.html"]'))link.href='./tv.html?preview=1';
   }
   const watermark=config.logo;

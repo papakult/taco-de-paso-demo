@@ -1,6 +1,6 @@
 import {money,pasteCashPrice,readPrice,updateCashPrice} from './cash-price.js?v=3';
-import {dishCount,language,selectLanguage,t} from './i18n.js?v=4';
-import {demoState,saveDemoState} from './demo-store.js?v=6';
+import {dishCount,language,selectLanguage,t} from './i18n.js?v=5';
+import {demoState,saveDemoState} from './demo-store.js?v=7';
 import {allDishes,dishPhoto,menuDishes} from './catalog-tools.js?v=5';
 import {catalogView} from './catalog-view.js?v=7';
 import {reportView,loadReport,saveSale} from './report-view.js?v=6';
@@ -10,6 +10,8 @@ const main=document.querySelector('#main'),paper=document.querySelector('#paper'
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let original,state,catalog,shop,sets,step=0,busy=false,manual=false;
 const rows=new Map();
+const panelLogo=$('panel-logo');
+const brandName=$('panel-brand-name').textContent;
 const LOGIN_KEY='taco-preview-entered';
 const labels=['Fotos','Precios','Publicar','Catálogo','Reporte mensual'];
 function notice(s,error=false){const n=$('note');if(n){n.textContent=s;n.className='status '+(error?'error':'ok')}}
@@ -54,6 +56,9 @@ function review(){
 }
 function draw(msg='',error=false,refreshReport=true){
  catalog={...base,dishes:menuDishes(base,{...state,prices:{}},options)};sets=pages(catalog.dishes);
+ const logo=state.logo ?? catalog.logo;
+ panelLogo.hidden=!logo;
+ if(logo)panelLogo.src=imageURL(logo);
  const summary=step===2?review():null;
  main.innerHTML=('<div class="demo-banner"><p>'+t("Modo de prueba. Los cambios se guardan en este navegador.")+'</p><div class="demo-preview-links"><a href="../?preview=1#menu-items" target="_blank" rel="noopener">'+t("Abrir vista previa del menú")+'</a><a href="../print-live.html?preview=1" target="_blank" rel="noopener">'+t("PDF de la vista previa")+'</a><a href="../tv.html?preview=1" target="_blank" rel="noopener">'+t("TV de la vista previa")+'</a></div></div><nav class="nav" aria-label="'+t("Pasos")+'">')+[0,3,1,2,4].map(i=>'<button data-step="'+i+'" '+(i===step?'aria-current="step"':'')+'>'+t(labels[i])+'</button>').join('')+'</nav>'+(step===0?visual():step===1?prices():step===2?summary.html:step===3?catalogView(allDishes(base,state),state,options,shop,esc,money):reportView(menuDishes(base,original,options),esc))+'<p role="status" id="note" class="status"></p><div class="actions">'+(step>0&&step<=2?'<button data-step="'+(step-1)+('">'+t("Atrás")+'</button>'):'')+(step<2?'<button class="primary" data-step="'+(step+1)+'">'+(step===0?t('Seguir a precios'):t('Revisar cambios'))+'</button>':step===3?('<button class="primary" data-step="2">'+t("Revisar cambios")+'</button>'):step===4?'':summary.dirty?('<button class="primary" id="publish">'+t("Guardar en la vista previa")+'</button>'):('<a class="btn primary" href="../?preview=1#menu-items">'+t("Ver vista previa")+'</a>'))+'</div><p class="account"><a href="'+shop+('">'+t("Ver menú público")+'</a> · <button type="button" id="exit">'+t("Salir del panel")+'</button></p>');
  notice(msg,error);if(step===4&&refreshReport)loadReport(esc);
@@ -148,12 +153,12 @@ main.addEventListener('submit',async e=>{
  }catch(err){notice(t(err.message),true)}finally{busy=false;main.inert=false}
 });
 function loginScreen(message){
- main.innerHTML=('<h1>'+t("Panel del dueño")+'</h1><p>'+t("Prueba el editor de Taco de Paso. Escribe cualquier código para entrar.")+'</p><form class="panel-login" id="panel-login"><label>'+t("Código de acceso")+' <input name="code" required maxlength="80" autocomplete="off"></label><button class="primary">'+t("Entrar al panel")+'</button></form><p id="note" class="status" role="status"></p><p><a href="../">'+t("Ver menú público")+'</a></p>');
+ main.innerHTML=('<h1>'+t("Panel del dueño")+'</h1><p>'+t("Prueba el editor de {brand}. Escribe cualquier código para entrar.",{brand:brandName})+'</p><form class="panel-login" id="panel-login"><label>'+t("Código de acceso")+' <input name="code" required maxlength="80" autocomplete="off"></label><button class="primary">'+t("Entrar al panel")+'</button></form><p id="note" class="status" role="status"></p><p><a href="../">'+t("Ver menú público")+'</a></p>');
  if(message)notice(message,true);
 }
 async function start(){
  if(sessionStorage.getItem(LOGIN_KEY)!=='yes'){loginScreen();return}
- const responses=await Promise.all([fetch('../sample.json?v=14'),fetch('../plate-options.json?v=13')]);
+ const responses=await Promise.all([fetch('../sample.json?v=15'),fetch('../plate-options.json?v=13')]);
  if(responses.some(response=>!response.ok))throw Error(t('No pudimos abrir el catálogo. Recarga la página.'));
  [base,options]=await Promise.all(responses.map(response=>response.json()));
  shop=new URL('../',location.href).href;original=demoState();state=structuredClone(original);step=0;rows.clear();draw();
@@ -162,7 +167,7 @@ const picker=$('language');
 function updateHeader(){
   const value=language();
   document.documentElement.lang=value==='es'?'es-US':value;
-  document.title=t('Panel del dueño')+' · Taco de Paso';
+  document.title=t('Panel del dueño')+' · '+brandName;
   $('panel-title').textContent=t('Panel del dueño');
   picker.setAttribute('aria-label',t('Idioma'));
   picker.value=value;

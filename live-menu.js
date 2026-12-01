@@ -8,11 +8,11 @@ function drinksLast(menu){
  return {...menu,dishes:[...food,...drinks]};
 }
 async function readLiveMenu(){
- const base=await fetch('./sample.json?v=14',{cache:'no-store'});
+ const base=await fetch('./sample.json?v=15',{cache:'no-store'});
  if(!base.ok)throw Error('No se pudo abrir el menú.');
  const menu=await base.json();
  if(new URLSearchParams(location.search).has('preview')){
-   const [demo, options]=await Promise.all([import('./owner/demo-store.js?v=6'),fetch('./plate-options.json?v=13')]);
+   const [demo, options]=await Promise.all([import('./owner/demo-store.js?v=7'),fetch('./plate-options.json?v=13')]);
    if(!options.ok)throw Error('No pudimos abrir la vista previa.');
    return drinksLast(demo.demoMenu(menu,await options.json()));
  }
@@ -42,6 +42,7 @@ async function readLiveMenu(){
      }
      return {
        ...dish,
+       name:dish.name?.toLocaleLowerCase('es-US')===original.name.toLocaleLowerCase('es-US') ? original.name : dish.name,
        displayNumber:original.displayNumber,
        ingredients:dish.ingredients ?? original.ingredients,
        photo:dish.photo===original.photo || (original.legacyPhoto && dish.photo===original.legacyPhoto)
@@ -54,7 +55,7 @@ async function readLiveMenu(){
  if(update.logo!==null)menu.logo=update.logo;
  if(update.photos.length){
    menu.hero=update.photos[0];
-   menu.heroGallery=update.photos;
+   menu.heroGallery=[...update.photos, ...(menu.heroGallery || [])];
  }
  menu.locationPhotos=update.photos;
  }else{
