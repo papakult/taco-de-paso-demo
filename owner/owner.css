@@ -19,3 +19,16 @@
 
 .cash-price-hint{font-size:14px;margin:8px 0}
 .review input[data-price]{font-variant-numeric:tabular-nums}
+
+.brand, h1, h2 { font-family: inherit; }
+#main > h1, #main > h2, .account, .demo-banner { text-align: center; }
+.nav, .tools, .actions, .visuals { justify-content: center; }
+.nav button { min-height: 44px; }
+.panel-login { margin-inline: auto; }
+.panel-login button { justify-self: center; }
+.price-sheet { max-width: 38rem; margin: 1.3rem auto; text-align: center; border-block: 1px solid #c8d1c6; padding: 0 0 .5rem; }
+.price-sheet p { max-width: 52ch; margin-inline: auto; }
+.cash-price-hint { text-align: center; }
+.review input[data-price] { min-height: 44px; }
+.catalog-row img { object-fit: contain; background: transparent; }
+@media(max-width: 450px) { .actions > .primary { flex-grow: 0; } }

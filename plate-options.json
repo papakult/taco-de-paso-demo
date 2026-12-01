@@ -1,10 +1,10 @@
 {
   "ej-cemita": {
-    "paper": "./assets/jefe-studio/cemita.jpg",
+    "paper": "./assets/visit/cemita-paper.webp",
     "plastic": "./assets/plate-options/ej-cemita-plastic.webp"
   },
   "ej-sopes": {
-    "paper": "./assets/jefe-studio/sopes.jpg",
+    "paper": "./assets/visit/sopes-paper.webp",
     "plastic": "./assets/plate-options/ej-sopes-plastic.webp"
   },
   "ej-birriaplate": {
@@ -12,7 +12,7 @@
     "plastic": "./assets/plate-options/ej-birriaplate-plastic.webp"
   },
   "ej-chicharron": {
-    "paper": "./assets/jefe-studio/chicharron.jpg",
+    "paper": "./assets/visit/chicharron-paper.webp",
     "plastic": "./assets/plate-options/ej-chicharron-plastic.webp"
   },
   "ej-asadaplate": {
@@ -36,7 +36,7 @@
     "plastic": "./assets/plate-options/ej-burrito-plastic.webp"
   },
   "ej-alambres": {
-    "paper": "./assets/jefe-studio/alambres.jpg",
+    "paper": "./assets/visit/alambres-paper.webp",
     "plastic": "./assets/plate-options/ej-alambres-plastic.webp"
   },
   "ej-torta": {

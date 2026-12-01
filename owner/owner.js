@@ -1,8 +1,8 @@
 import {money,pasteCashPrice,readPrice,updateCashPrice} from './cash-price.js?v=3';
 import {dishCount,language,selectLanguage,t} from './i18n.js?v=3';
-import {demoState,saveDemoState} from './demo-store.js';
-import {allDishes,menuDishes} from './catalog-tools.js';
-import {catalogView} from './catalog-view.js?v=3';
+import {demoState,saveDemoState} from './demo-store.js?v=4';
+import {allDishes,menuDishes} from './catalog-tools.js?v=4';
+import {catalogView} from './catalog-view.js?v=4';
 import {reportView,loadReport,saveSale} from './report-view.js?v=3';
 let base,options;
 import {pages,sheet,scan} from './sheet.js?v=3';
@@ -25,7 +25,7 @@ function changes(){
  }
  return prices;
 }
-const imageURL=v=>v===catalog.hero?'./cover.jpg':v===catalog.logo?'./brand.svg':v?new URL(v,shop).href:'';
+const imageURL=source=>source ? new URL(source,shop).href : '';
 const input=(label,id,accept='image/*',camera=false,multiple=false)=>'<label class="upload">'+label+'<input type="file" id="'+id+'" accept="'+accept+'" '+(camera?'capture="environment" ':'')+(multiple?'multiple':'')+'></label>';
 function visual(){
  const photoList=state.photos.map((src,i)=>'<figure><img src="'+esc(src)+'" alt="'+t('Foto {number} de la ubicación',{number:i+1})+'"><button data-remove="'+i+'">'+t('Quitar foto {number}',{number:i+1})+'</button></figure>').join('');
@@ -35,9 +35,14 @@ function visual(){
 function table(){
  const visible=catalog.dishes.filter(d=>manual||rows.has(d.id));
  if(!visible.length)return '';
- return ('<table class="review"><thead><tr><th>'+t("Platillo")+'</th><th>'+t("Actual")+'</th><th>'+t("Nuevo (USD)")+'</th></tr></thead><tbody>')+visible.map(d=>{const row=rows.get(d.id);return '<tr><td>'+esc(d.name)+(row?.weak?'<img class="ink-row" src="'+esc(row.sample)+('" alt="'+t("Precio escrito en la hoja")+'"><label class="weak"><input type="checkbox"  data-ok="')+d.id+'" '+(row.checked?'checked':'')+('> '+t("Revisé la cifra")+'</label>'):'')+'</td><td>'+money(basePrice(d))+'</td><td><input aria-label="'+esc(t('Precio nuevo de {dish}',{dish:d.name}))+'" inputmode="numeric" autocomplete="off" aria-describedby="cash-price-hint" data-price="'+d.id+'" value="'+esc(row?.value||'')+('" placeholder="'+t("Sin cambio")+'"></td></tr>')}).join('')+'</tbody></table>';
+ return ('<table class="review"><thead><tr><th>'+t("Platillo")+'</th><th>'+t("Actual")+'</th><th>'+t("Nuevo (USD)")+'</th></tr></thead><tbody>')+visible.map(d=>{const row=rows.get(d.id);return '<tr><td><small>#'+d.displayNumber+'</small> '+esc(d.name)+(row?.weak?'<img class="ink-row" src="'+esc(row.sample)+('" alt="'+t("Precio escrito en la hoja")+'"><label class="weak"><input type="checkbox"  data-ok="')+d.id+'" '+(row.checked?'checked':'')+('> '+t("Revisé la cifra")+'</label>'):'')+'</td><td>'+money(basePrice(d))+'</td><td><input aria-label="'+esc(t('Precio nuevo de {dish}',{dish:d.name}))+'" inputmode="numeric" autocomplete="off" aria-describedby="cash-price-hint" data-price="'+d.id+'" value="'+esc(row?.value||'')+('" placeholder="'+t("Sin cambio")+'"></td></tr>')}).join('')+'</tbody></table>';
 }
-function prices(){return ('<h1>'+t("Precios con una foto")+'</h1><p>'+t("Imprime el formato, escribe una cifra por casilla y fotografía la hoja completa. Deja en blanco los precios que siguen igual.")+'</p><button id="print">'+t("Imprimir formato A4")+'</button><h2>'+t("Leer una hoja")+'</h2><p>'+t("Puedes agregar las hojas en cualquier orden. Revisa las cifras antes de publicar.")+'</p><div class="tools">')+input(t('Tomar foto'),'camera','image/*',true)+input(t('Elegir de la galería'),'gallery','image/*',false,true)+'</div><button id="manual">'+(manual?t('Ver solo los cambios'):t('Editar precios a mano'))+'</button><p id="cash-price-hint" class="muted cash-price-hint">'+t('Escribe 1250 para $12.50.')+'</p>'+table()}
+function prices(){
+ const manualButton='<button id="manual" aria-expanded="'+manual+'">'+(manual?t('Ver solo los cambios'):t('Editar precios a mano'))+'</button>';
+ const instructions='<div class="price-sheet"><h2>'+t('Precios con una foto')+'</h2><p>'+t('Imprime el formato, escribe una cifra por casilla y fotografía la hoja completa. Deja en blanco los precios que siguen igual.')+'</p><div class="tools"><button id="print">'+t('Imprimir formato A4')+'</button></div><p>'+t('Puedes agregar las hojas en cualquier orden. Revisa las cifras antes de publicar.')+'</p><div class="tools">'+input(t('Tomar foto'),'camera','image/*',true)+input(t('Elegir de la galería'),'gallery','image/*',false,true)+'</div></div>';
+ const editor='<p id="cash-price-hint" class="muted cash-price-hint">'+t('Escribe 1250 para $12.50.')+'</p>'+table();
+ return '<h1>'+t('Precios')+'</h1><div class="tools">'+manualButton+'</div>'+(manual?editor+instructions:instructions+editor);
+}
 function review(){
  const p=changes(), edited=catalog.dishes.filter(d=>(p[d.id]??d.price)!==basePrice(d));
  const photoChange=JSON.stringify(original.photos)!==JSON.stringify(state.photos),logoChange=original.logo!==state.logo;
@@ -47,7 +52,7 @@ function review(){
 function draw(msg='',error=false,refreshReport=true){
  catalog={...base,dishes:menuDishes(base,{...state,prices:{}},options)};sets=pages(catalog.dishes);
  const summary=step===2?review():null;
- main.innerHTML=('<p class="demo-banner">'+t("Modo de prueba. Los cambios se guardan en este navegador.")+' <a href="../?preview=1#menu-items" target="_blank" rel="noopener">'+t("Abrir vista previa del menú")+'</a></p><nav class="nav" aria-label="'+t("Pasos")+'">')+labels.map((v,i)=>'<button data-step="'+i+'" '+(i===step?'aria-current="step"':'')+'>'+t(v)+'</button>').join('')+'</nav>'+(step===0?visual():step===1?prices():step===2?summary.html:step===3?catalogView(allDishes(base,state),state,options,shop,esc,money):reportView(menuDishes(base,original,options),esc))+'<p role="status" id="note" class="status"></p><div class="actions">'+(step>0&&step<=2?'<button data-step="'+(step-1)+('">'+t("Atrás")+'</button>'):'')+(step<2?'<button class="primary" data-step="'+(step+1)+'">'+(step===0?t('Seguir a precios'):t('Revisar cambios'))+'</button><button data-skip="'+step+('">'+t("Omitir")+'</button>'):step===3?('<button class="primary" data-step="2">'+t("Revisar cambios")+'</button>'):step===4?'':summary.dirty?('<button class="primary" id="publish">'+t("Guardar en la vista previa")+'</button>'):('<a class="btn primary" href="../?preview=1#menu-items">'+t("Ver vista previa")+'</a>'))+'</div><p class="account"><a href="'+shop+('">'+t("Ver menú público")+'</a> · <button type="button" id="exit">'+t("Salir del panel")+'</button></p>');
+ main.innerHTML=('<p class="demo-banner">'+t("Modo de prueba. Los cambios se guardan en este navegador.")+' <a href="../?preview=1#menu-items" target="_blank" rel="noopener">'+t("Abrir vista previa del menú")+'</a></p><nav class="nav" aria-label="'+t("Pasos")+'">')+[0,3,1,2,4].map(i=>'<button data-step="'+i+'" '+(i===step?'aria-current="step"':'')+'>'+t(labels[i])+'</button>').join('')+'</nav>'+(step===0?visual():step===1?prices():step===2?summary.html:step===3?catalogView(allDishes(base,state),state,options,shop,esc,money):reportView(menuDishes(base,original,options),esc))+'<p role="status" id="note" class="status"></p><div class="actions">'+(step>0&&step<=2?'<button data-step="'+(step-1)+('">'+t("Atrás")+'</button>'):'')+(step<2?'<button class="primary" data-step="'+(step+1)+'">'+(step===0?t('Seguir a precios'):t('Revisar cambios'))+'</button>':step===3?('<button class="primary" data-step="2">'+t("Revisar cambios")+'</button>'):step===4?'':summary.dirty?('<button class="primary" id="publish">'+t("Guardar en la vista previa")+'</button>'):('<a class="btn primary" href="../?preview=1#menu-items">'+t("Ver vista previa")+'</a>'))+'</div><p class="account"><a href="'+shop+('">'+t("Ver menú público")+'</a> · <button type="button" id="exit">'+t("Salir del panel")+'</button></p>');
  notice(msg,error);if(step===4&&refreshReport)loadReport(esc);
 }
 async function prep(file,logo){
@@ -62,7 +67,13 @@ async function prep(file,logo){
 }
 main.addEventListener('paste',pasteCashPrice);
 main.addEventListener('input',e=>{updateCashPrice(e);const el=e.target,id=el.dataset.price;if(el.id==='address')state.address=el.value;
- if(el.id==='catalog-search')for(const r of main.querySelectorAll('[data-key]'))r.hidden=!r.dataset.key.includes(el.value.trim().toLocaleLowerCase());
+ if(el.id==='catalog-search'){
+   const term=el.value.trim().toLocaleLowerCase();
+   const number=term.match(/^#?(\d+)$/);
+   for(const row of main.querySelectorAll('[data-key]')){
+     row.hidden=number ? Number(row.dataset.number)!==Number(number[1]) : !row.dataset.key.includes(term);
+   }
+ }
  if(!id)return;const row=rows.get(id)||{};rows.set(id,{...row,value:el.value});notice('')});
 main.addEventListener('change',async e=>{
  const el=e.target;
@@ -95,8 +106,7 @@ main.addEventListener('click',async e=>{
  if(el.id==='manual'){manual=!manual;draw();return}
  if(el.id==='removeLogo'){state.logo='';draw();return}
  if(el.dataset.remove!==undefined){state.photos.splice(Number(el.dataset.remove),1);draw();return}
- if(el.dataset.skip!==undefined){if(step===0){state.photos=[...original.photos];state.logo=original.logo;state.address=original.address}else rows.clear()}
- if(el.dataset.step!==undefined||el.dataset.skip!==undefined){const n=el.dataset.step===undefined?step+1:Number(el.dataset.step);if(n===2)changes();step=n;draw();window.scrollTo(0,0);return}
+ if(el.dataset.step!==undefined){const next=Number(el.dataset.step);if(next===2)changes();step=next;draw();window.scrollTo(0,0);return}
  if(el.id==='publish'){
  busy=true;main.inert=true;notice(t('Guardando…'));const next={...state,prices:changes()};
  const revision=saveDemoState(next);
@@ -130,7 +140,7 @@ function loginScreen(message){
 }
 async function start(){
  if(sessionStorage.getItem(LOGIN_KEY)!=='yes'){loginScreen();return}
- const responses=await Promise.all([fetch('../sample.json?v=11'),fetch('../plate-options.json')]);
+ const responses=await Promise.all([fetch('../sample.json?v=12'),fetch('../plate-options.json?v=12')]);
  if(responses.some(response=>!response.ok))throw Error(t('No pudimos abrir el catálogo. Recarga la página.'));
  [base,options]=await Promise.all(responses.map(response=>response.json()));
  shop=new URL('../',location.href).href;original=demoState();state=structuredClone(original);step=0;rows.clear();draw();

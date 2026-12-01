@@ -1,1 +1,42 @@
-@page{size:A4;margin:0}.print-nav{padding:18px;display:flex;justify-content:space-between;align-items:center}.print-nav a{color:#244a37}.page{background:#fffdf7;width:min(100%,210mm);min-height:285mm;margin:0 auto 16px;padding:12mm;box-sizing:border-box}.page h1{font:700 34px Georgia,serif;color:#234a34;border-bottom:2px solid;padding-bottom:12px}.pair{display:grid;gap:10mm}.pair section{break-inside:avoid}.pair img{height:65mm;width:100%;object-fit:cover}.pair h2{font-size:21px;display:flex;justify-content:space-between;gap:10px;margin:6px 0}.pair p{margin:3px 0}.page footer{margin-top:8mm}@media print{.print-nav{display:none}.page{margin:0;break-after:page}.page:last-child{break-after:auto}body{background:white}}
+@page { size: A4; margin: 0; }
+body { background: #e2ddd0; color: #172e24; font-family: var(--menu-font); }
+.print-nav { display: flex; justify-content: center; align-items: center; gap: 1rem; padding: 1rem; }
+.print-nav a { color: #244a37; }
+.print-nav button { min-height: 44px; }
+.page {
+  width: min(100%, 210mm);
+  min-height: 297mm;
+  margin: 0 auto 1rem;
+  padding: 10mm 12mm 9mm;
+  display: flex;
+  flex-direction: column;
+  background: #fffdf8;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+.print-header { display: flex; gap: 3mm; align-items: center; min-height: 11mm; font-size: 13pt; font-weight: 750; border-bottom: .5pt solid #b7ac89; padding-bottom: 2mm; }
+.print-header img { width: 9mm; height: 9mm; object-fit: contain; }
+.page h1 { margin: 2mm 0 0; font-size: 26pt; letter-spacing: -.04em; }
+.print-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4mm 6mm; padding-top: 4mm; }
+.print-item { min-width: 0; min-height: 73mm; text-align: center; border: .65pt solid #d8cdb2; padding: 2.6mm 3mm 2mm; break-inside: avoid; }
+.print-item .print-number { color: #526759; font-size: 8pt; font-weight: 750; margin: 0 0 .4mm; }
+.print-item h2 { font-size: 13pt; line-height: 1.13; margin: 0 auto .6mm; letter-spacing: -.02em; }
+.print-item .print-price { display: block; color: #913c25; font-size: 11pt; }
+.print-item img { display: block; width: 100%; height: 42mm; object-fit: contain; padding: 1mm; }
+.print-item p { margin: 1mm auto 0; max-width: 36ch; color: #334c3d; font-size: 9.45pt; line-height: 1.23; }
+.print-footer { display: flex; justify-content: space-between; gap: 3mm; border-top: .5pt solid #b7ac89; margin-top: auto; padding-top: 3mm; color: #526759; font-size: 8pt; }
+@media screen and (max-width: 560px) {
+  .print-nav { flex-wrap: wrap; }
+  .page { min-height: 0; padding: .85rem; }
+  .print-grid { gap: .55rem; }
+  .print-item { min-height: 0; padding: .55rem .35rem; }
+  .print-item h2 { font-size: 1rem; }
+  .print-item img { height: 22vw; }
+  .print-footer { margin-top: 1rem; }
+}
+@media print {
+  body { background: white; }
+  .print-nav { display: none; }
+  .page { width: 210mm; height: 297mm; margin: 0; break-after: page; }
+  .page:last-child { break-after: auto; }
+}

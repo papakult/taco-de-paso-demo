@@ -1,4 +1,4 @@
-import {catalogDefaults,menuDishes} from './catalog-tools.js';
+import {catalogDefaults,menuDishes} from './catalog-tools.js?v=4';
 
 const stateKey = 'taco-de-paso-editor-preview-v1';
 const ordersKey = 'taco-de-paso-editor-preview-orders-v1';
@@ -28,6 +28,7 @@ export function demoMenu(catalog, options) {
     dishes: menuDishes(catalog,state,options),
     location: state.address || catalog.location,
     hero: state.photos[0] || catalog.hero,
+    heroGallery:state.photos.length ? state.photos : catalog.heroGallery,
     logo: state.logo ?? catalog.logo,
     locationPhotos: state.photos,
   };

@@ -9,10 +9,10 @@ function setupPrintPreview(config) {
   panel.className = 'print-preview';
   panel.setAttribute('aria-labelledby', 'print-preview-title');
   const pages = [];
-  for (let i = 0; i < config.dishes.length; i += 2) {
+  for (let i = 0; i < config.dishes.length; i += printPageSize) {
     const page = pages.length + 1;
-    const names = config.dishes.slice(i, i + 2).map(d => escape(d.name) + ', ' + money(d.price)).join('. ');
-    pages.push(`<figure><img loading="lazy" width="827" height="1170" src="./assets/print/menu-${page}.jpg?v=10" alt="Página ${page}. ${names}"></figure>`);
+    const names = config.dishes.slice(i, i + printPageSize).map(d => escape(d.name) + ', ' + money(d.price)).join('. ');
+    pages.push(`<figure><img loading="lazy" width="827" height="1170" src="./assets/print/menu-${page}.jpg?v=12" alt="Página ${page}. ${names}"></figure>`);
   }
   panel.innerHTML = `<header><div><h2 id="print-preview-title">Menú en PDF</h2><small>${pages.length} páginas · A4</small></div>
     <form method="dialog"><button type="submit" autofocus><span aria-hidden="true">×</span> Cerrar</button></form></header>
@@ -65,31 +65,75 @@ async function api(path, data) {
 const categoryNames = {tacos:'Tacos',quesadillas:'Quesadillas',bebidas:'Bebidas',burritos:'Burritos',antojitos:'Antojitos',platos:'Platos y combos',tortas:'Tortas y cemitas',otros:'Más del menú'};
 const categoryOf = dish => dish.category || ({tacos:'tacos',birria:'quesadillas',horchata:'bebidas'}[dish.id] || 'otros');
 
+function cover(config) {
+  const photos = [...new Set([config.hero, ...(config.heroGallery || [])].filter(Boolean))];
+  if (photos.length < 2) return image(photos[0], 'Foto de portada del menú', 'hero-photo');
+  return `<div class="cover-gallery" aria-label="Fotos de portada">
+    <div class="cover-track" tabindex="0">${photos.map((src, i) =>
+      `<img class="hero-photo" src="${escape(src)}" alt="Foto de portada ${i+1}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}>`).join('')}</div>
+    <div class="cover-controls"><button data-cover="-1" aria-label="Foto anterior">‹</button>
+      <span aria-hidden="true" class="cover-position">1 / ${photos.length}</span>
+      <button data-cover="1" aria-label="Siguiente foto">›</button><button class="cover-pause" aria-label="Pausar fotos">Ⅱ</button></div>
+  </div>`;
+}
+
+function setupCover() {
+  const gallery = document.querySelector('.cover-gallery');
+  if (!gallery) return;
+  const track = gallery.querySelector('.cover-track');
+  const indicator = gallery.querySelector('.cover-position');
+  const pause = gallery.querySelector('.cover-pause');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const count = track.children.length;
+  let paused = reduced.matches;
+  let interacting = false;
+  const position = () => Math.round(track.scrollLeft / track.clientWidth);
+  const move = step => {
+    const next = (position() + step + count) % count;
+    track.scrollTo({left:track.clientWidth * next, behavior:reduced.matches ? 'instant' : 'smooth'});
+  };
+  track.addEventListener('scroll', () => { indicator.textContent = `${position()+1} / ${count}`; }, {passive:true});
+  gallery.querySelectorAll('[data-cover]').forEach(button => button.addEventListener('click', () => move(Number(button.dataset.cover))));
+  const syncPause = () => {
+    pause.setAttribute('aria-label', paused ? 'Reproducir fotos' : 'Pausar fotos');
+    pause.textContent = paused ? '▷' : 'Ⅱ';
+  };
+  syncPause();
+  pause.addEventListener('click', () => { paused = !paused; syncPause(); });
+  track.addEventListener('pointerdown', () => {interacting = true;});
+  track.addEventListener('pointerup', () => {interacting = false;});
+  track.addEventListener('pointercancel', () => {interacting = false;});
+  setInterval(() => {
+    if (!paused && !reduced.matches && !interacting && !document.hidden &&
+        !gallery.matches(':hover, :focus-within') && track.getBoundingClientRect().bottom > 0) move(1);
+  }, 10000);
+}
+
 function storefront(config, compact = false) {
   const title = escape(config.name);
   const categories = [...new Set(config.dishes.map(categoryOf))];
   const mainId = compact ? 'preview-items' : 'menu-items';
   return `<article class="store theme-${config.theme} ${compact ? 'compact' : ''}">
-    <div class="store-top"><a href="./" class="store-wordmark">${config.logo ? image(config.logo, '', 'tenant-logo') : ''}<span class="tenant-name">${title}</span></a>${compact ? '<span>Vista previa</span>' : '<nav aria-label="Sitio"><a href="#menu-items">Menú</a><a href="./menu-a4.pdf?v=10">PDF</a><a class="tv-link" href="./tv.html">TV</a></nav><span class="store-demo">Demostración</span>'}</div>
+    <div class="store-top"><a href="#inicio" class="store-wordmark">${config.logo ? image(config.logo, '', 'tenant-logo') : ''}<span class="tenant-name">${title}</span></a>${compact ? '<span>Vista previa</span>' : '<nav aria-label="Sitio"><a href="#menu-items">Menú</a><a href="./menu-a4.pdf?v=12">PDF</a><a class="tv-link" href="./tv.html">TV</a></nav>'}</div>
     <div class="store-hero"><div class="store-copy">
       <p class="store-location">${escape(config.location)}</p><h${compact ? '3' : '1'}>${escape(config.headline)}</h${compact ? '3' : '1'}>
       ${compact ? '' : '<p class="pickup-line">Pide desde el cel y recoge en la ventanilla.</p><a class="button gold" href="#menu-items">Ver el menú <span aria-hidden="true">↓</span></a>'}
-    </div>${image(config.hero, 'Foto de portada del menú', 'hero-photo')}</div>
+    </div>${cover(config)}</div>
     <section class="dish-area" id="${mainId}">
       <h${compact ? '4' : '2'}>El menú</h${compact ? '4' : '2'}>
-      ${config.dishes.some(d => d.number) ? '<p class="catalog-note">Catálogo de muestra. Fotos ilustrativas y precios de prueba en USD. Toca una foto para ver los valores por porción.</p>' : ''}
+      ${config.dishes.some(d => d.displayNumber) ? '<p class="catalog-note">Menú de muestra · Fotos de platillos ilustrativas. Toca una foto para ver los detalles.</p>' : ''}
       ${compact ? '' : `<div class="filter-row" aria-label="Filtrar el menú"><button type="button" data-filter="all" aria-pressed="true">Todo</button>${categories.map(c=>`<button type="button" data-filter="${c}" aria-pressed="false">${categoryNames[c]||'Otros'}</button>`).join('')}</div>`}
       <div class="grid menu-grid">${config.dishes.map(dish => `<article class="dish" data-category="${categoryOf(dish)}">
-        ${compact || !dish.nutrition ? `<div class="dish-picture">${image(dish.photo, dish.name)}</div>` : `<button type="button" class="dish-picture nutrition-trigger" data-nutrition="${escape(dish.id)}" aria-haspopup="dialog" aria-label="Ver información nutricional de ${escape(dish.name)}">${image(dish.photo, '')}<span>Ver nutrición</span></button>`}<div class="dish-content">${dish.number ? `<small class="catalog-source">${dish.number.startsWith('EJ-')?'El Jefe Tacos':title} · ${escape(dish.number)}</small>` : '<small class="catalog-source">Taco de Paso</small>'}<div class="dish-topline">
+        ${compact || (categoryOf(dish)==='bebidas' && !dish.nutrition) ? `<div class="dish-picture">${image(dish.photo, dish.name)}</div>` : `<button type="button" class="dish-picture nutrition-trigger" data-nutrition="${escape(dish.id)}" aria-haspopup="dialog" aria-label="Ver detalles de ${escape(dish.name)}">${image(dish.photo, '')}<span>${categoryOf(dish)==='bebidas'?'Ver nutrición':'Ver detalles'}</span></button>`}<div class="dish-content">${dish.displayNumber ? `<small class="catalog-source">#${dish.displayNumber}</small>` : ''}<div class="dish-topline">
         <h${compact ? '5' : '3'}>${escape(dish.name)}</h${compact ? '5' : '3'}><strong class="dish-price">${money(dish.price)}</strong></div>
         <p>${escape(dish.description)}</p><div class="dish-foot">
-        ${compact ? '' : `<button data-add="${dish.id}" aria-label="Agregar ${escape(dish.name)}"><span aria-hidden="true">+</span> Agregar</button>`}</div>
+        ${compact ? '' : `<button data-add="${escape(dish.id)}" aria-label="Agregar al carrito: ${escape(dish.name)}"><span aria-hidden="true">+</span> Agregar al carrito</button>`}</div>
       </div></article>`).join('')}</div>
     </section>
     ${compact ? '' : `<section class="pickup-panel"><div><h2>En la ventanilla</h2><p>${escape(config.location)}</p><p>${escape(config.hours)}</p></div>
-      <div class="pickup-actions"><a href="./menu-a4.pdf?v=10">Menú en PDF</a><a href="./tv.html">Menú para TV</a></div></section>`}
+      <div class="pickup-actions"><a href="./menu-a4.pdf?v=12">Menú en PDF</a><a href="./tv.html">Menú para TV</a></div></section>`}
     ${!compact && config.contactSign ? `<details class="contact-sign"><summary>Contacto de El Jefe Tacos</summary><img loading="lazy" src="${escape(config.contactSign)}" alt="Teléfono de pedidos de El Jefe Tacos en su letrero"></details>` : ''}
-    <footer class="store-footer"><div class="footer-location">${config.logo ? image(config.logo,'','tenant-logo') : ''}<div><b>${title}</b><p>${escape(config.location)}</p></div></div><span>Menú de muestra · Fotos y precios ilustrativos</span></footer>
+    <footer class="store-footer"><div class="footer-location">${config.logo ? image(config.logo,'','tenant-logo') : ''}<div><b>${title}</b><p>${escape(config.location)}</p></div></div><a href="#inicio">Volver arriba ↑</a></footer>
   </article>`;
 }
 
@@ -109,11 +153,11 @@ async function menu() {
     <dialog id="cart" class="cart" aria-labelledby="cart-title"><div class="cart-head"><h2 id="cart-title">Tu pedido</h2><button class="plain" id="close-cart">Cerrar</button></div>
     <div id="cart-content"></div><p id="cart-status" role="status"></p><button id="reload-menu" class="secondary" hidden>Actualizar menú</button></dialog>`;
   document.querySelector('#nutrition').addEventListener('click', closeOnBackdrop);
+  setupCover();
   if(config.syncNotice) document.querySelector('.demo-message').textContent=config.syncNotice;
   if(config.preview){
     document.querySelector('.demo-message').textContent='Vista previa del editor · Cambios de este navegador';
     for(const link of app.querySelectorAll('a[href="./tv.html"]'))link.href='./tv.html?preview=1';
-    app.querySelector('.store-wordmark').href='./?preview=1';
   }
   const watermark=config.logo;
   if(watermark)for(const tile of app.querySelectorAll('.dish-picture')){
@@ -145,10 +189,11 @@ async function menu() {
     const lines = getLines();
     const total = lines.reduce((sum,d) => sum + d.price * quantities[d.id], 0);
     cartValue.textContent = money(total);
-    cart.innerHTML = lines.length ? lines.map(d => `<div class="cart-line"><div><b>${d.number ? escape(d.number)+' · ' : ''}${escape(d.name)}</b><br>${money(d.price * quantities[d.id])}</div>
+    cart.innerHTML = lines.length ? lines.map(d => `<div class="cart-line"><div><b>${d.displayNumber ? '#'+d.displayNumber+' · ' : ''}${escape(d.name)}</b><br>${money(d.price * quantities[d.id])}</div>
       <div class="quant"><button data-qty="${d.id}" data-delta="-1" aria-label="Quitar una porción de ${escape(d.name)}">−</button>
       <span>${quantities[d.id]}</span><button data-qty="${d.id}" data-delta="1" aria-label="Agregar una porción de ${escape(d.name)}">+</button></div></div>`).join('') +
-      `<p class="cart-total"><b>Total de muestra</b><b>${money(total)}</b></p>
+      `<div class="cart-pickup"><b>Recoge en la ventanilla</b><p>${escape(config.location)}</p></div>
+      <p class="cart-total"><b>Total de muestra</b><b>${money(total)}</b></p>
       <button id="send-order">Mandar pedido de prueba</button>` : '<p>Agrega algo del menú y aquí aparecerá tu pedido.</p>';
   }
   function change(id, delta) {
@@ -172,12 +217,15 @@ async function menu() {
     if (button.dataset.nutrition) {
       const dish = config.dishes.find(item => item.id === button.dataset.nutrition);
       const info = dish.nutrition;
-      const nutrients = [['Proteína', info.protein], ['Grasa', info.fat], ['Carbohidratos', info.carbs]];
+      const drink = categoryOf(dish) === 'bebidas';
+      const nutrients = drink ? [['Proteína', info.protein], ['Grasa', info.fat], ['Carbohidratos', info.carbs]] : [];
+      const ingredients = Array.isArray(dish.ingredients) ? dish.ingredients : [];
       document.querySelector('#nutrition-detail').innerHTML = `<h2 id="nutrition-title">${escape(dish.name)}</h2>
-        <p class="portion">Por porción · ${escape(info.portion)}</p>
-        <div class="energy"><span>Calorías</span><strong>${info.kcal} <small>kcal</small></strong></div>
-        <dl>${nutrients.map(([label, grams]) => `<div><dt>${label}</dt><dd>${grams} g</dd></div>`).join('')}</dl>
-        <p class="nutrition-note">${dish.number?.startsWith('EJ-') ? 'Estimación para una porción de referencia, calculada con ingredientes de USDA FoodData Central. La receta y el tamaño de la porción de El Jefe pueden variar.' : 'Valores de ejemplo por porción. La receta del food truck puede variar.'}</p>`;
+        ${drink ? '' : `<h3>Ingredientes</h3>${ingredients.length ? `<ul class="ingredients">${ingredients.map(item => `<li>${escape(item)}</li>`).join('')}</ul>` : '<p>Ingredientes por confirmar.</p>'}`}
+        ${info ? `<div class="energy"><span>${drink?'Calorías':'Calorías totales'}</span><strong>${escape(info.kcal)} <small>kcal</small></strong></div>
+          <p class="portion">Por porción · ${escape(info.portion)}</p>` : ''}
+        ${drink ? `<dl>${nutrients.map(([label, grams]) => `<div><dt>${label}</dt><dd>${escape(grams)} g</dd></div>`).join('')}</dl>` : ''}
+        ${info ? '<p class="nutrition-note">Estimación de muestra. La receta y el tamaño de la porción pueden variar.</p>' : ''}`;
       document.querySelector('#nutrition').showModal();
       return;
     }
@@ -192,7 +240,7 @@ async function menu() {
       if (button.resetLabel) clearTimeout(button.resetLabel);
       button.resetLabel = setTimeout(() => {
         button.classList.remove('added');
-        button.innerHTML = '<span aria-hidden="true">+</span> Agregar';
+        button.innerHTML = '<span aria-hidden="true">+</span> Agregar al carrito';
       }, 850);
     }
     if (button.dataset.qty) change(button.dataset.qty, Number(button.dataset.delta));

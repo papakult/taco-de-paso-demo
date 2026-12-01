@@ -125,3 +125,81 @@ body:has(.print-preview[open]),body:has(.nutrition-panel[open]){overflow:hidden}
 .dish-picture{position:relative}.store .dish-picture img.truck-watermark{position:absolute;right:8px;top:8px;left:auto;bottom:auto;width:clamp(27px,10%,52px);height:clamp(27px,10%,52px);object-fit:contain;opacity:.64;pointer-events:none;filter:drop-shadow(0 1px 2px #fff);border-radius:0}.store-footer a{color:inherit;text-underline-offset:3px}.location-photos{display:flex;gap:12px;flex-wrap:wrap;padding:16px}.location-photos img{width:min(100%,320px);height:185px;object-fit:cover;border-radius:8px}
 
 .footer-location{display:flex;align-items:center;gap:12px}.footer-location .tenant-logo{width:48px;height:48px;object-fit:contain}.footer-location p{margin:4px 0;font:inherit}.store-footer:has(.location-photos){flex-wrap:wrap}.store-footer .location-photos{order:5;width:100%;margin:12px 0 0}.store-footer .location-photos img{max-height:190px}
+
+/* Shared menu layout */
+:root { --menu-font: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+.public-demo, .tv-page,
+.store:not(.compact) .store-copy h1, .store-wordmark, .dish-area h2,
+.dish-content h3, .pickup-panel h2, .store-footer b, .nutrition-panel h2,
+.print-preview h2, .tv-heading h1, .tv-menu-title, .tv-dish h2, .tv-dish strong {
+  font-family: var(--menu-font);
+}
+.store:not(.compact) .store-hero { max-width: 1440px; margin-inline: auto; }
+.store:not(.compact) .store-copy h1 { font-weight: 780; font-size: clamp(2.65rem,6.3vw,6.65rem); line-height: 1; }
+.store-top nav { justify-content: center; }
+.store-top nav a { display: inline-flex; align-items: center; min-height: 44px; }
+.cover-gallery { position: relative; min-width: 0; align-self: stretch; }
+.cover-track { display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.cover-track::-webkit-scrollbar { display: none; }
+.store:not(.compact) .cover-track .hero-photo { flex: 0 0 100%; scroll-snap-align: center; scroll-snap-stop: always; }
+.cover-controls {
+  position: absolute;
+  inset: auto 0 .8rem;
+  display: flex;
+  width: max-content;
+  margin-inline: auto;
+  align-items: center;
+  gap: .35rem;
+  padding: .28rem;
+  border-radius: 30px;
+  background: #142a24ee;
+  color: #fff8e8;
+}
+.cover-controls button { width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 50%; color: inherit; background: #ffffff1e; }
+.cover-controls button[data-cover] { font-size: 1.7rem; line-height: 1; }
+.cover-controls span { font-size: .85rem; padding-inline: .35rem; font-variant-numeric: tabular-nums; }
+.dish-area > h2, .catalog-note { text-align: center; }
+.dish-area > h2 { font-weight: 750; }
+.filter-row, .dish-foot { justify-content: center; }
+.filter-row button { min-height: 44px; }
+.dish-content { text-align: center; }
+.dish-content p { margin-inline: auto; }
+.dish-topline { flex-wrap: wrap; justify-content: center; }
+.dish-content h3 { font-weight: 720; }
+.dish:not([data-category=bebidas]) .dish-picture { background: transparent; }
+.store .dish:not([data-category=bebidas]) .dish-picture img.truck-watermark { opacity: .48; }
+.dish:not([data-category=bebidas]) .dish-picture > img:not(.truck-watermark) { object-fit: contain; padding: 5% 6%; }
+.dish:not([data-category=bebidas]) .nutrition-trigger span { position: static; display: table; margin: 0 auto .35rem; padding: .29rem .68rem; }
+.fixed-cart { left: 50%; right: auto; transform: translateX(-50%); bottom: calc(.7rem + env(safe-area-inset-bottom)); }
+.store-footer { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+.nutrition-panel form, .nutrition-panel .nutrition-return { justify-content: center; }
+.nutrition-panel h2, .nutrition-panel > div > h3 { text-align: center; }
+.nutrition-panel h2 { font-weight: 760; }
+.nutrition-panel h3 { margin: .85rem 0 .3rem; font-size: 1rem; }
+.nutrition-panel .ingredients { width: fit-content; margin: 0 auto .75rem; padding-left: 1.3rem; line-height: 1.55; }
+.nutrition-panel .energy { justify-content: center; gap: .65rem; }
+.nutrition-panel .portion { margin: .45rem 0 .7rem; text-align: center; }
+.nutrition-return button { width: auto; }
+.print-preview h2 { font-weight: 730; }
+.tv-dish img { object-fit: contain; background: transparent; }
+.tv-dish h2 { font-weight: 700; }
+.tv-dish .tv-picture { display: grid; align-items: center; width: 100%; min-height: 0; }
+.tv-dish small { display: block; font-size: 1.05cqw; font-weight: 650; }
+.tv-tenant > div { min-width: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  .store-wordmark .tenant-logo { transition: transform .25s ease; }
+  .store-wordmark:is(:hover,:focus-visible) .tenant-logo { transform: rotate(-7deg) scale(1.05); }
+  .tv-grid { animation: tv-fade .45s ease-out; }
+  @keyframes tv-fade { from { opacity: .4; } to { opacity: 1; } }
+}
+@media(max-width: 560px) {
+  .store:not(.compact) .store-copy { text-align: center; }
+  .store:not(.compact) .store-copy h1, .store:not(.compact) .store-copy .pickup-line { margin-inline: auto; }
+  .store:not(.compact) .store-copy h1 { font-size: clamp(2.5rem,10vw,3.9rem); }
+  .store:not(.compact) .cover-track .hero-photo { height: clamp(210px,59vw,300px); }
+  .dish-foot button { width: 100%; font-size: clamp(.71rem,3.5vw,.88rem); padding-inline: .4rem; }
+  .store-footer { align-items: center; text-align: center; }
+}
+.cart-pickup { padding: .65rem .8rem; background: #e7eadd; border-radius: .4rem; margin: .15rem 0 .65rem; }
+.cart-pickup p { margin: .1rem 0 0; }

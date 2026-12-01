@@ -1,11 +1,12 @@
 'use strict';
 const ownerURL='https://taco-de-paso-menu-owner.zanystarling6.chatgpt.site';
+const printPageSize=6;
 async function readLiveMenu(){
- const base=await fetch('./sample.json?v=11',{cache:'no-store'});
+ const base=await fetch('./sample.json?v=12',{cache:'no-store'});
  if(!base.ok)throw Error('No se pudo abrir el menú.');
  const menu=await base.json();
  if(new URLSearchParams(location.search).has('preview')){
-   const [demo, options]=await Promise.all([import('./owner/demo-store.js'),fetch('./plate-options.json')]);
+   const [demo, options]=await Promise.all([import('./owner/demo-store.js?v=4'),fetch('./plate-options.json?v=12')]);
    if(!options.ok)throw Error('No pudimos abrir la vista previa.');
    return demo.demoMenu(menu,await options.json());
  }
@@ -25,12 +26,32 @@ async function readLiveMenu(){
  menu.serverRevision=update.revision;
  menu.revision+=':'+update.revision;
  menu.updated=update.revision!=='initial';
- if(Array.isArray(update.dishes))menu.dishes=update.dishes;
+ if(Array.isArray(update.dishes)){
+   const defaults=new Map(menu.dishes.map(dish=>[dish.id,dish]));
+   menu.dishes=update.dishes.map(dish=>{
+     const original=defaults.get(dish.id);
+     if(!original){
+       const customNumber=Number(dish.number?.match(/^FT-(\d+)$/)?.[1]);
+       return {...dish,displayNumber:customNumber ? defaults.size+customNumber : null};
+     }
+     return {
+       ...dish,
+       displayNumber:original.displayNumber,
+       ingredients:dish.ingredients ?? original.ingredients,
+       photo:dish.photo===original.photo ? (original.paperPhoto || dish.photo) : dish.photo,
+     };
+   });
+ }
  if(update.address)menu.location=update.address;
  for(const dish of menu.dishes)if(Object.hasOwn(update.prices,dish.id))dish.price=update.prices[dish.id];
  if(update.logo!==null)menu.logo=update.logo;
- if(update.photos.length)menu.hero=update.photos[0];
+ if(update.photos.length){
+   menu.hero=update.photos[0];
+   menu.heroGallery=update.photos;
+ }
  menu.locationPhotos=update.photos;
+ }else{
+   menu.dishes=menu.dishes.map(dish=>({...dish,photo:dish.paperPhoto||dish.photo}));
  }
  return menu;
 }
