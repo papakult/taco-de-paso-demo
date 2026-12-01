@@ -12,7 +12,7 @@ function setupPrintPreview(config) {
   for (let i = 0; i < config.dishes.length; i += printPageSize) {
     const page = pages.length + 1;
     const names = config.dishes.slice(i, i + printPageSize).map(d => escape(d.name) + ', ' + money(d.price)).join('. ');
-    pages.push(`<figure><img loading="lazy" width="827" height="1170" src="./assets/print/menu-${page}.jpg?v=17" alt="${gt('Página {n}',{n:page})}. ${names}"></figure>`);
+    pages.push(`<figure><img loading="lazy" width="827" height="1170" src="./assets/print/menu-${page}.jpg?v=18" alt="${gt('Página {n}',{n:page})}. ${names}"></figure>`);
   }
   panel.innerHTML = `<header><div><h2 id="print-preview-title">${gt('Menú en PDF')}</h2><small>${gt('{n} páginas · A4',{n:pages.length})}</small></div>
     <form method="dialog"><button type="submit" autofocus><span aria-hidden="true">×</span> ${gt('Cerrar')}</button></form></header>
@@ -38,7 +38,7 @@ const app = document.querySelector('#app');
 const gt = guestLanguage.tr;
 const dollars = new Intl.NumberFormat(guestLanguage.locale, { style:'currency', currency:'USD' });
 const money = cents => dollars.format(cents / 100);
-const icon = name => `<img class="ui-icon" src="./assets/icons/${name}.svg" alt="" aria-hidden="true">`;
+const icon = (name, version) => `<img class="ui-icon" src="./assets/icons/${name}.svg${version ? '?v='+version : ''}" alt="" aria-hidden="true">`;
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
   '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
 }[char]));
@@ -237,11 +237,13 @@ function storeContact(phone) {
   const digits = phone.replace(/\D/g, '');
   const international = digits.length === 10 ? '1' + digits : digits;
   return `<section class="store-contact" aria-labelledby="phone-orders-title">
-    <h2 id="phone-orders-title">${gt('Órdenes por teléfono')}</h2>
-    <p class="order-phone">${escape(phone)}</p><p>${gt('Servicio de taquizas')}</p>
     <div class="contact-actions">
-      <a class="button" href="tel:+${international}">${icon('phone')} ${gt('Llamar')}</a>
-      <a class="button" href="https://wa.me/${international}" target="_blank" rel="noopener" aria-label="${gt('Escribir por WhatsApp')}">${icon('message-circle')} WhatsApp</a>
+      <a class="contact-icon" href="tel:+${international}" aria-label="${gt('Llamar')}" title="${gt('Llamar')}">${icon('phone')}</a>
+      <div class="contact-copy">
+        <h2 id="phone-orders-title">${gt('Órdenes por teléfono')}</h2>
+        <p class="order-phone">${escape(phone)}</p><p>${gt('Servicio de taquizas')}</p>
+      </div>
+      <a class="contact-icon" href="https://wa.me/${international}" target="_blank" rel="noopener" aria-label="${gt('Escribir por WhatsApp')}" title="${gt('Escribir por WhatsApp')}">${icon('message-circle', 2)}</a>
     </div>
   </section>`;
 }
@@ -251,7 +253,7 @@ function storefront(config, compact = false) {
   const categories = [...new Set(config.dishes.map(categoryOf))];
   const mainId = compact ? 'preview-items' : 'menu-items';
   return `<article class="store theme-${config.theme} ${compact ? 'compact' : ''}">
-    <div class="store-top"><a href="#inicio" class="store-wordmark">${config.logo ? image(config.logo, '', 'tenant-logo') : ''}<span class="tenant-name">${title}</span></a>${compact ? `<span>${gt('Vista previa')}</span>` : `<nav aria-label="${gt('Sitio')}"><a href="#menu-items">${gt('Menú')}</a><a href="./menu-a4.pdf?v=17">PDF</a><a class="tv-link" href="${guestLanguage.link('./tv.html'+(config.preview?'?preview=1':''))}">TV</a><button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="${gt('Tema oscuro')}"><span aria-hidden="true">☾</span></button><label class="guest-language" title="${gt('Idioma')}"><span class="language-globe" aria-hidden="true"></span><select id="guest-language" aria-label="${gt('Idioma')}">${Object.entries(guestLanguage.names).map(([key,label])=>`<option value="${key}" ${key===guestLanguage.code?'selected':''}>${label}</option>`).join('')}</select></label></nav>`}</div>
+    <div class="store-top"><a href="#inicio" class="store-wordmark">${config.logo ? image(config.logo, '', 'tenant-logo') : ''}<span class="tenant-name">${title}</span></a>${compact ? `<span>${gt('Vista previa')}</span>` : `<nav aria-label="${gt('Sitio')}"><a href="#menu-items">${gt('Menú')}</a><a href="./menu-a4.pdf?v=18">PDF</a><a class="tv-link" href="${guestLanguage.link('./tv.html'+(config.preview?'?preview=1':''))}">TV</a><button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="${gt('Tema oscuro')}"><span aria-hidden="true">☾</span></button><label class="guest-language" title="${gt('Idioma')}"><span class="language-globe" aria-hidden="true"></span><select id="guest-language" aria-label="${gt('Idioma')}">${Object.entries(guestLanguage.names).map(([key,label])=>`<option value="${key}" ${key===guestLanguage.code?'selected':''}>${label}</option>`).join('')}</select></label></nav>`}</div>
     <div class="store-hero"><div class="store-copy">
       <div class="guest-local">
         <div class="guest-local-line">
@@ -275,7 +277,7 @@ function storefront(config, compact = false) {
       </div></article>`).join('')}</div>
     </section>
     ${compact ? '' : `<section class="pickup-panel"><div><h2>${gt('En la ventanilla')}</h2><p>${escape(config.location)}</p><p>${escape(gt(config.hours))}</p></div>
-      <div class="pickup-actions"><a href="./menu-a4.pdf?v=17">${gt('Menú en PDF')}</a><a href="${guestLanguage.link('./tv.html'+(config.preview?'?preview=1':''))}">${gt('Menú para TV')}</a></div></section>`}
+      <div class="pickup-actions"><a href="./menu-a4.pdf?v=18">${gt('Menú en PDF')}</a><a href="${guestLanguage.link('./tv.html'+(config.preview?'?preview=1':''))}">${gt('Menú para TV')}</a></div></section>`}
     ${compact ? '' : storeContact(config.orderPhone)}
     <footer class="store-footer"><div class="footer-location">${config.logo ? image(config.logo,'','tenant-logo') : ''}<div><b>${title}</b><p>${escape(config.location)}</p></div></div><a href="#inicio">${gt('Volver arriba')} ↑</a></footer>
   </article>`;

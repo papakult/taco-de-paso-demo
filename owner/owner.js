@@ -176,7 +176,7 @@ function loginScreen(message){
 }
 async function start(){
  if(sessionStorage.getItem(LOGIN_KEY)!=='yes'){loginScreen();return}
- const responses=await Promise.all([fetch('../sample.json?v=16'),fetch('../plate-options.json?v=13')]);
+ const responses=await Promise.all([fetch('../sample.json?v=17'),fetch('../plate-options.json?v=13')]);
  if(responses.some(response=>!response.ok))throw Error(t('No pudimos abrir el catálogo. Recarga la página.'));
  [base,options]=await Promise.all(responses.map(response=>response.json()));
  shop=new URL('../',location.href).href;original=demoState();state=structuredClone(original);

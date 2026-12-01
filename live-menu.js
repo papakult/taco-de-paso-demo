@@ -8,7 +8,7 @@ function drinksLast(menu){
  return {...menu,dishes:[...food,...drinks]};
 }
 async function readLiveMenu(){
- const base=await fetch('./sample.json?v=16',{cache:'no-store'});
+ const base=await fetch('./sample.json?v=17',{cache:'no-store'});
  if(!base.ok)throw Error('No se pudo abrir el menú.');
  const menu=await base.json();
  if(new URLSearchParams(location.search).has('preview')){

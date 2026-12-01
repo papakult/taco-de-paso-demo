@@ -121,15 +121,18 @@ body:has(.print-preview[open]),body:has(.nutrition-panel[open]){overflow:hidden}
 .store-contact h2 { margin: 0; font-size: 1rem; }
 .store-contact p { margin: .22rem 0 0; color: var(--muted); }
 .store-contact .order-phone { color: var(--text); font-size: 1.3rem; font-weight: 750; font-variant-numeric: tabular-nums; }
-.contact-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: .45rem; margin-top: .85rem; }
-.contact-actions .button {
-  display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
-  min-height: 44px; padding: .38rem .75rem; border: 1px solid #284637; border-radius: 100px;
-  font-size: .86rem; line-height: 1.2; background: #284637; color: #fff5e5;
+.contact-actions {
+  display: inline-grid; grid-template-columns: auto minmax(0,1fr) auto;
+  align-items: center; gap: clamp(.45rem,3vw,1.15rem); max-width: 100%;
 }
-.contact-actions .button .ui-icon { filter: invert(1); }
-.theme-night .contact-actions .button { background: #f6c87c; border-color: #f6c87c; color: #203029; }
-.theme-night .contact-actions .button .ui-icon { filter: none; }
+.contact-icon {
+  display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
+  background: #167648; color: #fff;
+}
+.contact-icon:hover { background: #115d39; }
+.contact-icon:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+.contact-icon .ui-icon { width: 23px; height: 23px; filter: invert(1); }
+.contact-copy .order-phone { font-size: clamp(1.07rem, 4.7vw, 1.3rem); }
 
 .public-demo .store-demo{display:none}.public-demo .demo-message{padding:.65rem 1rem;background:#e7d8b5;color:#243a2e;text-align:center;font-size:.83rem}.public-demo .store-top nav{gap:clamp(.5rem,1.8vw,1.6rem)}.public-demo .store-top nav a{white-space:nowrap}@media(max-width:380px){.public-demo .store-wordmark{font-size:1.28rem}.public-demo .store-top nav a{font-size:.72rem}}
 .dish-picture{position:relative}.store-footer a{color:inherit;text-underline-offset:3px}.location-photos{display:flex;gap:12px;flex-wrap:wrap;padding:16px}.location-photos img{width:min(100%,320px);height:185px;object-fit:cover;border-radius:8px}
