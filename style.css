@@ -115,7 +115,7 @@ body:has(.print-preview[open]),body:has(.nutrition-panel[open]){overflow:hidden}
 @media(max-width:620px){.album-photos{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}.album-photos button span{font-size:.83rem}}
 .album-contact{margin-top:1rem;font-size:.92rem;color:var(--muted)}.album-contact summary{cursor:pointer;width:fit-content;padding:.25rem 0}.album-contact img{width:min(100%,300px);height:auto}
 
-.catalog-note{font-size:.93rem;color:var(--muted);max-width:65ch;margin:.7rem 0 1.2rem}
+.catalog-note{font-size:.93rem;color:var(--muted);max-width:65ch;margin:.7rem auto 1.2rem}
 .store-contact { margin: 0 auto 2rem; padding-inline: 1rem; text-align: center; }
 .store-contact h2 { margin: 0; font-size: 1rem; }
 .store-contact p { margin: .22rem 0 0; color: var(--muted); }
