@@ -1,0 +1,68 @@
+{
+  "products": [
+    {
+      "id": "plates",
+      "name": "Platos de papel",
+      "minimum": 100,
+      "unitCents": 49,
+      "photo": "product-plates.webp"
+    },
+    {
+      "id": "cups",
+      "name": "Vasos con tapa",
+      "minimum": 100,
+      "unitCents": 59,
+      "photo": "product-cups.webp"
+    },
+    {
+      "id": "trays",
+      "name": "Charolas para tacos",
+      "minimum": 100,
+      "unitCents": 69,
+      "photo": "product-trays.webp"
+    },
+    {
+      "id": "boxes",
+      "name": "Cajas para llevar",
+      "minimum": 100,
+      "unitCents": 79,
+      "photo": "product-boxes.webp"
+    }
+  ],
+  "finishes": [
+    {
+      "id": "white",
+      "name": "Blanco",
+      "photo": "finish-white.webp",
+      "extraCents": 0,
+      "color": "#fffdf6"
+    },
+    {
+      "id": "green",
+      "name": "Verde",
+      "photo": "finish-green.webp",
+      "extraCents": 10,
+      "color": "#28523a"
+    },
+    {
+      "id": "red",
+      "name": "Rojo",
+      "color": "#a93428",
+      "extraCents": 10
+    },
+    {
+      "id": "terracotta",
+      "name": "Café terracota",
+      "photo": "finish-terracotta.webp",
+      "extraCents": 10,
+      "color": "#a46143"
+    },
+    {
+      "id": "charcoal",
+      "name": "Negro con dorado",
+      "photo": "finish-charcoal.webp",
+      "extraCents": 15,
+      "color": "#272724"
+    }
+  ]
+}
