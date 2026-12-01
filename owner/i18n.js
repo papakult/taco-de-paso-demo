@@ -19,7 +19,6 @@ const translations = {
   "Tomar foto": ["Take a photo", "Сделать фото"],
   "Elegir fotos": ["Choose photos", "Выбрать фото"],
   "Tu logo": ["Your logo", "Ваш логотип"],
-  "Aparece en las fotos de tus platillos y al pie del menú.": ["It appears on dish photos and at the bottom of the menu.", "Он виден на фото блюд и внизу меню."],
   "Logo actual": ["Current logo", "Текущий логотип"],
   "Cambiar logo": ["Change logo", "Заменить логотип"],
   "Quitar logo": ["Remove logo", "Убрать логотип"],

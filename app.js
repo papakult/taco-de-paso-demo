@@ -268,7 +268,7 @@ function storefront(config, compact = false) {
       ${config.dishes.some(d => d.displayNumber) ? `<p class="catalog-note">${gt('Fotos ilustrativas.')}</p>` : ''}
       ${compact ? '' : `<div class="filter-row" aria-label="${gt('Filtrar el menú')}"><button type="button" data-filter="all" aria-pressed="true">${gt('Todo')}</button>${categories.map(c=>`<button type="button" data-filter="${c}" aria-pressed="false">${gt(categoryNames[c]||'Otros')}</button>`).join('')}</div>`}
       <div class="grid menu-grid">${config.dishes.map(dish => `<article class="dish" data-category="${categoryOf(dish)}">
-        ${compact || (categoryOf(dish)==='bebidas' && !dish.nutrition) ? `<div class="dish-picture">${image(dish.photo, dish.name, 'dish-photo')}</div>` : `<button type="button" class="dish-picture nutrition-trigger" data-nutrition="${escape(dish.id)}" aria-haspopup="dialog" aria-label="${escape(gt('Ver detalles de {name}',{name:dish.name}))}">${image(dish.photo, '', 'dish-photo')}<span>${gt(categoryOf(dish)==='bebidas'?'Ver nutrición':'Ver detalles')}</span></button>`}<div class="dish-content">${dish.displayNumber ? `<small class="catalog-source">#${dish.displayNumber}</small>` : ''}<div class="dish-topline">
+        ${compact ? `<div class="dish-picture">${image(dish.photo, dish.name, 'dish-photo')}</div>` : `<button type="button" class="dish-picture nutrition-trigger" data-nutrition="${escape(dish.id)}" aria-haspopup="dialog" aria-label="${escape(gt('Ver detalles de {name}',{name:dish.name}))}">${image(dish.photo, '', 'dish-photo')}<span>${gt(categoryOf(dish)==='bebidas' && dish.nutrition?'Ver nutrición':'Ver detalles')}</span></button>`}<div class="dish-content">${dish.displayNumber ? `<small class="catalog-source">#${dish.displayNumber}</small>` : ''}<div class="dish-topline">
         <h${compact ? '5' : '3'}>${escape(dish.name)}</h${compact ? '5' : '3'}><strong class="dish-price">${money(dish.price)}</strong></div>
         <p>${escape(dish.description)}</p><div class="dish-foot">
         ${compact ? '' : `<button data-add="${escape(dish.id)}" aria-label="${escape(gt('Agregar al carrito: {name}',{name:dish.name}))}"><span aria-hidden="true">+</span> ${gt('Agregar al carrito')}</button>`}</div>
@@ -295,17 +295,23 @@ async function menu() {
   const notice = gt(config.preview ? 'Vista previa del editor · Cambios de este navegador' : (config.syncNotice || ''));
   app.innerHTML = (notice ? `<p class="demo-message" role="status">${escape(notice)}</p>` : '') + storefront(config) + `<div class="fixed-cart"><button id="cart-open">${icon('shopping-bag')} <span>${gt('Mi pedido')}</span><b id="count">0</b><strong id="cart-value">$0.00</strong></button></div>
     <div id="menu-feedback" class="screen-reader-only" role="status"></div>
-    <dialog id="nutrition" class="nutrition-panel" aria-labelledby="nutrition-title"><form method="dialog"><button autofocus aria-label="${gt('Cerrar información nutricional')}"><span aria-hidden="true">×</span> ${gt('Cerrar')}</button></form><div id="nutrition-detail"></div><form method="dialog" class="nutrition-return"><button>${gt('Volver al menú')}</button></form></dialog>
+    <dialog id="nutrition" class="nutrition-panel" aria-labelledby="nutrition-title">
+      <form method="dialog"><button autofocus><span aria-hidden="true">×</span> ${gt('Cerrar')}</button></form>
+      <div id="nutrition-detail"></div>
+      <div class="nutrition-actions">
+        <form method="dialog" class="nutrition-return"><button>${gt('Volver al menú')}</button></form>
+        <button type="button" id="nutrition-add" class="nutrition-add">${gt('Agregar al carrito')}</button>
+      </div>
+    </dialog>
     <dialog id="cart" class="cart" aria-labelledby="cart-title"><div class="cart-head"><button class="plain" id="close-cart" type="button"><span aria-hidden="true">×</span> ${gt('Cerrar')}</button><h2 id="cart-title">${gt('Tu pedido')}</h2></div>
     <div id="cart-content"></div><p id="cart-status" role="status"></p><button id="reload-menu" class="secondary" hidden>${gt('Actualizar menú')}</button></dialog>`;
-  document.querySelector('#nutrition').addEventListener('click', closeOnBackdrop);
+  const details = document.querySelector('#nutrition');
+  const detailsContent = details.querySelector('#nutrition-detail');
+  const detailsAdd = details.querySelector('#nutrition-add');
+  details.addEventListener('click', closeOnBackdrop);
   setupTheme(config.theme);
   setupCover();
   mountGuestLocal(config);
-  const watermark=config.logo;
-  if(watermark)for(const tile of app.querySelectorAll('.dish-picture')){
-    const img=document.createElement('img');img.src=watermark;img.alt='';img.className='truck-watermark';tile.append(img);
-  }
   if(config.locationPhotos?.length){
     const gallery=document.createElement('div');gallery.className='location-photos';
     for(const src of config.locationPhotos){const img=new Image();img.loading='lazy';img.src=src;img.alt=gt('Ubicación de la ventanilla');gallery.append(img)}
@@ -372,6 +378,11 @@ async function menu() {
       requestAnimationFrame(() => cartButton.classList.add('bump'));
     }
   }
+  detailsAdd.addEventListener('click', () => {
+    if (busy || !details.open) return;
+    details.close();
+    change(detailsAdd.dataset.dish, 1);
+  });
   app.addEventListener('click', async event => {
     const button = event.target.closest('button');
     if (!button) return;
@@ -384,14 +395,16 @@ async function menu() {
       const ingredients = Array.isArray(dish.ingredients) ? dish.ingredients : [];
       const portion = info ? escape(guestDishes.portion(info.portion))
         .replace(/\([^()]+\)$/, weight => `<span class="portion-weight">${weight}</span>`) : '';
-      document.querySelector('#nutrition-detail').innerHTML = `<h2 id="nutrition-title">${escape(dish.name)}</h2>
+      detailsContent.innerHTML = `<h2 id="nutrition-title">${escape(dish.name)}</h2>
         ${drink ? '' : `<h3>${gt('Ingredientes')}</h3><p class="ingredients">${ingredients.length ? ingredients.map(escape).join(' · ') : gt('Ingredientes por confirmar.')}</p>`}
         ${drink && !info && dish.description ? `<p class="ingredients">${escape(dish.description)}</p>` : ''}
         ${info ? `<div class="energy"><span>${gt(drink?'Calorías':'Calorías totales')}</span><strong>${escape(info.kcal)} <small>kcal</small></strong></div>
           <p class="portion">${gt('Por porción')} · ${portion}</p>` : ''}
         ${nutrients.length ? `<dl>${nutrients.map(([label, grams]) => `<div><dt>${label}</dt><dd>${escape(grams)} g</dd></div>`).join('')}</dl>` : ''}
         ${info ? `<p class="nutrition-note">${gt('Estimación de muestra. La receta y el tamaño de la porción pueden variar.')}</p>` : ''}`;
-      document.querySelector('#nutrition').showModal();
+      detailsAdd.dataset.dish = dish.id;
+      detailsAdd.setAttribute('aria-label', gt('Agregar al carrito: {name}', {name:dish.name}));
+      details.showModal();
       return;
     }
     if (button.dataset.filter) {

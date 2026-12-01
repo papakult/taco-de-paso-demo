@@ -92,8 +92,6 @@ button.nutrition-trigger{display:block;position:relative;width:100%;padding:0;bo
 .compact .store-wordmark .tenant-logo{width:30px;height:30px}
 @media(max-width:560px){.store-wordmark .tenant-logo{width:46px;height:46px}.store-wordmark{gap:.35rem}}
 
-.nutrition-panel .nutrition-return{margin-top:.8rem;justify-content:stretch}
-.nutrition-return button{width:100%}
 .print-preview{margin:auto;width:min(640px,calc(100% - 1rem));height:min(880px,90dvh);max-height:95vh;padding:0;border:1px solid #b9ac93;border-radius:12px;background:#faf3e6;color:#19372c}
 .print-preview[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
 .print-preview::backdrop{background:#10241dd1}
@@ -134,7 +132,7 @@ body:has(.print-preview[open]),body:has(.nutrition-panel[open]){overflow:hidden}
 .theme-night .contact-actions .button .ui-icon { filter: none; }
 
 .public-demo .store-demo{display:none}.public-demo .demo-message{padding:.65rem 1rem;background:#e7d8b5;color:#243a2e;text-align:center;font-size:.83rem}.public-demo .store-top nav{gap:clamp(.5rem,1.8vw,1.6rem)}.public-demo .store-top nav a{white-space:nowrap}@media(max-width:380px){.public-demo .store-wordmark{font-size:1.28rem}.public-demo .store-top nav a{font-size:.72rem}}
-.dish-picture{position:relative}.store .dish-picture img.truck-watermark{position:absolute;right:8px;top:8px;left:auto;bottom:auto;width:clamp(27px,10%,52px);height:clamp(27px,10%,52px);object-fit:contain;opacity:.64;pointer-events:none;filter:drop-shadow(0 1px 2px #fff);border-radius:0}.store-footer a{color:inherit;text-underline-offset:3px}.location-photos{display:flex;gap:12px;flex-wrap:wrap;padding:16px}.location-photos img{width:min(100%,320px);height:185px;object-fit:cover;border-radius:8px}
+.dish-picture{position:relative}.store-footer a{color:inherit;text-underline-offset:3px}.location-photos{display:flex;gap:12px;flex-wrap:wrap;padding:16px}.location-photos img{width:min(100%,320px);height:185px;object-fit:cover;border-radius:8px}
 
 .footer-location{display:flex;align-items:center;gap:12px}.footer-location .tenant-logo{width:48px;height:48px;object-fit:contain}.footer-location p{margin:4px 0;font:inherit}.store-footer:has(.location-photos){flex-wrap:wrap}.store-footer .location-photos{order:5;width:100%;margin:12px 0 0}.store-footer .location-photos img{max-height:190px}
 
@@ -202,12 +200,11 @@ body[data-page="menu"] #app { zoom: 1.05; }
 .dish-topline { flex-wrap: wrap; justify-content: center; }
 .dish-content h3 { font-weight: 720; }
 .dish .dish-picture { background: transparent; }
-.store .dish .dish-picture img.truck-watermark { width: clamp(32px, 13%, 53px); height: clamp(32px, 13%, 53px); opacity: 1; }
-.dish .dish-picture > img:not(.truck-watermark) { object-fit: contain; padding: 5% 6%; }
+.dish .dish-picture > img { object-fit: contain; padding: 5% 6%; }
 .dish .nutrition-trigger span { position: static; display: table; margin: 0 auto .35rem; padding: .29rem .68rem; }
 .fixed-cart { left: 50%; right: auto; transform: translateX(-50%); bottom: calc(.7rem + env(safe-area-inset-bottom)); }
 .store-footer { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
-.nutrition-panel form, .nutrition-panel .nutrition-return { justify-content: center; }
+.nutrition-panel form { justify-content: center; }
 .nutrition-panel h2, .nutrition-panel > div > h3 { text-align: center; }
 .nutrition-panel { padding: clamp(.8rem, 4vw, 1.35rem); }
 .nutrition-panel h2 { margin: .44rem 0 .6rem; font-size: clamp(1.42rem, 5.7vw, 2rem); font-weight: 760; line-height: 1.14; overflow-wrap: anywhere; }
@@ -218,8 +215,9 @@ body[data-page="menu"] #app { zoom: 1.05; }
 .nutrition-panel .portion { margin: .48rem 0 .3rem; text-align: center; font-size: .88rem; line-height: 1.4; text-wrap: balance; }
 .nutrition-panel .portion-weight { white-space: nowrap; }
 .nutrition-panel .nutrition-note { margin: .3rem auto 0; max-width: 36ch; line-height: 1.4; }
-.nutrition-panel .nutrition-return { margin-top: .55rem; }
-.nutrition-return button { width: auto; }
+.nutrition-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .5rem; margin-top: .65rem; }
+.nutrition-panel .nutrition-actions button { width: 100%; min-height: 44px; padding: .4rem .5rem; font-size: .88rem; line-height: 1.2; }
+.nutrition-panel .nutrition-add { background: #244736; color: #fffaf0; border-color: #244736; }
 .cart .cart-head { display: grid; justify-content: stretch; justify-items: center; gap: .28rem; margin-bottom: .52rem; text-align: center; }
 .cart .cart-head h2 { margin: 0; font: 760 1.65rem/1.16 var(--menu-font); }
 .cart .cart-head #close-cart { min-height: 44px; padding: .28rem .88rem; border: 1px solid #b8b5a4; border-radius: .55rem; text-decoration: none; }
@@ -276,7 +274,7 @@ body[data-page="menu"].menu-night { background: #1d3028; color: #f9edd6; color-s
   border-color: #a6b6a4;
   background: transparent;
 }
-.menu-night :is(.cart .quant button, .cart #send-order, .print-preview footer a) { background: #f6c87c; color: #203029; border-color: #f6c87c; }
+.menu-night :is(.cart .quant button, .cart #send-order, .print-preview footer a, .nutrition-panel .nutrition-add) { background: #f6c87c; color: #203029; border-color: #f6c87c; }
 .menu-night .cart #cart-status { color: #f9edd6; }
 @media (max-width: 420px) {
   .public-demo .store-top nav { gap: .15rem; }
