@@ -277,13 +277,21 @@ body[data-page="menu"].menu-night { background: #1d3028; color: #f9edd6; color-s
 .weather-toggle[aria-pressed="true"] .weather-toggle-state { background: #1628201b; }
 .guest-local .weather-toggle:disabled { opacity: .65; cursor: default; }
 .guest-language {
-  display: inline-flex; align-items: center; min-width: 44px; min-height: 44px;
-  padding-inline: .22rem; gap: .18rem; border: 1px solid #c7aa7873; border-radius: .42rem;
+  position: relative; display: inline-flex; align-items: center;
+  border: 1px solid #c7aa7873; border-radius: .42rem;
 }
 .guest-language select {
   background: #142a24; color: #faeed6; border: 0; font-family: inherit;
-  min-height: 40px; font-size: .79rem; max-width: 6.2rem;
+  min-width: 44px; min-height: 44px; padding-inline-start: 1.45rem;
+  font-size: .79rem; max-width: 7.4rem; border-radius: inherit;
 }
+.language-globe {
+  position: absolute; inset-inline-start: .34rem; display: grid; place-items: center;
+  border: 1px solid currentColor; border-radius: 50%; width: .94rem; height: .94rem;
+  pointer-events: none;
+}
+.language-globe::before { content: ""; width: 49%; height: 100%; border-inline: 1px solid currentColor; border-radius: 50%; }
+.language-globe::after { content: ""; position: absolute; width: 100%; border-top: 1px solid currentColor; }
 .guest-language select:focus-visible { outline: 2px solid #f4bd76; outline-offset: -2px; }
 .store:not(.compact) .holiday-label {
   margin: 0 0 .65rem; font-size: .92rem; font-weight: 760; letter-spacing: .035em;

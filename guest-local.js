@@ -22,8 +22,8 @@ function mountGuestLocal(config) {
     badge.textContent=day?guestLanguage.tr(labels[day]):'';
     const mood=enabled&&observation?localContext.weatherMood(observation)||'mild':'';
     store.dataset.weather=mood;
-    toggle.setAttribute('aria-pressed',String(enabled));
-    toggleState.textContent=guestLanguage.tr(enabled?'Activado':'Desactivado');
+    toggle.setAttribute('aria-pressed',String(Boolean(mood)));
+    toggleState.textContent=guestLanguage.tr(mood?'Activado':'Desactivado');
   }
   function tick() {
     clock.textContent=new Intl.DateTimeFormat(guestLanguage.locale,{timeZone:zone,hour:'numeric',minute:'2-digit'}).format(new Date());

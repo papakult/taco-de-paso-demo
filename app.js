@@ -113,10 +113,12 @@ function setupCover() {
   const indicator = gallery.querySelector('.cover-position');
   const pause = gallery.querySelector('.cover-pause');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const hover = matchMedia('(any-hover: hover)');
   const slides = [...track.children];
   const count = slides.length;
   let index = 0;
   let paused = reduced.matches;
+  let playRequested = false;
   let touchStart;
   const move = step => {
     const next = (index + step + count) % count;
@@ -133,7 +135,12 @@ function setupCover() {
     pause.textContent = paused ? '▷' : 'Ⅱ';
   };
   syncPause();
-  pause.addEventListener('click', () => { paused = !paused; syncPause(); });
+  pause.addEventListener('click', () => {
+    paused = !paused;
+    playRequested = !paused;
+    syncPause();
+  });
+  pause.addEventListener('blur', () => { playRequested = false; });
   reduced.addEventListener('change', event => { paused = event.matches; syncPause(); });
   track.addEventListener('keydown', event => {
     const step = {ArrowLeft: -1, ArrowRight: 1}[event.key];
@@ -154,8 +161,10 @@ function setupCover() {
   track.addEventListener('pointercancel', () => { touchStart = null; });
   setInterval(() => {
     const {top, bottom} = gallery.getBoundingClientRect();
+    const focusInGallery = gallery.matches(':focus-within') && !(playRequested && document.activeElement === pause);
+    const pointerOverGallery = hover.matches && gallery.matches(':hover') && !(playRequested && pause.matches(':hover'));
     if (!paused && !touchStart && !document.hidden && top < innerHeight && bottom > 0 &&
-        !gallery.matches(':hover, :focus-within')) move(1);
+        !focusInGallery && !pointerOverGallery) move(1);
   }, 6500);
 }
 
@@ -164,7 +173,7 @@ function storefront(config, compact = false) {
   const categories = [...new Set(config.dishes.map(categoryOf))];
   const mainId = compact ? 'preview-items' : 'menu-items';
   return `<article class="store theme-${config.theme} ${compact ? 'compact' : ''}">
-    <div class="store-top"><a href="#inicio" class="store-wordmark">${config.logo ? image(config.logo, '', 'tenant-logo') : ''}<span class="tenant-name">${title}</span></a>${compact ? `<span>${gt('Vista previa')}</span>` : `<nav aria-label="${gt('Sitio')}"><a href="#menu-items">${gt('Menú')}</a><a href="./menu-a4.pdf?v=16">PDF</a><a class="tv-link" href="${guestLanguage.link('./tv.html'+(config.preview?'?preview=1':''))}">TV</a><button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="${gt('Tema oscuro')}"><span aria-hidden="true">☾</span></button><label class="guest-language" title="${gt('Idioma')}"><span aria-hidden="true">◎</span><select id="guest-language" aria-label="${gt('Idioma')}">${Object.entries(guestLanguage.names).map(([key,label])=>`<option value="${key}" ${key===guestLanguage.code?'selected':''}>${label}</option>`).join('')}</select></label></nav>`}</div>
+    <div class="store-top"><a href="#inicio" class="store-wordmark">${config.logo ? image(config.logo, '', 'tenant-logo') : ''}<span class="tenant-name">${title}</span></a>${compact ? `<span>${gt('Vista previa')}</span>` : `<nav aria-label="${gt('Sitio')}"><a href="#menu-items">${gt('Menú')}</a><a href="./menu-a4.pdf?v=16">PDF</a><a class="tv-link" href="${guestLanguage.link('./tv.html'+(config.preview?'?preview=1':''))}">TV</a><button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="${gt('Tema oscuro')}"><span aria-hidden="true">☾</span></button><label class="guest-language" title="${gt('Idioma')}"><span class="language-globe" aria-hidden="true"></span><select id="guest-language" aria-label="${gt('Idioma')}">${Object.entries(guestLanguage.names).map(([key,label])=>`<option value="${key}" ${key===guestLanguage.code?'selected':''}>${label}</option>`).join('')}</select></label></nav>`}</div>
     <div class="store-hero"><div class="store-copy">
       <div class="guest-local">
         <div class="guest-local-line">
