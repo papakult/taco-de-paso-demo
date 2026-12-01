@@ -13,7 +13,7 @@
     "./assets/jefe-studio/cemita.jpg"
   ],
   "logo": "./assets/visit/el-jefe-logo.webp",
-  "contactSign": "./assets/el-jefe/contacto.jpg",
+  "orderPhone": "323.350.3994",
   "revision": "public-demo-15",
   "dishes": [
     {"id": "ej-aguas","number": "EJ-01","name": "Agua Fresca","description": "Bebida de fruta sobre hielo. La porción de ejemplo es de piña.","category": "bebidas","price": 400,"photo": "./assets/visit/aguas-studio.webp", "legacyPhoto": "./assets/jefe-studio/aguas.jpg","nutrition": {"protein": 0,"fat": 0,"carbs": 32,"kcal": 130,"portion": "1 vaso (471 g)"},"displayNumber": 1},

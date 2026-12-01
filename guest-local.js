@@ -3,6 +3,7 @@ function mountGuestLocal(config) {
   const panel=document.querySelector('.guest-local');
   const badge=document.querySelector('.holiday-label');
   const toggle=panel.querySelector('button');
+  const toggleState=toggle.querySelector('.weather-toggle-state');
   const clock=panel.querySelector('time');
   const weather=panel.querySelector('.local-weather');
   const zone=localContext.station(config.weatherStation)[1];
@@ -19,8 +20,10 @@ function mountGuestLocal(config) {
     store.dataset.holiday=day;
     badge.hidden=!day;
     badge.textContent=day?guestLanguage.tr(labels[day]):'';
-    store.dataset.weather=enabled?localContext.weatherMood(observation):'';
+    const mood=enabled&&observation?localContext.weatherMood(observation)||'mild':'';
+    store.dataset.weather=mood;
     toggle.setAttribute('aria-pressed',String(enabled));
+    toggleState.textContent=guestLanguage.tr(enabled?'Activado':'Desactivado');
   }
   function tick() {
     clock.textContent=new Intl.DateTimeFormat(guestLanguage.locale,{timeZone:zone,hour:'numeric',minute:'2-digit'}).format(new Date());
@@ -37,6 +40,7 @@ function mountGuestLocal(config) {
       observation=null;
       weather.textContent=guestLanguage.tr('Clima no disponible');
     }
+    toggle.disabled=!observation;
     decorate();
   }
   toggle.addEventListener('click',()=>{

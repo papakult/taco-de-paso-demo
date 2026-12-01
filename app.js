@@ -166,7 +166,14 @@ function storefront(config, compact = false) {
   return `<article class="store theme-${config.theme} ${compact ? 'compact' : ''}">
     <div class="store-top"><a href="#inicio" class="store-wordmark">${config.logo ? image(config.logo, '', 'tenant-logo') : ''}<span class="tenant-name">${title}</span></a>${compact ? `<span>${gt('Vista previa')}</span>` : `<nav aria-label="${gt('Sitio')}"><a href="#menu-items">${gt('Menú')}</a><a href="./menu-a4.pdf?v=16">PDF</a><a class="tv-link" href="${guestLanguage.link('./tv.html'+(config.preview?'?preview=1':''))}">TV</a><button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="${gt('Tema oscuro')}"><span aria-hidden="true">☾</span></button><label class="guest-language" title="${gt('Idioma')}"><span aria-hidden="true">◎</span><select id="guest-language" aria-label="${gt('Idioma')}">${Object.entries(guestLanguage.names).map(([key,label])=>`<option value="${key}" ${key===guestLanguage.code?'selected':''}>${label}</option>`).join('')}</select></label></nav>`}</div>
     <div class="store-hero"><div class="store-copy">
-      <div class="guest-local"><div class="guest-local-line"><strong>${escape(config.city?.trim() || localContext.station(config.weatherStation)[0])}</strong><time aria-label="${gt('Hora local')}"></time><span class="local-weather" role="status"></span><a href="https://www.weather.gov/" target="_blank" rel="noopener" aria-label="National Weather Service">NWS</a></div><button class="weather-toggle" type="button" aria-pressed="false">${gt('Diseño según el clima')}</button></div>
+      <div class="guest-local">
+        <div class="guest-local-line">
+          <span class="guest-city"><span class="us-flag" aria-hidden="true">🇺🇸</span><strong>${escape(config.city?.trim() || localContext.station(config.weatherStation)[0])}</strong></span>
+          <time aria-label="${gt('Hora local')}"></time>
+          <span class="guest-weather-readout"><span class="local-weather" role="status"></span><a href="https://www.weather.gov/" target="_blank" rel="noopener" aria-label="National Weather Service">NWS</a></span>
+        </div>
+        <button class="weather-toggle" type="button" aria-pressed="false" disabled>${gt('Diseño según el clima')} <span class="weather-toggle-state" aria-hidden="true">${gt('Desactivado')}</span></button>
+      </div>
       <p class="holiday-label" hidden></p><h${compact ? '3' : '1'}>${escape(gt(config.headline))}</h${compact ? '3' : '1'}>
        ${compact ? '' : `<p class="pickup-line">${gt('Pide desde el cel y recoge en la ventanilla.')}</p><a class="button gold" href="#menu-items">${gt('Ver el menú')} <span aria-hidden="true">↓</span></a>`}
     </div>${cover(config)}</div>
@@ -183,7 +190,7 @@ function storefront(config, compact = false) {
     </section>
     ${compact ? '' : `<section class="pickup-panel"><div><h2>${gt('En la ventanilla')}</h2><p>${escape(config.location)}</p><p>${escape(gt(config.hours))}</p></div>
       <div class="pickup-actions"><a href="./menu-a4.pdf?v=16">${gt('Menú en PDF')}</a><a href="${guestLanguage.link('./tv.html'+(config.preview?'?preview=1':''))}">${gt('Menú para TV')}</a></div></section>`}
-    ${!compact && config.contactSign ? `<details class="contact-sign"><summary>${gt('Contacto de El Jefe Tacos')}</summary><img loading="lazy" src="${escape(config.contactSign)}" alt="${gt('Teléfono de pedidos de El Jefe Tacos en su letrero')}"></details>` : ''}
+    ${!compact && config.orderPhone ? `<section class="store-contact" aria-labelledby="phone-orders-title"><h2 id="phone-orders-title">${gt('Órdenes por teléfono')}</h2><p class="order-phone">${escape(config.orderPhone)}</p><p>${gt('Servicio de taquizas')}</p></section>` : ''}
     <footer class="store-footer"><div class="footer-location">${config.logo ? image(config.logo,'','tenant-logo') : ''}<div><b>${title}</b><p>${escape(config.location)}</p></div></div><a href="#inicio">${gt('Volver arriba')} ↑</a></footer>
   </article>`;
 }
@@ -203,7 +210,7 @@ async function menu() {
   app.innerHTML = (notice ? `<p class="demo-message" role="status">${escape(notice)}</p>` : '') + storefront(config) + `<div class="fixed-cart"><button id="cart-open">${icon('shopping-bag')} <span>${gt('Mi pedido')}</span><b id="count">0</b><strong id="cart-value">$0.00</strong></button></div>
     <div id="menu-feedback" class="screen-reader-only" role="status"></div>
     <dialog id="nutrition" class="nutrition-panel" aria-labelledby="nutrition-title"><form method="dialog"><button autofocus aria-label="${gt('Cerrar información nutricional')}"><span aria-hidden="true">×</span> ${gt('Cerrar')}</button></form><div id="nutrition-detail"></div><form method="dialog" class="nutrition-return"><button>${gt('Volver al menú')}</button></form></dialog>
-    <dialog id="cart" class="cart" aria-labelledby="cart-title"><div class="cart-head"><h2 id="cart-title">${gt('Tu pedido')}</h2><button class="plain" id="close-cart">${gt('Cerrar')}</button></div>
+    <dialog id="cart" class="cart" aria-labelledby="cart-title"><div class="cart-head"><button class="plain" id="close-cart" type="button"><span aria-hidden="true">×</span> ${gt('Cerrar')}</button><h2 id="cart-title">${gt('Tu pedido')}</h2></div>
     <div id="cart-content"></div><p id="cart-status" role="status"></p><button id="reload-menu" class="secondary" hidden>${gt('Actualizar menú')}</button></dialog>`;
   document.querySelector('#nutrition').addEventListener('click', closeOnBackdrop);
   setupTheme(config.theme);
@@ -288,10 +295,12 @@ async function menu() {
       const drink = categoryOf(dish) === 'bebidas';
       const nutrients = drink ? [[gt('Proteína'), info.protein], [gt('Grasa'), info.fat], [gt('Carbohidratos'), info.carbs]] : [];
       const ingredients = Array.isArray(dish.ingredients) ? dish.ingredients : [];
+      const portion = info ? escape(guestDishes.portion(info.portion))
+        .replace(/\([^()]+\)$/, weight => `<span class="portion-weight">${weight}</span>`) : '';
       document.querySelector('#nutrition-detail').innerHTML = `<h2 id="nutrition-title">${escape(dish.name)}</h2>
-        ${drink ? '' : `<h3>${gt('Ingredientes')}</h3>${ingredients.length ? `<ul class="ingredients">${ingredients.map(item => `<li>${escape(item)}</li>`).join('')}</ul>` : `<p>${gt('Ingredientes por confirmar.')}</p>`}`}
+        ${drink ? '' : `<h3>${gt('Ingredientes')}</h3><p class="ingredients">${ingredients.length ? ingredients.map(escape).join(' · ') : gt('Ingredientes por confirmar.')}</p>`}
         ${info ? `<div class="energy"><span>${gt(drink?'Calorías':'Calorías totales')}</span><strong>${escape(info.kcal)} <small>kcal</small></strong></div>
-          <p class="portion">${gt('Por porción')} · ${escape(guestDishes.portion(info.portion))}</p>` : ''}
+          <p class="portion">${gt('Por porción')} · ${portion}</p>` : ''}
         ${drink ? `<dl>${nutrients.map(([label, grams]) => `<div><dt>${label}</dt><dd>${escape(grams)} g</dd></div>`).join('')}</dl>` : ''}
         ${info ? `<p class="nutrition-note">${gt('Estimación de muestra. La receta y el tamaño de la porción pueden variar.')}</p>` : ''}`;
       document.querySelector('#nutrition').showModal();
