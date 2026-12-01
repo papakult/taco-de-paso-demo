@@ -24,6 +24,7 @@ body { background: #e2ddd0; color: #172e24; font-family: var(--menu-font); }
 .print-item .print-price { display: block; color: #913c25; font-size: 11pt; }
 .print-item img { display: block; width: 100%; height: 42mm; object-fit: contain; padding: 1mm; }
 .print-item p { margin: 1mm auto 0; max-width: 36ch; color: #334c3d; font-size: 9.45pt; line-height: 1.23; }
+.print-item p:last-child { text-wrap: balance; }
 .print-footer { display: flex; justify-content: space-between; gap: 3mm; border-top: .5pt solid #b7ac89; margin-top: auto; padding-top: 3mm; color: #526759; font-size: 8pt; }
 @media screen and (max-width: 560px) {
   .print-nav { flex-wrap: wrap; }

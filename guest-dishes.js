@@ -34,7 +34,9 @@ queso|Cheese Quesadilla|Griddled flour tortilla with Oaxaca cheese.|Поджар
 burrito|Carne Asada Burrito|Grilled beef, rice and beans in a flour tortilla.|Говядина на гриле, рис и фасоль в пшеничной лепёшке.|面粉饼卷烤牛肉、米饭和豆子。|밀가루 토르티야에 구운 소고기, 밥, 콩을 넣었습니다.
 elote|Esquites|Corn in a cup with cotija, chile, mayonnaise and lime.|Кукуруза в стакане с сыром котиха, чили, майонезом и лаймом.|杯装玉米配科蒂哈芝士、辣椒、蛋黄酱和青柠。|컵에 담은 옥수수에 코티하 치즈, 칠리, 마요네즈, 라임을 넣었습니다.
 horchata|House Horchata|Chilled horchata with cinnamon. 16 fl oz.|Охлаждённая орчата с корицей. 16 жидких унций.|冰欧洽塔饮料，加入肉桂。16 液量盎司。|계피를 넣은 차가운 오르차타입니다. 16액량 온스.
-jamaica|Hibiscus Agua Fresca|Chilled hibiscus drink served over ice.|Напиток из гибискуса со льдом.|冰镇洛神花饮料，加冰供应。|히비스커스 음료에 얼음을 넣어 제공합니다.`.trim().split('\n').map(x=>x.split('|'));
+jamaica|Hibiscus Agua Fresca|Chilled hibiscus drink served over ice.|Напиток из гибискуса со льдом.|冰镇洛神花饮料，加冰供应。|히비스커스 음료에 얼음을 넣어 제공합니다.
+ej-champurrado-chocolate|Hot Chocolate Champurrado|Hot chocolate-flavored drink. 16 fl oz.|Горячий напиток со вкусом шоколада. 16 жидких унций.||
+ej-champurrado-vainilla|Hot Vanilla Champurrado|Hot vanilla-flavored drink. 16 fl oz.|Горячий напиток со вкусом ванили. 16 жидких унций.||`.trim().split('\n').map(x=>x.split('|'));
   const index=['en','ru','zh','ko'].indexOf(guestLanguage.code);
   const translations=new Map(rows.map(([id,en,...descriptions])=>[id,{en,description:descriptions[index]}]));
   const ingredientWords=`
@@ -116,7 +118,9 @@ Limón|Lime|Лайм|青柠|라임`.trim().split('\n').map(line=>line.split('|')
 Буррито с говядиной|烤牛肉卷|구운 소고기 부리토
 Эскитес|杯装玉米|에스키테스
 Домашняя орчата|自制欧洽塔|수제 오르차타
-Напиток из гибискуса|洛神花饮|히비스커스 음료`.split('\n').map(line=>line.split('|'));
+Напиток из гибискуса|洛神花饮|히비스커스 음료
+Шоколадный чампуррадо||
+Ванильный чампуррадо||`.split('\n').map(line=>line.split('|'));
   const names = new Map(rows.map(([id,en],i)=>[id,[en,...localNames[i]]]));
   function translate(dish) {
     if(index<0)return dish;
