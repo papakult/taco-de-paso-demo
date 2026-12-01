@@ -1,13 +1,13 @@
 import {money,pasteCashPrice,readPrice,updateCashPrice} from './cash-price.js?v=3';
-import {dishCount,language,selectLanguage,t} from './i18n.js?v=9';
+import {dishCount,language,selectLanguage,t} from './i18n.js?v=10';
 import {demoState,saveDemoState} from './demo-store.js?v=8';
 import {allDishes,dishPhoto,menuDishes} from './catalog-tools.js?v=5';
-import {catalogView} from './catalog-view.js?v=11';
+import {catalogView} from './catalog-view.js?v=12';
 import {packagingTeaser,packagingView} from './packaging.js?v=2';
 import {mountPackagingOrder} from './packaging-order.js?v=1';
-import {reportView,loadReport,saveSale} from './report-view.js?v=10';
+import {reportView,loadReport,saveSale} from './report-view.js?v=11';
 let base,options;
-import {pages,sheet,scan} from './sheet.js?v=9';
+import {pages,sheet,scan} from './sheet.js?v=10';
 const main=document.querySelector('#main'),paper=document.querySelector('#paper');
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let original,state,catalog,shop,sets,step=0,busy=false,manual=false;
@@ -40,7 +40,7 @@ function visual(){
  const photoList=state.photos.map((src,i)=>'<figure><img src="'+esc(src)+'" alt="'+t('Foto {number} de la ubicación',{number:i+1})+'"><button data-remove="'+i+'">'+t('Quitar foto {number}',{number:i+1})+'</button></figure>').join('');
  const logo=state.logo===null?imageURL(catalog.logo):state.logo;
  const settings=localSettings(state,base.location,t,esc)+ '<p class="local-examples"><a href="../?preview=1&holiday=independence">'+t('Vista previa: Día de la Independencia')+'</a> · <a href="../?preview=1&holiday=thanksgiving">'+t('Vista previa: Día de Acción de Gracias')+'</a></p>';
- return ('<h1>'+t("Fotos de tu food truck")+'</h1><p>'+t("Sube hasta 10 fotos. La primera se ve al abrir el menú y las demás van cambiando solas.")+'</p><label>'+t("Dirección de la ventanilla")+' <input id="address" maxlength="240" value="')+esc(state.address)+'" placeholder="'+esc(base.location)+'"></label>'+settings+'<div class="visuals">'+(photoList||'<figure><img src="'+esc(imageURL(catalog.hero))+('" alt="'+t("Portada actual")+'"></figure>'))+'</div><div class="tools">'+input(t('Tomar foto'),'photoCam','image/*',true)+input(t('Elegir fotos'),'photos','image/*',false,true)+('</div><p class="gallery-count" role="status">'+t('{count} de {max} fotos',{count:state.photos.length,max:MAX_GALLERY_PHOTOS})+'</p><p class="gallery-count"><a href="https://taco-de-paso-menu-owner.zanystarling6.chatgpt.site/" target="_blank" rel="noopener">'+t('Abrir el panel para publicar fotos')+'</a></p><h2>'+t("Tu logo")+'</h2><p>'+t("Aparece en las fotos de tus platillos y al pie del menú.")+'</p>')+(logo?'<img class="logopreview" src="'+esc(logo)+('" alt="'+t("Logo actual")+'">'):'')+'<div class="tools">'+input(t('Cambiar logo'),'logo')+(logo?('<button id="removeLogo">'+t("Quitar logo")+'</button>'):'')+'</div>';
+ return ('<h1>'+t("Fotos de tu food truck")+'</h1><p>'+t("Sube hasta 10 fotos. Las primeras 5 se alternan con las de tus platillos en la portada. Todas aparecen en la galería de la ubicación.")+'</p><label>'+t("Dirección de la ventanilla")+' <input id="address" maxlength="240" value="')+esc(state.address)+'" placeholder="'+esc(base.location)+'"></label>'+settings+'<div class="visuals">'+(photoList||'<figure><img src="'+esc(imageURL(catalog.hero))+('" alt="'+t("Portada actual")+'"></figure>'))+'</div><div class="tools">'+input(t('Tomar foto'),'photoCam','image/*',true)+input(t('Elegir fotos'),'photos','image/*',false,true)+('</div><p class="gallery-count" role="status">'+t('{count} de {max} fotos',{count:state.photos.length,max:MAX_GALLERY_PHOTOS})+'</p><p class="gallery-count"><a href="https://taco-de-paso-menu-owner.zanystarling6.chatgpt.site/" target="_blank" rel="noopener">'+t('Abrir el panel para publicar fotos')+'</a></p><h2>'+t("Tu logo")+'</h2><p>'+t("Aparece en las fotos de tus platillos y al pie del menú.")+'</p>')+(logo?'<img class="logopreview" src="'+esc(logo)+('" alt="'+t("Logo actual")+'">'):'')+'<div class="tools">'+input(t('Cambiar logo'),'logo')+(logo?('<button id="removeLogo">'+t("Quitar logo")+'</button>'):'')+'</div>';
 }
 function table(){
  const visible=catalog.dishes.filter(d=>manual||rows.has(d.id));

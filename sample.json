@@ -8,9 +8,7 @@
   "heroGallery": [
     "./assets/visit/el-jefe-window.jpg",
     "./assets/visit/el-jefe-artwork.jpg",
-    "./assets/visit/el-jefe-night.jpg",
-    "./assets/jefe-studio/tacos.jpg",
-    "./assets/jefe-studio/cemita.jpg"
+    "./assets/visit/el-jefe-night.jpg"
   ],
   "logo": "./assets/visit/el-jefe-logo.webp",
   "orderPhone": "323.350.3994",

@@ -95,14 +95,29 @@ function setupTheme(defaultTheme) {
 }
 
 function cover(config) {
-  const photos = [...new Set([config.hero, ...(config.heroGallery || [])].filter(Boolean))].slice(0, 10);
-  if (photos.length < 2) return image(photos[0], gt('Foto de portada del menú'), 'hero-photo');
+  const uploaded = config.locationPhotos?.length ? config.locationPhotos : [config.hero, ...(config.heroGallery || [])];
+  const locationPhotos = [...new Set(uploaded.slice(0, 5).filter(Boolean))];
+  const dishes = config.dishes.filter(dish => dish.photo).slice(0, 5);
+  const slides = [];
+  for (let i = 0; i < Math.max(locationPhotos.length, dishes.length); i++) {
+    if (locationPhotos[i]) slides.push({src: locationPhotos[i]});
+    if (dishes[i]) slides.push({src: dishes[i].photo, dish: dishes[i]});
+  }
+  if (slides.length < 2 && !dishes.length) return image(locationPhotos[0], gt('Foto de portada del menú'), 'hero-photo');
+  const hasControls = slides.length > 1;
   return `<div class="cover-gallery" aria-label="${gt('Fotos de portada')}">
-    <div class="cover-track" tabindex="0">${photos.map((src, i) =>
-      `<img class="hero-photo${i ? '' : ' is-active'}" src="${escape(src)}" alt="${gt('Foto de portada {n}',{n:i+1})}" aria-hidden="${i > 0}" ${i ? 'fetchpriority="low"' : 'fetchpriority="high"'}>`).join('')}</div>
-    <div class="cover-controls"><button data-cover="-1" aria-label="${gt('Foto anterior')}">‹</button>
-      <span aria-hidden="true" class="cover-position">1 / ${photos.length}</span>
-      <button data-cover="1" aria-label="${gt('Siguiente foto')}">›</button><button class="cover-pause" aria-label="${gt('Pausar fotos')}">Ⅱ</button></div>
+    <div class="cover-track"${hasControls ? ' tabindex="0"' : ''}>${slides.map(({src,dish}, i) => {
+      const state = i ? ' aria-hidden="true" inert' : ' aria-hidden="false"';
+      const css = 'cover-slide' + (i ? '' : ' is-active');
+      const photo = `<img class="hero-photo" src="${escape(src)}" alt="${dish ? '' : gt('Foto de portada {n}',{n:i+1})}" fetchpriority="${i ? 'low' : 'high'}">`;
+      if (!dish) return `<div class="${css}"${state}>${photo}</div>`;
+      return `<button class="${css} cover-dish" type="button" data-cover-dish="${escape(dish.id)}" aria-haspopup="dialog" aria-label="${escape(gt('Ver detalles de {name}',{name:dish.name}))}"${state}>
+        ${photo}<span class="cover-dish-label"><strong>${escape(dish.name)}</strong><span>${gt('Ver detalles')} <span aria-hidden="true">›</span></span></span>
+      </button>`;
+    }).join('')}</div>
+    ${hasControls ? `<div class="cover-controls"><button data-cover="-1" aria-label="${gt('Foto anterior')}">‹</button>
+      <span aria-hidden="true" class="cover-position">1 / ${slides.length}</span>
+      <button data-cover="1" aria-label="${gt('Siguiente foto')}">›</button><button class="cover-pause" aria-label="${gt('Pausar fotos')}">Ⅱ</button></div>` : ''}
   </div>`;
 }
 
@@ -112,6 +127,7 @@ function setupCover() {
   const track = gallery.querySelector('.cover-track');
   const indicator = gallery.querySelector('.cover-position');
   const pause = gallery.querySelector('.cover-pause');
+  if (!pause) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const hover = matchMedia('(any-hover: hover)');
   const slides = [...track.children];
@@ -120,12 +136,16 @@ function setupCover() {
   let paused = reduced.matches;
   let playRequested = false;
   let touchStart;
+  let suppressTouchClick = false;
   const move = step => {
     const next = (index + step + count) % count;
+    if (document.activeElement === slides[index]) track.focus({preventScroll:true});
     slides[index].classList.remove('is-active');
     slides[index].setAttribute('aria-hidden', 'true');
+    slides[index].inert = true;
     slides[next].classList.add('is-active');
     slides[next].setAttribute('aria-hidden', 'false');
+    slides[next].inert = false;
     index = next;
     indicator.textContent = `${index+1} / ${count}`;
   };
@@ -149,6 +169,7 @@ function setupCover() {
     move(step);
   });
   track.addEventListener('pointerdown', event => {
+    suppressTouchClick = false;
     if (event.pointerType === 'touch') touchStart = [event.clientX, event.clientY];
   });
   track.addEventListener('pointerup', event => {
@@ -156,14 +177,25 @@ function setupCover() {
     const [x, y] = touchStart;
     touchStart = null;
     const dx = event.clientX - x;
-    if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(event.clientY - y)) move(dx < 0 ? 1 : -1);
+    if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(event.clientY - y)) {
+      suppressTouchClick = true;
+      move(dx < 0 ? 1 : -1);
+    }
   });
   track.addEventListener('pointercancel', () => { touchStart = null; });
+  track.addEventListener('click', event => {
+    if (suppressTouchClick && event.detail) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    suppressTouchClick = false;
+  }, true);
   setInterval(() => {
     const {top, bottom} = gallery.getBoundingClientRect();
     const focusInGallery = gallery.matches(':focus-within') && !(playRequested && document.activeElement === pause);
     const pointerOverGallery = hover.matches && gallery.matches(':hover') && !(playRequested && pause.matches(':hover'));
     if (!paused && !touchStart && !document.hidden && top < innerHeight && bottom > 0 &&
+        !document.querySelector('dialog[open]') &&
         !focusInGallery && !pointerOverGallery) move(1);
   }, 6500);
 }
@@ -179,9 +211,8 @@ function storefront(config, compact = false) {
         <div class="guest-local-line">
           <span class="guest-city"><span class="us-flag" aria-hidden="true">🇺🇸</span><strong>${escape(config.city?.trim() || localContext.station(config.weatherStation)[0])}</strong></span>
           <time aria-label="${gt('Hora local')}"></time>
-          <span class="guest-weather-readout"><span class="local-weather" role="status"></span><a href="https://www.weather.gov/" target="_blank" rel="noopener" aria-label="National Weather Service">NWS</a></span>
+          <span class="local-weather" role="status"></span>
         </div>
-        <button class="weather-toggle" type="button" aria-pressed="false" disabled>${gt('Diseño según el clima')} <span class="weather-toggle-state" aria-hidden="true">${gt('Desactivado')}</span></button>
       </div>
       <p class="holiday-label" hidden></p><h${compact ? '3' : '1'}>${escape(gt(config.headline))}</h${compact ? '3' : '1'}>
        ${compact ? '' : `<p class="pickup-line">${gt('Pide desde el cel y recoge en la ventanilla.')}</p><a class="button gold" href="#menu-items">${gt('Ver el menú')} <span aria-hidden="true">↓</span></a>`}
@@ -298,19 +329,21 @@ async function menu() {
   app.addEventListener('click', async event => {
     const button = event.target.closest('button');
     if (!button) return;
-    if (button.dataset.nutrition) {
-      const dish = config.dishes.find(item => item.id === button.dataset.nutrition);
+    const dishId = button.dataset.nutrition || button.dataset.coverDish;
+    if (dishId) {
+      const dish = config.dishes.find(item => item.id === dishId);
       const info = dish.nutrition;
       const drink = categoryOf(dish) === 'bebidas';
-      const nutrients = drink ? [[gt('Proteína'), info.protein], [gt('Grasa'), info.fat], [gt('Carbohidratos'), info.carbs]] : [];
+      const nutrients = drink && info ? [[gt('Proteína'), info.protein], [gt('Grasa'), info.fat], [gt('Carbohidratos'), info.carbs]] : [];
       const ingredients = Array.isArray(dish.ingredients) ? dish.ingredients : [];
       const portion = info ? escape(guestDishes.portion(info.portion))
         .replace(/\([^()]+\)$/, weight => `<span class="portion-weight">${weight}</span>`) : '';
       document.querySelector('#nutrition-detail').innerHTML = `<h2 id="nutrition-title">${escape(dish.name)}</h2>
         ${drink ? '' : `<h3>${gt('Ingredientes')}</h3><p class="ingredients">${ingredients.length ? ingredients.map(escape).join(' · ') : gt('Ingredientes por confirmar.')}</p>`}
+        ${drink && !info && dish.description ? `<p class="ingredients">${escape(dish.description)}</p>` : ''}
         ${info ? `<div class="energy"><span>${gt(drink?'Calorías':'Calorías totales')}</span><strong>${escape(info.kcal)} <small>kcal</small></strong></div>
           <p class="portion">${gt('Por porción')} · ${portion}</p>` : ''}
-        ${drink ? `<dl>${nutrients.map(([label, grams]) => `<div><dt>${label}</dt><dd>${escape(grams)} g</dd></div>`).join('')}</dl>` : ''}
+        ${nutrients.length ? `<dl>${nutrients.map(([label, grams]) => `<div><dt>${label}</dt><dd>${escape(grams)} g</dd></div>`).join('')}</dl>` : ''}
         ${info ? `<p class="nutrition-note">${gt('Estimación de muestra. La receta y el tamaño de la porción pueden variar.')}</p>` : ''}`;
       document.querySelector('#nutrition').showModal();
       return;
