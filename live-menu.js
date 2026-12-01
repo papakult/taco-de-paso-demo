@@ -8,7 +8,7 @@ function drinksLast(menu){
  return {...menu,dishes:[...food,...drinks]};
 }
 async function readLiveMenu(){
- const base=await fetch('./sample.json?v=15',{cache:'no-store'});
+ const base=await fetch('./sample.json?v=16',{cache:'no-store'});
  if(!base.ok)throw Error('No se pudo abrir el menú.');
  const menu=await base.json();
  if(new URLSearchParams(location.search).has('preview')){
@@ -19,7 +19,7 @@ async function readLiveMenu(){
  const cache='taco-live-'+menu.revision;
  let update;
  try{
- const response=await fetch(ownerURL+'/api/menu',{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(6500)});
+ const response=await fetch(ownerURL+'/api/menu?catalog='+encodeURIComponent(menu.revision),{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(6500)});
  if(!response.ok)throw Error();
  update=await response.json();
  if(!update.revision||!update.prices||!Array.isArray(update.photos))throw Error();

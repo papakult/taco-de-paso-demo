@@ -12,7 +12,7 @@
   ],
   "logo": "./assets/visit/el-jefe-logo.webp",
   "orderPhone": "323.350.3994",
-  "revision": "public-demo-15",
+  "revision": "public-demo-16",
   "dishes": [
     {"id": "ej-aguas","number": "EJ-01","name": "Agua Fresca","description": "Bebida de fruta sobre hielo. La porción de ejemplo es de piña.","category": "bebidas","price": 400,"photo": "./assets/visit/aguas-studio.webp", "legacyPhoto": "./assets/jefe-studio/aguas.jpg","nutrition": {"protein": 0,"fat": 0,"carbs": 32,"kcal": 130,"portion": "1 vaso (471 g)"},"displayNumber": 1},
     {"id": "ej-cemita","number": "EJ-02","name": "Cemita","description": "Pan de ajonjolí con carne, aguacate y queso.","category": "tortas","price": 1200,"photo": "./assets/jefe-studio/cemita.jpg","nutrition": {"protein": 38,"fat": 20,"carbs": 52,"kcal": 545,"portion": "1 cemita (256 g)"},"displayNumber": 2,"ingredients": ["Pan con ajonjolí","Carne","Aguacate","Queso"],"paperPhoto": "./assets/visit/cemita-paper.webp"},
