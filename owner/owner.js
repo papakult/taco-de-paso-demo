@@ -2,10 +2,10 @@ import {money,pasteCashPrice,readPrice,updateCashPrice} from './cash-price.js?v=
 import {dishCount,language,selectLanguage,t} from './i18n.js?v=4';
 import {demoState,saveDemoState} from './demo-store.js?v=5';
 import {allDishes,menuDishes} from './catalog-tools.js?v=4';
-import {catalogView} from './catalog-view.js?v=5';
-import {reportView,loadReport,saveSale} from './report-view.js?v=4';
+import {catalogView} from './catalog-view.js?v=6';
+import {reportView,loadReport,saveSale} from './report-view.js?v=5';
 let base,options;
-import {pages,sheet,scan} from './sheet.js?v=4';
+import {pages,sheet,scan} from './sheet.js?v=5';
 const main=document.querySelector('#main'),paper=document.querySelector('#paper');
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let original,state,catalog,shop,sets,step=0,busy=false,manual=false;

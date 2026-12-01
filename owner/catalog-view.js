@@ -1,4 +1,4 @@
-import {dishCount,t} from './i18n.js?v=3';
+import {dishCount,t} from './i18n.js?v=4';
 const names={tacos:'Tacos',burritos:'Burritos',tortas:'Tortas y cemitas',quesadillas:'Quesadillas',bebidas:'Bebidas',antojitos:'Antojitos',platos:'Platos y combos',otros:'Otros'};
 export function catalogView(all,state,options,shop,esc,money){
  const rows=all.map(d=>{
