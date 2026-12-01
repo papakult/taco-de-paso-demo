@@ -12,7 +12,7 @@ const safe = value => String(value ?? '').replace(/[&<>"']/g, char => ({
 
 function printItem(dish) {
   return `<section class="print-item">
-    <p class="print-number">${dish.displayNumber ? '#'+dish.displayNumber : ''}</p>
+    <p class="print-number">${dish.displayNumber ? '№ '+safe(dish.displayNumber) : ''}</p>
     <h2>${safe(dish.name)}</h2>
     <b class="print-price">${usd.format(dish.price/100)}</b>
     <div class="print-photo">${dish.photo ? `<img src="${safe(dish.photo)}" alt="">` : ''}</div>

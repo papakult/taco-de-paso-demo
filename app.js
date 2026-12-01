@@ -12,7 +12,7 @@ function setupPrintPreview(config) {
   for (let i = 0; i < config.dishes.length; i += printPageSize) {
     const page = pages.length + 1;
     const names = config.dishes.slice(i, i + printPageSize).map(d => escape(d.name) + ', ' + money(d.price)).join('. ');
-    pages.push(`<figure><img loading="lazy" width="827" height="1170" src="./assets/print/menu-${page}.jpg?v=21" alt="${gt('Página {n}',{n:page})}. ${names}"></figure>`);
+    pages.push(`<figure><img loading="lazy" width="827" height="1170" src="./assets/print/menu-${page}.jpg?v=22" alt="${gt('Página {n}',{n:page})}. ${names}"></figure>`);
   }
   panel.innerHTML = `<header><div><h2 id="print-preview-title">${gt('Menú en PDF')}</h2><small>${gt('{n} páginas · A4',{n:pages.length})}</small></div>
     <form method="dialog"><button type="submit" autofocus><span aria-hidden="true">×</span> ${gt('Cerrar')}</button></form></header>
@@ -112,7 +112,7 @@ function cover(config) {
       const photo = `<img class="hero-photo" src="${escape(src)}" alt="${dish ? '' : gt('Foto de portada {n}',{n:i+1})}" fetchpriority="${i === 0 ? 'high' : i < 3 ? 'auto' : 'low'}">`;
       if (!dish) return `<div class="${css}"${state}>${photo}</div>`;
       return `<button class="${css} cover-dish" type="button" data-cover-dish="${escape(dish.id)}" aria-haspopup="dialog" aria-label="${escape(gt('Ver detalles de {name}',{name:dish.name}))}"${state}>
-        <span class="cover-dish-label"><strong>${escape(dish.name)}</strong><span>${gt('Ver detalles')} <span aria-hidden="true">›</span></span></span>${photo}
+        <span class="cover-dish-label">${dish.displayNumber ? `<b class="cover-number">№ ${escape(dish.displayNumber)}</b>` : ''}<strong>${escape(dish.name)}</strong><span>${gt('Ver detalles')} <span aria-hidden="true">›</span></span></span>${photo}
       </button>`;
     }).join('')}</div>
     ${hasControls ? `<div class="cover-controls"><button data-cover="-1" aria-label="${gt('Foto anterior')}">‹</button>
@@ -329,7 +329,7 @@ function storefront(config, compact = false) {
   const categories = [...new Set(config.dishes.map(categoryOf))];
   const mainId = compact ? 'preview-items' : 'menu-items';
   return `<article class="store theme-${config.theme} ${compact ? 'compact' : ''}">
-    <div class="store-top"><a href="#inicio" class="store-wordmark">${config.logo ? image(config.logo, '', 'tenant-logo') : ''}<span class="tenant-name">${title}</span></a>${compact ? `<span>${gt('Vista previa')}</span>` : `<nav aria-label="${gt('Sitio')}"><a href="#menu-items">${gt('Menú')}</a><a href="./menu-a4.pdf?v=21">PDF</a><a class="tv-link" href="${guestLanguage.link('./tv.html'+(config.preview?'?preview=1':''))}">TV</a><button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="${gt('Tema oscuro')}"><span aria-hidden="true">☾</span></button><label class="guest-language" title="${gt('Idioma')}"><span class="language-globe" aria-hidden="true"></span><select id="guest-language" aria-label="${gt('Idioma')}">${Object.entries(guestLanguage.names).map(([key,label])=>`<option value="${key}" ${key===guestLanguage.code?'selected':''}>${label}</option>`).join('')}</select></label></nav>`}</div>
+    <div class="store-top"><a href="#inicio" class="store-wordmark">${config.logo ? image(config.logo, '', 'tenant-logo') : ''}<span class="tenant-name">${title}</span></a>${compact ? `<span>${gt('Vista previa')}</span>` : `<nav aria-label="${gt('Sitio')}"><a href="#menu-items">${gt('Menú')}</a><a href="./menu-a4.pdf?v=22">PDF</a><a class="tv-link" href="${guestLanguage.link('./tv.html'+(config.preview?'?preview=1':''))}">TV</a><button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="${gt('Tema oscuro')}"><span aria-hidden="true">☾</span></button><label class="guest-language" title="${gt('Idioma')}"><span class="language-globe" aria-hidden="true"></span><select id="guest-language" aria-label="${gt('Idioma')}">${Object.entries(guestLanguage.names).map(([key,label])=>`<option value="${key}" ${key===guestLanguage.code?'selected':''}>${label}</option>`).join('')}</select></label></nav>`}</div>
     <div class="store-hero"><div class="store-copy">
       <div class="guest-local">
         <div class="guest-local-line">
@@ -346,14 +346,15 @@ function storefront(config, compact = false) {
       ${config.dishes.some(d => d.displayNumber) ? `<p class="catalog-note">${gt('Fotos ilustrativas.')}</p>` : ''}
       ${compact ? '' : `<div class="filter-row" aria-label="${gt('Filtrar el menú')}"><button type="button" data-filter="all" aria-pressed="true">${gt('Todo')}</button>${categories.map(c=>`<button type="button" data-filter="${c}" aria-pressed="false">${gt(categoryNames[c]||'Otros')}</button>`).join('')}</div>`}
       <div class="grid menu-grid">${config.dishes.map(dish => `<article class="dish" data-category="${categoryOf(dish)}">
+        ${dish.displayNumber ? `<span class="dish-number">№ ${escape(dish.displayNumber)}</span>` : ''}
         ${compact ? `<div class="dish-picture">${image(dish.photo, dish.name, 'dish-photo')}</div>` : `<button type="button" class="dish-picture nutrition-trigger" data-nutrition="${escape(dish.id)}" aria-haspopup="dialog" aria-label="${escape(gt('Ver detalles de {name}',{name:dish.name}))}">${image(dish.photo, '', 'dish-photo')}<span>${gt(categoryOf(dish)==='bebidas' && dish.nutrition?'Ver nutrición':'Ver detalles')}</span></button>`}<div class="dish-content"><div class="dish-topline">
-        <h${compact ? '5' : '3'}>${dish.displayNumber ? `<span class="catalog-source">#${escape(dish.displayNumber)}</span> ` : ''}${escape(dish.name)}</h${compact ? '5' : '3'}><strong class="dish-price">${money(dish.price)}</strong></div>
+        <h${compact ? '5' : '3'}>${escape(dish.name)}</h${compact ? '5' : '3'}><strong class="dish-price">${money(dish.price)}</strong></div>
         <p>${escape(dish.description)}</p><div class="dish-foot">
         ${compact ? '' : `<button data-add="${escape(dish.id)}" aria-label="${escape(gt('Agregar al carrito: {name}',{name:dish.name}))}"><span aria-hidden="true">+</span> ${gt('Agregar al carrito')}</button>`}</div>
       </div></article>`).join('')}</div>
     </section>
     ${compact ? '' : `<section class="pickup-panel"><div><h2>${gt('En la ventanilla')}</h2><p>${escape(config.location)}</p><p>${escape(gt(config.hours))}</p></div>
-      <nav class="pickup-actions" aria-label="${gt('Formatos del menú')}"><a href="./menu-a4.pdf?v=21">${gt('Menú en PDF')}</a><a href="${guestLanguage.link('./tv.html'+(config.preview?'?preview=1':''))}">${gt('Menú para TV')}</a></nav></section>`}
+      <nav class="pickup-actions" aria-label="${gt('Formatos del menú')}"><a href="./menu-a4.pdf?v=22">${gt('Menú en PDF')}</a><a href="${guestLanguage.link('./tv.html'+(config.preview?'?preview=1':''))}">${gt('Menú para TV')}</a></nav></section>`}
     ${compact ? '' : storeContact(config.orderPhone)}
     <footer class="store-footer"><div class="footer-location">${config.logo ? image(config.logo,'','tenant-logo') : ''}<div><b>${title}</b><p>${escape(config.location)}</p></div></div><a href="#inicio">${gt('Volver arriba')} ↑</a></footer>
   </article>`;
@@ -436,7 +437,7 @@ async function menu() {
     cartValue.textContent = money(total);
     cart.innerHTML = lines.length ? `<div class="cart-pickup"><b>${gt('Recoge en la ventanilla')}</b>
       <p>${escape(config.location)}</p>${config.hours ? `<small>${escape(gt(config.hours))}</small>` : ''}</div>` +
-      lines.map(d => `<div class="cart-line"><div><b>${d.displayNumber ? '#'+d.displayNumber+' · ' : ''}${escape(d.name)}</b><br>${money(d.price * quantities[d.id])}</div>
+      lines.map(d => `<div class="cart-line"><div><b>${d.displayNumber ? '№ '+escape(d.displayNumber)+' · ' : ''}${escape(d.name)}</b><br>${money(d.price * quantities[d.id])}</div>
       <div class="quant"><button data-qty="${escape(d.id)}" data-delta="-1" aria-label="${escape(gt('Quitar una porción de {name}',{name:d.name}))}">−</button>
       <span>${quantities[d.id]}</span><button data-qty="${escape(d.id)}" data-delta="1" aria-label="${escape(gt('Agregar una porción de {name}',{name:d.name}))}">+</button></div></div>`).join('') +
       `

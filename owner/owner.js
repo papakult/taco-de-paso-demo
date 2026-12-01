@@ -1,17 +1,18 @@
 import {money,pasteCashPrice,readPrice,updateCashPrice} from './cash-price.js?v=3';
-import {dishCount,language,selectLanguage,t} from './i18n.js?v=12';
+import {dishCount,language,selectLanguage,t} from './i18n.js?v=13';
 import {demoState,saveDemoState} from './demo-store.js?v=8';
 import {allDishes,dishPhoto,menuDishes} from './catalog-tools.js?v=5';
-import {catalogView} from './catalog-view.js?v=14';
-import {packagingTeaser,packagingView} from './packaging.js?v=3';
-import {mountPackagingOrder} from './packaging-order.js?v=2';
-import {reportView,loadReport,saveSale} from './report-view.js?v=12';
+import {catalogView} from './catalog-view.js?v=15';
+import {packagingTeaser,packagingView} from './packaging.js?v=4';
+import {mountPackagingOrder} from './packaging-order.js?v=3';
+import {reportView,loadReport,saveSale} from './report-view.js?v=13';
 let base,options;
-import {pages,sheet,scan} from './sheet.js?v=11';
+import {pages,sheet,scan} from './sheet.js?v=12';
 const main=document.querySelector('#main'),paper=document.querySelector('#paper');
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let original,state,catalog,shop,sets,step=0,busy=false,manual=false;
 const rows=new Map();
+const packagingDraft={};
 const panelLogo=$('panel-logo');
 const brandName=$('panel-brand-name').textContent;
 const LOGIN_KEY='taco-preview-entered';
@@ -66,7 +67,7 @@ function draw(msg='',error=false,refreshReport=true){
  panelLogo.hidden=!logo;
  if(logo)panelLogo.src=imageURL(logo);
  const summary=step===2?review():null;
- const packaging={brand:catalog.name,logo:imageURL(logo),menuUrl:new URL('#menu-items',shop).href};
+ const packaging={brand:catalog.name,logo:imageURL(logo),menuUrl:new URL('#menu-items',shop).href,draft:packagingDraft};
  main.innerHTML=('<div class="demo-banner"><p>'+t("Modo de prueba. Los cambios se guardan en este navegador.")+'</p><div class="demo-preview-links"><a href="../?preview=1#menu-items" target="_blank" rel="noopener">'+t("Abrir vista previa del menú")+'</a><a href="../print-live.html?preview=1" target="_blank" rel="noopener">'+t("PDF de la vista previa")+'</a><a href="../tv.html?preview=1" target="_blank" rel="noopener">'+t("TV de la vista previa")+'</a></div></div><nav class="nav" aria-label="'+t("Pasos")+'">')+[0,3,1,2,4,PACKAGING_STEP].map(i=>'<button data-step="'+i+'" '+(i===step?'aria-current="step"':'')+'>'+t(labels[i])+'</button>').join('')+'</nav>'+(step===0?packagingTeaser(PACKAGING_STEP)+visual():step===1?prices():step===2?summary.html:step===3?catalogView(allDishes(base,state),state,options,shop,esc,money):step===PACKAGING_STEP?packagingView(packaging,esc):reportView(menuDishes(base,original,options),esc))+'<p role="status" id="note" class="status"></p><div class="actions">'+(step>0&&step<=2?'<button data-step="'+(step-1)+('">'+t("Atrás")+'</button>'):'')+(step<2?'<button class="primary" data-step="'+(step+1)+'">'+(step===0?t('Seguir a precios'):t('Revisar cambios'))+'</button>':step===3?('<button class="primary" data-step="2">'+t("Revisar cambios")+'</button>'):step>=4?'':summary.dirty?('<button class="primary" id="publish">'+t("Guardar en la vista previa")+'</button>'):('<a class="btn primary" href="../?preview=1#menu-items">'+t("Ver vista previa")+'</a>'))+'</div><p class="account"><a href="'+shop+('">'+t("Ver menú público")+'</a> · <button type="button" id="exit">'+t("Salir del panel")+'</button></p>');
  notice(msg,error);
  if(step===0)mountLocalSettings(main,state,document.documentElement.lang,t);
@@ -86,7 +87,7 @@ async function prep(file,logo,maxLength=246000){
 main.addEventListener('paste',pasteCashPrice);
 function filterCatalog(){
  const term=$('catalog-search').value.trim().toLocaleLowerCase();
- const number=term.match(/^#?(\d+)$/);
+ const number=term.match(/^[#№]?\s*(\d+)$/);
  const onlyHidden=$('catalog-hidden').checked;
  for(const row of main.querySelectorAll('[data-key]')){
    const matches=number ? Number(row.dataset.number)===Number(number[1]) : row.dataset.key.includes(term);
@@ -200,6 +201,7 @@ function redrawInLanguage(){
   if(busy){picker.value=language();return}
   const oldForm=main.querySelector('form');
   const search=$('catalog-search')?.value;
+  const onlyHidden=$('catalog-hidden')?.checked;
   const wasOpen=main.querySelector('details')?.open;
   const saleRows=oldForm?.id==='sale'?oldForm.querySelectorAll('.sale-line').length:0;
   const reportMonth=$('report-month')?.value;
@@ -221,10 +223,12 @@ function redrawInLanguage(){
       else control.value=controls[i].value;
     });
   }
-  if(wasOpen)main.querySelector('details').open=true;
+  const newDetails=main.querySelector('details');
+  if(wasOpen&&newDetails)newDetails.open=true;
   if(search!==undefined){
     $('catalog-search').value=search;
-    $('catalog-search').dispatchEvent(new Event('input',{bubbles:true}));
+    $('catalog-hidden').checked=onlyHidden;
+    filterCatalog();
   }
   if(reportMonth!==undefined){
     $('report-month').value=reportMonth;

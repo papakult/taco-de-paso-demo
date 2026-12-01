@@ -1,4 +1,4 @@
-import {language,t} from './i18n.js?v=12';
+import {language,t} from './i18n.js?v=13';
 import {previewReport,savePreviewOrder} from './demo-store.js?v=6';
 const cash=value=>new Intl.NumberFormat(language()==='es'?'es-US':language(),{style:'currency',currency:'USD'}).format(value/100);
 const dateLA=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'});

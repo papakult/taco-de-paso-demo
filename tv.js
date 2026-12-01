@@ -24,8 +24,8 @@ function update() {
   frame.className = 'tv-stage ' + (config.theme === 'night' ? 'tv-night' : 'tv-day');
   frame.innerHTML = `<header class="tv-heading"><div class="tv-tenant">${config.logo ? `<img class="tenant-logo" src="${esc(config.logo)}" alt="">` : ''}<div><p>${esc(config.location)}</p><h1>${esc(config.name)}</h1></div></div><div class="tv-menu-title">${tvText('Menú')}</div></header>
     <div class="tv-grid">${items.map(dish=>`<article class="tv-dish">
-        ${dish.photo ? `<div class="tv-picture"><img src="${esc(dish.photo)}" alt=""></div>` : '<div class="tv-no-photo"></div>'}
-        <div>${dish.displayNumber ? `<small>#${dish.displayNumber}</small>` : ''}<h2>${esc(dish.name)}</h2><p>${esc(dish.description)}</p></div><strong>${usd.format(dish.price/100)}</strong></article>`).join('')}</div>
+        <div class="tv-visual">${dish.displayNumber ? `<small class="tv-number">№ ${esc(dish.displayNumber)}</small>` : ''}${dish.photo ? `<div class="tv-picture"><img src="${esc(dish.photo)}" alt=""></div>` : '<div class="tv-no-photo"></div>'}</div>
+        <div><h2>${esc(dish.name)}</h2><p>${esc(dish.description)}</p></div><strong>${usd.format(dish.price/100)}</strong></article>`).join('')}</div>
     <footer class="tv-footer"><div><b>${tvText('Escanea para ver el menú')}</b><small>${tvText('Menú de muestra · Precios en USD')}</small></div><img src="${qrSrc}" alt="${tvText('Código QR del menú')}"></footer>`;
   track.hidden = pages < 2;
   pageText.textContent = tvText('Página {n} de {total}',{n:index+1,total:pages});

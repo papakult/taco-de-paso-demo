@@ -80,7 +80,7 @@
   background: white;
   transform: translate(-50%, -50%) rotate(-5deg);
 }
-.packaging-comic figcaption { padding: .65rem .85rem; font-size: 1rem; font-weight: 650; line-height: 1.35; }
+.packaging-comic figcaption { padding: .65rem .85rem; text-align: center; text-wrap: balance; font-size: 1rem; font-weight: 650; line-height: 1.35; }
 
 .packaging-sample {
   display: grid;
