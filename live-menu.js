@@ -2,11 +2,11 @@
 const ownerURL='https://taco-de-paso-menu-owner.zanystarling6.chatgpt.site';
 const printPageSize=6;
 async function readLiveMenu(){
- const base=await fetch('./sample.json?v=12',{cache:'no-store'});
+ const base=await fetch('./sample.json?v=13',{cache:'no-store'});
  if(!base.ok)throw Error('No se pudo abrir el menú.');
  const menu=await base.json();
  if(new URLSearchParams(location.search).has('preview')){
-   const [demo, options]=await Promise.all([import('./owner/demo-store.js?v=4'),fetch('./plate-options.json?v=12')]);
+   const [demo, options]=await Promise.all([import('./owner/demo-store.js?v=4'),fetch('./plate-options.json?v=13')]);
    if(!options.ok)throw Error('No pudimos abrir la vista previa.');
    return demo.demoMenu(menu,await options.json());
  }

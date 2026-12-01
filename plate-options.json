@@ -8,7 +8,7 @@
     "plastic": "./assets/plate-options/ej-sopes-plastic.webp"
   },
   "ej-birriaplate": {
-    "paper": "./assets/jefe-studio/birriaplate.jpg",
+    "paper": "./assets/visit/ej-birriaplate-paper.webp",
     "plastic": "./assets/plate-options/ej-birriaplate-plastic.webp"
   },
   "ej-chicharron": {
@@ -16,23 +16,23 @@
     "plastic": "./assets/plate-options/ej-chicharron-plastic.webp"
   },
   "ej-asadaplate": {
-    "paper": "./assets/jefe-studio/asadaplate.jpg",
+    "paper": "./assets/visit/ej-asadaplate-paper.webp",
     "plastic": "./assets/plate-options/ej-asadaplate-plastic.webp"
   },
   "ej-tacocombo": {
-    "paper": "./assets/jefe-studio/tacocombo.jpg",
+    "paper": "./assets/visit/ej-tacocombo-paper.webp",
     "plastic": "./assets/plate-options/ej-tacocombo-plastic.webp"
   },
   "ej-mulita": {
-    "paper": "./assets/jefe-studio/mulita.jpg",
+    "paper": "./assets/visit/ej-mulita-paper.webp",
     "plastic": "./assets/plate-options/ej-mulita-plastic.webp"
   },
   "ej-quesacombo": {
-    "paper": "./assets/jefe-studio/quesacombo.jpg",
+    "paper": "./assets/visit/ej-quesacombo-paper.webp",
     "plastic": "./assets/plate-options/ej-quesacombo-plastic.webp"
   },
   "ej-burrito": {
-    "paper": "./assets/jefe-studio/burrito.jpg",
+    "paper": "./assets/visit/ej-burrito-paper.webp",
     "plastic": "./assets/plate-options/ej-burrito-plastic.webp"
   },
   "ej-alambres": {
@@ -40,79 +40,79 @@
     "plastic": "./assets/plate-options/ej-alambres-plastic.webp"
   },
   "ej-torta": {
-    "paper": "./assets/jefe-studio/torta.jpg",
+    "paper": "./assets/visit/ej-torta-paper.webp",
     "plastic": "./assets/plate-options/ej-torta-plastic.webp"
   },
   "ej-veggie": {
-    "paper": "./assets/jefe-studio/veggie.jpg",
+    "paper": "./assets/visit/ej-veggie-paper.webp",
     "plastic": "./assets/plate-options/ej-veggie-plastic.webp"
   },
   "ej-birriaquesadilla": {
-    "paper": "./assets/jefe-studio/birriaquesadilla.jpg",
+    "paper": "./assets/visit/ej-birriaquesadilla-paper.webp",
     "plastic": "./assets/plate-options/ej-birriaquesadilla-plastic.webp"
   },
   "ej-huaraches": {
-    "paper": "./assets/jefe-studio/huaraches.jpg",
+    "paper": "./assets/visit/ej-huaraches-paper.webp",
     "plastic": "./assets/plate-options/ej-huaraches-plastic.webp"
   },
   "ej-dorados": {
-    "paper": "./assets/jefe-studio/dorados.jpg",
+    "paper": "./assets/visit/ej-dorados-paper.webp",
     "plastic": "./assets/plate-options/ej-dorados-plastic.webp"
   },
   "ej-nachos": {
-    "paper": "./assets/jefe-studio/nachos.jpg",
+    "paper": "./assets/visit/ej-nachos-paper.webp",
     "plastic": "./assets/plate-options/ej-nachos-plastic.webp"
   },
   "ej-fries": {
-    "paper": "./assets/jefe-studio/fries.jpg",
+    "paper": "./assets/visit/ej-fries-paper.webp",
     "plastic": "./assets/plate-options/ej-fries-plastic.webp"
   },
   "ej-quesadilla": {
-    "paper": "./assets/jefe-studio/quesadilla.jpg",
+    "paper": "./assets/visit/ej-quesadilla-paper.webp",
     "plastic": "./assets/plate-options/ej-quesadilla-plastic.webp"
   },
   "ej-tacos": {
-    "paper": "./assets/jefe-studio/tacos.jpg",
+    "paper": "./assets/visit/ej-tacos-paper.webp",
     "plastic": "./assets/plate-options/ej-tacos-plastic.webp"
   },
   "ej-birriadorados": {
-    "paper": "./assets/jefe-studio/birriadorados.jpg",
+    "paper": "./assets/visit/ej-birriadorados-paper.webp",
     "plastic": "./assets/plate-options/ej-birriadorados-plastic.webp"
   },
   "ej-doradoscombo": {
-    "paper": "./assets/jefe-studio/doradoscombo.jpg",
+    "paper": "./assets/visit/ej-doradoscombo-paper.webp",
     "plastic": "./assets/plate-options/ej-doradoscombo-plastic.webp"
   },
   "ej-quesabirria": {
-    "paper": "./assets/jefe-studio/quesabirria.jpg",
+    "paper": "./assets/visit/ej-quesabirria-paper.webp",
     "plastic": "./assets/plate-options/ej-quesabirria-plastic.webp"
   },
   "tacos": {
-    "paper": "./assets/plate-options/tacos-paper.webp",
+    "paper": "./assets/visit/tacos-paper.webp",
     "plastic": "./assets/plate-options/tacos-plastic.webp"
   },
   "asada": {
-    "paper": "./assets/plate-options/asada-paper.webp",
+    "paper": "./assets/visit/asada-paper.webp",
     "plastic": "./assets/plate-options/asada-plastic.webp"
   },
   "pollo": {
-    "paper": "./assets/plate-options/pollo-paper.webp",
+    "paper": "./assets/visit/pollo-paper.webp",
     "plastic": "./assets/plate-options/pollo-plastic.webp"
   },
   "hongos": {
-    "paper": "./assets/plate-options/hongos-paper.webp",
+    "paper": "./assets/visit/hongos-paper.webp",
     "plastic": "./assets/plate-options/hongos-plastic.webp"
   },
   "birria": {
-    "paper": "./assets/plate-options/birria-paper.webp",
+    "paper": "./assets/visit/birria-paper.webp",
     "plastic": "./assets/plate-options/birria-plastic.webp"
   },
   "queso": {
-    "paper": "./assets/plate-options/queso-paper.webp",
+    "paper": "./assets/visit/queso-paper.webp",
     "plastic": "./assets/plate-options/queso-plastic.webp"
   },
   "burrito": {
-    "paper": "./assets/plate-options/burrito-paper.webp",
+    "paper": "./assets/visit/burrito-paper.webp",
     "plastic": "./assets/plate-options/burrito-plastic.webp"
   }
 }

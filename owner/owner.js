@@ -2,7 +2,7 @@ import {money,pasteCashPrice,readPrice,updateCashPrice} from './cash-price.js?v=
 import {dishCount,language,selectLanguage,t} from './i18n.js?v=3';
 import {demoState,saveDemoState} from './demo-store.js?v=4';
 import {allDishes,menuDishes} from './catalog-tools.js?v=4';
-import {catalogView} from './catalog-view.js?v=4';
+import {catalogView} from './catalog-view.js?v=5';
 import {reportView,loadReport,saveSale} from './report-view.js?v=3';
 let base,options;
 import {pages,sheet,scan} from './sheet.js?v=3';
@@ -140,7 +140,7 @@ function loginScreen(message){
 }
 async function start(){
  if(sessionStorage.getItem(LOGIN_KEY)!=='yes'){loginScreen();return}
- const responses=await Promise.all([fetch('../sample.json?v=12'),fetch('../plate-options.json?v=12')]);
+ const responses=await Promise.all([fetch('../sample.json?v=13'),fetch('../plate-options.json?v=13')]);
  if(responses.some(response=>!response.ok))throw Error(t('No pudimos abrir el catálogo. Recarga la página.'));
  [base,options]=await Promise.all(responses.map(response=>response.json()));
  shop=new URL('../',location.href).href;original=demoState();state=structuredClone(original);step=0;rows.clear();draw();

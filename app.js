@@ -12,7 +12,7 @@ function setupPrintPreview(config) {
   for (let i = 0; i < config.dishes.length; i += printPageSize) {
     const page = pages.length + 1;
     const names = config.dishes.slice(i, i + printPageSize).map(d => escape(d.name) + ', ' + money(d.price)).join('. ');
-    pages.push(`<figure><img loading="lazy" width="827" height="1170" src="./assets/print/menu-${page}.jpg?v=12" alt="Página ${page}. ${names}"></figure>`);
+    pages.push(`<figure><img loading="lazy" width="827" height="1170" src="./assets/print/menu-${page}.jpg?v=13" alt="Página ${page}. ${names}"></figure>`);
   }
   panel.innerHTML = `<header><div><h2 id="print-preview-title">Menú en PDF</h2><small>${pages.length} páginas · A4</small></div>
     <form method="dialog"><button type="submit" autofocus><span aria-hidden="true">×</span> Cerrar</button></form></header>
@@ -42,7 +42,7 @@ const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
   '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
 }[char]));
 const image = (src, alt, className = '') => src
-  ? `<img class="${className}" src="${escape(src)}" alt="${escape(alt)}">`
+  ? `<img class="${className}" src="${escape(src)}" alt="${escape(alt)}"${className==='dish-photo'?' loading="lazy" decoding="async"':''}>`
   : `<div class="photo-placeholder ${className}" aria-hidden="true"></div>`;
 
 async function api(path, data) {
@@ -114,7 +114,7 @@ function storefront(config, compact = false) {
   const categories = [...new Set(config.dishes.map(categoryOf))];
   const mainId = compact ? 'preview-items' : 'menu-items';
   return `<article class="store theme-${config.theme} ${compact ? 'compact' : ''}">
-    <div class="store-top"><a href="#inicio" class="store-wordmark">${config.logo ? image(config.logo, '', 'tenant-logo') : ''}<span class="tenant-name">${title}</span></a>${compact ? '<span>Vista previa</span>' : '<nav aria-label="Sitio"><a href="#menu-items">Menú</a><a href="./menu-a4.pdf?v=12">PDF</a><a class="tv-link" href="./tv.html">TV</a></nav>'}</div>
+    <div class="store-top"><a href="#inicio" class="store-wordmark">${config.logo ? image(config.logo, '', 'tenant-logo') : ''}<span class="tenant-name">${title}</span></a>${compact ? '<span>Vista previa</span>' : '<nav aria-label="Sitio"><a href="#menu-items">Menú</a><a href="./menu-a4.pdf?v=13">PDF</a><a class="tv-link" href="./tv.html">TV</a></nav>'}</div>
     <div class="store-hero"><div class="store-copy">
       <p class="store-location">${escape(config.location)}</p><h${compact ? '3' : '1'}>${escape(config.headline)}</h${compact ? '3' : '1'}>
       ${compact ? '' : '<p class="pickup-line">Pide desde el cel y recoge en la ventanilla.</p><a class="button gold" href="#menu-items">Ver el menú <span aria-hidden="true">↓</span></a>'}
@@ -124,14 +124,14 @@ function storefront(config, compact = false) {
       ${config.dishes.some(d => d.displayNumber) ? '<p class="catalog-note">Menú de muestra · Fotos de platillos ilustrativas. Toca una foto para ver los detalles.</p>' : ''}
       ${compact ? '' : `<div class="filter-row" aria-label="Filtrar el menú"><button type="button" data-filter="all" aria-pressed="true">Todo</button>${categories.map(c=>`<button type="button" data-filter="${c}" aria-pressed="false">${categoryNames[c]||'Otros'}</button>`).join('')}</div>`}
       <div class="grid menu-grid">${config.dishes.map(dish => `<article class="dish" data-category="${categoryOf(dish)}">
-        ${compact || (categoryOf(dish)==='bebidas' && !dish.nutrition) ? `<div class="dish-picture">${image(dish.photo, dish.name)}</div>` : `<button type="button" class="dish-picture nutrition-trigger" data-nutrition="${escape(dish.id)}" aria-haspopup="dialog" aria-label="Ver detalles de ${escape(dish.name)}">${image(dish.photo, '')}<span>${categoryOf(dish)==='bebidas'?'Ver nutrición':'Ver detalles'}</span></button>`}<div class="dish-content">${dish.displayNumber ? `<small class="catalog-source">#${dish.displayNumber}</small>` : ''}<div class="dish-topline">
+        ${compact || (categoryOf(dish)==='bebidas' && !dish.nutrition) ? `<div class="dish-picture">${image(dish.photo, dish.name, 'dish-photo')}</div>` : `<button type="button" class="dish-picture nutrition-trigger" data-nutrition="${escape(dish.id)}" aria-haspopup="dialog" aria-label="Ver detalles de ${escape(dish.name)}">${image(dish.photo, '', 'dish-photo')}<span>${categoryOf(dish)==='bebidas'?'Ver nutrición':'Ver detalles'}</span></button>`}<div class="dish-content">${dish.displayNumber ? `<small class="catalog-source">#${dish.displayNumber}</small>` : ''}<div class="dish-topline">
         <h${compact ? '5' : '3'}>${escape(dish.name)}</h${compact ? '5' : '3'}><strong class="dish-price">${money(dish.price)}</strong></div>
         <p>${escape(dish.description)}</p><div class="dish-foot">
         ${compact ? '' : `<button data-add="${escape(dish.id)}" aria-label="Agregar al carrito: ${escape(dish.name)}"><span aria-hidden="true">+</span> Agregar al carrito</button>`}</div>
       </div></article>`).join('')}</div>
     </section>
     ${compact ? '' : `<section class="pickup-panel"><div><h2>En la ventanilla</h2><p>${escape(config.location)}</p><p>${escape(config.hours)}</p></div>
-      <div class="pickup-actions"><a href="./menu-a4.pdf?v=12">Menú en PDF</a><a href="./tv.html">Menú para TV</a></div></section>`}
+      <div class="pickup-actions"><a href="./menu-a4.pdf?v=13">Menú en PDF</a><a href="./tv.html">Menú para TV</a></div></section>`}
     ${!compact && config.contactSign ? `<details class="contact-sign"><summary>Contacto de El Jefe Tacos</summary><img loading="lazy" src="${escape(config.contactSign)}" alt="Teléfono de pedidos de El Jefe Tacos en su letrero"></details>` : ''}
     <footer class="store-footer"><div class="footer-location">${config.logo ? image(config.logo,'','tenant-logo') : ''}<div><b>${title}</b><p>${escape(config.location)}</p></div></div><a href="#inicio">Volver arriba ↑</a></footer>
   </article>`;
@@ -189,10 +189,12 @@ async function menu() {
     const lines = getLines();
     const total = lines.reduce((sum,d) => sum + d.price * quantities[d.id], 0);
     cartValue.textContent = money(total);
-    cart.innerHTML = lines.length ? lines.map(d => `<div class="cart-line"><div><b>${d.displayNumber ? '#'+d.displayNumber+' · ' : ''}${escape(d.name)}</b><br>${money(d.price * quantities[d.id])}</div>
-      <div class="quant"><button data-qty="${d.id}" data-delta="-1" aria-label="Quitar una porción de ${escape(d.name)}">−</button>
-      <span>${quantities[d.id]}</span><button data-qty="${d.id}" data-delta="1" aria-label="Agregar una porción de ${escape(d.name)}">+</button></div></div>`).join('') +
-      `<div class="cart-pickup"><b>Recoge en la ventanilla</b><p>${escape(config.location)}</p></div>
+    cart.innerHTML = lines.length ? `<div class="cart-pickup"><b>Recoge en la ventanilla</b>
+      <p>${escape(config.location)}</p>${config.hours ? `<small>${escape(config.hours)}</small>` : ''}</div>` +
+      lines.map(d => `<div class="cart-line"><div><b>${d.displayNumber ? '#'+d.displayNumber+' · ' : ''}${escape(d.name)}</b><br>${money(d.price * quantities[d.id])}</div>
+      <div class="quant"><button data-qty="${escape(d.id)}" data-delta="-1" aria-label="Quitar una porción de ${escape(d.name)}">−</button>
+      <span>${quantities[d.id]}</span><button data-qty="${escape(d.id)}" data-delta="1" aria-label="Agregar una porción de ${escape(d.name)}">+</button></div></div>`).join('') +
+      `
       <p class="cart-total"><b>Total de muestra</b><b>${money(total)}</b></p>
       <button id="send-order">Mandar pedido de prueba</button>` : '<p>Agrega algo del menú y aquí aparecerá tu pedido.</p>';
   }
@@ -254,11 +256,15 @@ async function menu() {
       try {
         request ??= newRequest();
         const order = await api('order', {request, revision:config.revision, items:quantities});
+        const ordered = getLines();
+        const total = ordered.reduce((sum,d)=>sum+d.price*quantities[d.id],0);
+        const receipt = ordered.map(d=>`<li><span>${quantities[d.id]} × ${escape(d.name)}</span><b>${money(d.price * quantities[d.id])}</b></li>`).join('');
         for (const id of Object.keys(quantities)) delete quantities[id];
         request = null;
         render();
-        cart.textContent = '';
-        status.textContent = 'Pedido simulado. Folio ' + order.id + '. No se envió a una cocina ni se hizo ningún cobro.';
+        cart.innerHTML = `<ol class="order-receipt" aria-label="Platillos del pedido">${receipt}</ol>
+          <p class="cart-total"><b>Total de muestra</b><b>${money(total)}</b></p>`;
+        status.textContent = 'Pedido simulado. Folio ' + order.id + '.';
       } catch (error) {
         status.textContent = error.message;
         reload.hidden = error.status !== 409;

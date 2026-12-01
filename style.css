@@ -203,3 +203,6 @@ body:has(.print-preview[open]),body:has(.nutrition-panel[open]){overflow:hidden}
 }
 .cart-pickup { padding: .65rem .8rem; background: #e7eadd; border-radius: .4rem; margin: .15rem 0 .65rem; }
 .cart-pickup p { margin: .1rem 0 0; }
+.order-receipt { padding: 0; margin: .65rem 0 0; list-style: none; }
+.order-receipt li { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem 0; }
+.order-receipt li b { white-space: nowrap; }
