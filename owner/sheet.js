@@ -1,4 +1,4 @@
-import {t} from './i18n.js?v=11';
+import {t} from './i18n.js?v=12';
 export const perPage=15;
 const cols=6;
 const xcell=i=>450+48*i+(i>=4?10:0);

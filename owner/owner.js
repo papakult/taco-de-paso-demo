@@ -1,13 +1,13 @@
 import {money,pasteCashPrice,readPrice,updateCashPrice} from './cash-price.js?v=3';
-import {dishCount,language,selectLanguage,t} from './i18n.js?v=11';
+import {dishCount,language,selectLanguage,t} from './i18n.js?v=12';
 import {demoState,saveDemoState} from './demo-store.js?v=8';
 import {allDishes,dishPhoto,menuDishes} from './catalog-tools.js?v=5';
-import {catalogView} from './catalog-view.js?v=13';
-import {packagingTeaser,packagingView} from './packaging.js?v=2';
-import {mountPackagingOrder} from './packaging-order.js?v=1';
-import {reportView,loadReport,saveSale} from './report-view.js?v=11';
+import {catalogView} from './catalog-view.js?v=14';
+import {packagingTeaser,packagingView} from './packaging.js?v=3';
+import {mountPackagingOrder} from './packaging-order.js?v=2';
+import {reportView,loadReport,saveSale} from './report-view.js?v=12';
 let base,options;
-import {pages,sheet,scan} from './sheet.js?v=10';
+import {pages,sheet,scan} from './sheet.js?v=11';
 const main=document.querySelector('#main'),paper=document.querySelector('#paper');
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let original,state,catalog,shop,sets,step=0,busy=false,manual=false;
@@ -84,19 +84,22 @@ async function prep(file,logo,maxLength=246000){
  }throw Error(t('La imagen es demasiado grande. Recórtala y vuelve a elegirla.'))}finally{bmp.close()}
 }
 main.addEventListener('paste',pasteCashPrice);
-main.addEventListener('input',e=>{updateCashPrice(e);const el=e.target,id=el.dataset.price;if(el.id==='address')state.address=el.value;
- if(el.id==='catalog-search'){
-   const term=el.value.trim().toLocaleLowerCase();
-   const number=term.match(/^#?(\d+)$/);
-   for(const row of main.querySelectorAll('[data-key]')){
-     row.hidden=number ? Number(row.dataset.number)!==Number(number[1]) : !row.dataset.key.includes(term);
-   }
+function filterCatalog(){
+ const term=$('catalog-search').value.trim().toLocaleLowerCase();
+ const number=term.match(/^#?(\d+)$/);
+ const onlyHidden=$('catalog-hidden').checked;
+ for(const row of main.querySelectorAll('[data-key]')){
+   const matches=number ? Number(row.dataset.number)===Number(number[1]) : row.dataset.key.includes(term);
+   row.hidden=!matches||(onlyHidden&&row.querySelector('[data-visible]').checked);
  }
+}
+main.addEventListener('input',e=>{updateCashPrice(e);const el=e.target,id=el.dataset.price;if(el.id==='address')state.address=el.value;
+ if(el.id==='catalog-search'||el.id==='catalog-hidden')filterCatalog();
  if(!id)return;const row=rows.get(id)||{};rows.set(id,{...row,value:el.value});notice('')});
 main.addEventListener('change',async e=>{
  const el=e.target;
  if(el.id==='report-month'||el.id==='report-source'){await loadReport(esc);return}
- if(el.dataset.visible){const id=el.dataset.visible;if(!el.checked&&allDishes(base,state).length-state.hidden.length===1){el.checked=true;notice(t('Deja un platillo visible.'),true);return}state.hidden=state.hidden.filter(v=>v!==id);if(!el.checked)state.hidden.push(id);main.querySelector('h1+p').textContent=dishCount(allDishes(base,state),state);notice(t('Cambio listo para revisar.'));return}
+ if(el.dataset.visible){const id=el.dataset.visible;if(!el.checked&&allDishes(base,state).length-state.hidden.length===1){el.checked=true;notice(t('Deja un platillo visible.'),true);return}state.hidden=state.hidden.filter(v=>v!==id);if(!el.checked)state.hidden.push(id);main.querySelector('h1+p').textContent=dishCount(allDishes(base,state),state);filterCatalog();if(el.closest('[data-key]').hidden)$('catalog-hidden').focus();notice(t('Cambio listo para revisar.'));return}
  if(el.dataset.plate){
  const id=el.dataset.plate, material=el.value;
  if(material)state.plates[id]=material;

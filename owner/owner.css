@@ -177,6 +177,16 @@
   min-width: 0; width: 100%; min-height: 44px; padding: .4rem .55rem; border: 1px solid #a4ae9d;
   border-radius: .4rem; background: white; color: #1e3025; font: inherit; font-weight: 450;
 }
+.ware-fields .ware-hint { color: #485e4e; font-size: .8rem; font-weight: 450; }
+.ware-downloads { margin: 1rem 0; padding: .75rem .8rem; border-block: 1px solid #bdc9b4; }
+.ware-downloads h3, .ware-downloads p { margin: 0 0 .5rem; }
+.ware-downloads > div { display: flex; flex-wrap: wrap; gap: .55rem; }
+.ware-downloads button { min-height: 44px; }
+.ware-downloads .ware-download-status:not(:empty) { margin: .5rem 0 0; }
+.ware-downloads .ware-download-status:empty { margin: 0; }
+.catalog-filters { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem 1rem; }
+.catalog-filters input[type="search"] { min-height: 44px; max-width: 100%; }
+.catalog-filters .tick { min-height: 44px; }
 .ware-references { margin: .75rem 0; }
 .ware-references > div { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .5rem; }
 .ware-references figure { margin: 0; font-size: .86rem; }

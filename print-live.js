@@ -15,8 +15,8 @@ function printItem(dish) {
     <p class="print-number">${dish.displayNumber ? '#'+dish.displayNumber : ''}</p>
     <h2>${safe(dish.name)}</h2>
     <b class="print-price">${usd.format(dish.price/100)}</b>
-    ${dish.photo ? `<img src="${safe(dish.photo)}" alt="">` : ''}
-    <p>${safe(dish.description)}</p>
+    <div class="print-photo">${dish.photo ? `<img src="${safe(dish.photo)}" alt="">` : ''}</div>
+    <p class="print-description">${safe(dish.description)}</p>
   </section>`;
 }
 

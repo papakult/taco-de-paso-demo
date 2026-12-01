@@ -14,25 +14,28 @@ body { background: #e2ddd0; color: #172e24; font-family: var(--menu-font); }
   print-color-adjust: exact;
   -webkit-print-color-adjust: exact;
 }
-.print-header { display: flex; gap: 3mm; align-items: center; min-height: 11mm; font-size: 13pt; font-weight: 750; border-bottom: .5pt solid #b7ac89; padding-bottom: 2mm; }
+.print-header { display: flex; gap: 3mm; align-items: center; justify-content: center; text-align: center; min-height: 11mm; font-size: 13pt; font-weight: 750; border-bottom: .5pt solid #b7ac89; padding-bottom: 2mm; }
 .print-header img { width: 9mm; height: 9mm; object-fit: contain; }
-.page h1 { margin: 2mm 0 0; font-size: 26pt; letter-spacing: -.04em; }
+.page h1 { margin: 2mm 0 0; text-align: center; font-size: 26pt; letter-spacing: -.04em; }
 .print-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4mm 6mm; padding-top: 4mm; }
-.print-item { min-width: 0; min-height: 73mm; text-align: center; border: .65pt solid #d8cdb2; padding: 2.6mm 3mm 2mm; break-inside: avoid; }
-.print-item .print-number { color: #526759; font-size: 8pt; font-weight: 750; margin: 0 0 .4mm; }
-.print-item h2 { font-size: 13pt; line-height: 1.13; margin: 0 auto .6mm; letter-spacing: -.02em; }
-.print-item .print-price { display: block; color: #913c25; font-size: 11pt; }
-.print-item img { display: block; width: 100%; height: 42mm; object-fit: contain; padding: 1mm; }
-.print-item p { margin: 1mm auto 0; max-width: 36ch; color: #334c3d; font-size: 9.45pt; line-height: 1.23; }
-.print-item p:last-child { text-wrap: balance; }
-.print-footer { display: flex; justify-content: space-between; gap: 3mm; border-top: .5pt solid #b7ac89; margin-top: auto; padding-top: 3mm; color: #526759; font-size: 8pt; }
+.print-item {
+  display: grid; grid-template-rows: 4mm minmax(10.5mm,auto) 5mm 38mm auto;
+  align-content: start; justify-items: center; min-width: 0; min-height: 73mm;
+  text-align: center; border: .65pt solid #d8cdb2; padding: 2.3mm 3mm 2mm; break-inside: avoid;
+}
+.print-item .print-number { color: #526759; font-size: 8pt; font-weight: 750; margin: 0; }
+.print-item h2 { align-self: center; font-size: 13pt; line-height: 1.13; margin: 0; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.print-item .print-price { align-self: center; color: #913c25; font-size: 11pt; }
+.print-photo { width: 100%; height: 100%; min-height: 0; padding: 1mm; }
+.print-photo img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center; }
+.print-description { margin: 1mm auto 0; max-width: 36ch; color: #334c3d; font-size: 9.45pt; line-height: 1.23; text-wrap: balance; overflow-wrap: anywhere; }
+.print-footer { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 3mm; text-align: center; border-top: .5pt solid #b7ac89; margin-top: auto; padding-top: 3mm; color: #526759; font-size: 8pt; }
 @media screen and (max-width: 560px) {
   .print-nav { flex-wrap: wrap; }
   .page { min-height: 0; padding: .85rem; }
   .print-grid { gap: .55rem; }
-  .print-item { min-height: 0; padding: .55rem .35rem; }
+  .print-item { grid-template-rows: 1rem minmax(3.4rem,auto) 1.25rem 22vw auto; min-height: 0; padding: .55rem .35rem; }
   .print-item h2 { font-size: 1rem; }
-  .print-item img { height: 22vw; }
   .print-footer { margin-top: 1rem; }
 }
 @media print {

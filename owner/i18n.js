@@ -73,6 +73,8 @@ const translations = {
   "Entrar al panel": ["Open dashboard", "Войти в кабинет"],
   "No pudimos abrir el catálogo. Recarga la página.": ["We couldn’t open the catalog. Reload the page.", "Не удалось открыть каталог. Обновите страницу."],
   "Mostrar en mi menú": ["Show in my menu", "Показывать в меню"],
+  "Solo ocultos": ["Hidden only", "Только скрытые"],
+  "Quita la marca para ocultar un platillo. Marca la casilla para mostrarlo de nuevo.": ["Uncheck a dish to hide it. Check the box to show it again.", "Снимите галочку, чтобы скрыть блюдо. Поставьте её обратно, чтобы вернуть блюдо."],
   "Presentación": ["Serving photo", "Фото подачи"],
   "Foto original": ["Original photo", "Исходное фото"],
   "Plato de papel": ["Paper plate", "Бумажная тарелка"],

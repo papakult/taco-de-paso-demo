@@ -22,7 +22,7 @@ export function packagingView({brand, logo, menuUrl}, escape) {
   return `<section lang="es-US" class="packaging-view" aria-labelledby="packaging-title">
     <h1 id="packaging-title" tabindex="-1">Platos con tu marca</h1>
     <p class="packaging-intro">Una forma de que quien te compra por primera vez recuerde tu nombre y encuentre tu menú.</p>
-    <div class="packaging-jump"><a class="btn" href="#packaging-order">Pedir vajilla</a></div>
+    <div class="packaging-jump"><a class="btn" href="#packaging-order">Diseñar mi vajilla</a></div>
     <ol class="packaging-comic" role="list">
       ${frames.map(([asset, caption]) => `<li><figure>
         <div class="packaging-comic-image">
@@ -55,6 +55,6 @@ export function packagingView({brand, logo, menuUrl}, escape) {
       </div>
       <div><a class="btn" href="${escape(menuUrl)}" target="_blank" rel="noopener">Abrir el menú del QR</a></div>
     </section>
-    <section class="packaging-order" id="packaging-order" aria-labelledby="packaging-order-title"><h2 id="packaging-order-title">Pide tu vajilla</h2><p role="status">Cargando opciones…</p></section>
+    <section class="packaging-order" id="packaging-order" aria-labelledby="packaging-order-title"><h2 id="packaging-order-title">Diseña tu vajilla</h2><p role="status">Cargando opciones…</p></section>
   </section>`;
 }
