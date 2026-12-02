@@ -1,7 +1,7 @@
 import {money,pasteCashPrice,readPrice,updateCashPrice} from './cash-price.js?v=3';
-import {dishCount,language,selectLanguage,t} from './i18n.js?v=13';
-import {demoState,saveDemoState} from './demo-store.js?v=8';
-import {allDishes,dishPhoto,menuDishes} from './catalog-tools.js?v=5';
+import {dishCount,language,selectLanguage,t} from './i18n.js?v=14';
+import {demoState,saveDemoState} from './demo-store.js?v=9';
+import {allDishes,dishPhoto,menuDishes} from './catalog-tools.js?v=6';
 import {catalogView} from './catalog-view.js?v=15';
 import {packagingTeaser,packagingView} from './packaging.js?v=4';
 import {mountPackagingOrder} from './packaging-order.js?v=3';
@@ -48,6 +48,12 @@ function table(){
  if(!visible.length)return '';
  return ('<table class="review"><thead><tr><th>'+t("Platillo")+'</th><th>'+t("Actual")+'</th><th>'+t("Nuevo (USD)")+'</th></tr></thead><tbody>')+visible.map(d=>{const row=rows.get(d.id);return '<tr><td><small>#'+d.displayNumber+'</small> '+esc(d.name)+(row?.weak?'<img class="ink-row" src="'+esc(row.sample)+('" alt="'+t("Precio escrito en la hoja")+'"><label class="weak"><input type="checkbox"  data-ok="')+d.id+'" '+(row.checked?'checked':'')+('> '+t("Revisé la cifra")+'</label>'):'')+'</td><td>'+money(basePrice(d))+'</td><td><input aria-label="'+esc(t('Precio nuevo de {dish}',{dish:d.name}))+'" inputmode="numeric" autocomplete="off" aria-describedby="cash-price-hint" data-price="'+d.id+'" value="'+esc(row?.value||'')+('" placeholder="'+t("Sin cambio")+'"></td></tr>')}).join('')+'</tbody></table>';
 }
+function specialSettings(){
+ const tr = t;
+ const dishes = menuDishes(base,state,options).filter(dish=>dish.price>=5);
+ const choices = dishes.map(dish=>'<option value="'+esc(dish.id)+'" '+(state.specialDish===dish.id?'selected':'')+'>'+esc(dish.name)+'</option>');
+ return '<label class="special-setting">'+tr('Especial del día')+'<select id="special-dish"><option value="auto">'+tr('Rotación automática')+'</option>'+choices.join('')+'</select><small>'+tr('10% de descuento. El especial automático cambia a medianoche en Los Ángeles.')+'</small></label>';
+}
 function prices(){
  const manualButton='<button id="manual" aria-expanded="'+manual+'">'+(manual?t('Ver solo los cambios'):t('Editar precios a mano'))+'</button>';
  const instructions='<div class="price-sheet"><h2>'+t('Precios con una foto')+'</h2><p>'+t('Imprime el formato, escribe una cifra por casilla y fotografía la hoja completa. Deja en blanco los precios que siguen igual.')+'</p><div class="tools"><button id="print">'+t('Imprimir formato A4')+'</button></div><p>'+t('Puedes agregar las hojas en cualquier orden. Revisa las cifras antes de publicar.')+'</p><div class="tools">'+input(t('Tomar foto'),'camera','image/*',true)+input(t('Elegir de la galería'),'gallery','image/*',false,true)+'</div></div>';
@@ -58,8 +64,8 @@ function review(){
  const dishes=allDishes(base,state);
  const p=changes(dishes), edited=dishes.filter(d=>(p[d.id]??d.price)!==basePrice(d));
  const photoChange=JSON.stringify(original.photos)!==JSON.stringify(state.photos),logoChange=original.logo!==state.logo;
- const extra=['address','city','weatherStation','weatherTheme','custom','hidden','plates'].filter(k=>JSON.stringify(original[k])!==JSON.stringify(state[k]));
- return {dirty:!!(edited.length||photoChange||logoChange||extra.length),html:('<h1>'+t("Revisa tu menú")+'</h1><div class="summary">')+(edited.map(d=>'<p>'+esc(d.name)+'<br><s>'+money(basePrice(d))+'</s> &nbsp; <strong>'+money(p[d.id]??d.price)+'</strong></p>').join(''))+(photoChange?'<p>'+t('Fotos de la ubicación: {count}',{count:state.photos.length})+'</p>':'')+(logoChange?('<p>'+t("Logo actualizado")+'</p>'):'')+extra.map(k=>'<p>'+({address:esc(t('Dirección: {address}',{address:state.address||base.location})),city:t('Ciudad, hora y clima'),weatherStation:t('Estación cercana y zona horaria'),weatherTheme:t('Diseño según el clima'),custom:t('Platillos propios: {count}',{count:state.custom.length}),hidden:t('Platillos visibles: {count}',{count:catalog.dishes.length}),plates:t('Presentaciones actualizadas')})[k]+'</p>').join('')+(!edited.length&&!photoChange&&!logoChange&&!extra.length?('<p>'+t("Tu menú está al día.")+'</p>'):'')+'</div>'};
+ const extra=['address','city','weatherStation','weatherTheme','custom','hidden','plates','specialDish'].filter(k=>JSON.stringify(original[k])!==JSON.stringify(state[k]));
+ return {dirty:!!(edited.length||photoChange||logoChange||extra.length),html:('<h1>'+t("Revisa tu menú")+'</h1><div class="summary">')+(edited.map(d=>'<p>'+esc(d.name)+'<br><s>'+money(basePrice(d))+'</s> &nbsp; <strong>'+money(p[d.id]??d.price)+'</strong></p>').join(''))+(photoChange?'<p>'+t('Fotos de la ubicación: {count}',{count:state.photos.length})+'</p>':'')+(logoChange?('<p>'+t("Logo actualizado")+'</p>'):'')+extra.map(k=>'<p>'+({address:esc(t('Dirección: {address}',{address:state.address||base.location})),city:t('Ciudad, hora y clima'),weatherStation:t('Estación cercana y zona horaria'),weatherTheme:t('Diseño según el clima'),custom:t('Platillos propios: {count}',{count:state.custom.length}),hidden:t('Platillos visibles: {count}',{count:catalog.dishes.length}),specialDish:t('Especial del día'),plates:t('Presentaciones actualizadas')})[k]+'</p>').join('')+(!edited.length&&!photoChange&&!logoChange&&!extra.length?('<p>'+t("Tu menú está al día.")+'</p>'):'')+'</div>'};
 }
 function draw(msg='',error=false,refreshReport=true){
  catalog={...base,dishes:menuDishes(base,{...state,prices:{}},options)};sets=pages(catalog.dishes);
@@ -68,8 +74,9 @@ function draw(msg='',error=false,refreshReport=true){
  if(logo)panelLogo.src=imageURL(logo);
  const summary=step===2?review():null;
  const packaging={brand:catalog.name,logo:imageURL(logo),menuUrl:new URL('#menu-items',shop).href,draft:packagingDraft};
- main.innerHTML=('<div class="demo-banner"><p>'+t("Modo de prueba. Los cambios se guardan en este navegador.")+'</p><div class="demo-preview-links"><a href="../?preview=1#menu-items" target="_blank" rel="noopener">'+t("Abrir vista previa del menú")+'</a><a href="../print-live.html?preview=1" target="_blank" rel="noopener">'+t("PDF de la vista previa")+'</a><a href="../tv.html?preview=1" target="_blank" rel="noopener">'+t("TV de la vista previa")+'</a></div></div><nav class="nav" aria-label="'+t("Pasos")+'">')+[0,3,1,2,4,PACKAGING_STEP].map(i=>'<button data-step="'+i+'" '+(i===step?'aria-current="step"':'')+'>'+t(labels[i])+'</button>').join('')+'</nav>'+(step===0?packagingTeaser(PACKAGING_STEP)+visual():step===1?prices():step===2?summary.html:step===3?catalogView(allDishes(base,state),state,options,shop,esc,money):step===PACKAGING_STEP?packagingView(packaging,esc):reportView(menuDishes(base,original,options),esc))+'<p role="status" id="note" class="status"></p><div class="actions">'+(step>0&&step<=2?'<button data-step="'+(step-1)+('">'+t("Atrás")+'</button>'):'')+(step<2?'<button class="primary" data-step="'+(step+1)+'">'+(step===0?t('Seguir a precios'):t('Revisar cambios'))+'</button>':step===3?('<button class="primary" data-step="2">'+t("Revisar cambios")+'</button>'):step>=4?'':summary.dirty?('<button class="primary" id="publish">'+t("Guardar en la vista previa")+'</button>'):('<a class="btn primary" href="../?preview=1#menu-items">'+t("Ver vista previa")+'</a>'))+'</div><p class="account"><a href="'+shop+('">'+t("Ver menú público")+'</a> · <button type="button" id="exit">'+t("Salir del panel")+'</button></p>');
+ main.innerHTML=('<div class="demo-banner"><p>'+t("Modo de prueba. Los cambios se guardan en este navegador.")+'</p><div class="demo-preview-links"><a href="../?preview=1#menu-items" target="_blank" rel="noopener">'+t("Abrir vista previa del menú")+'</a><a href="../print-live.html?preview=1" target="_blank" rel="noopener">'+t("PDF de la vista previa")+'</a><a href="../tv.html?preview=1" target="_blank" rel="noopener">'+t("TV de la vista previa")+'</a></div></div><nav class="nav" aria-label="'+t("Pasos")+'">')+[0,3,1,2,4,PACKAGING_STEP].map(i=>'<button data-step="'+i+'" '+(i===step?'aria-current="step"':'')+'>'+t(labels[i])+'</button>').join('')+'<a class="btn" href="./audio.html" target="_blank" rel="noopener">'+t('Radio y micrófono')+'</a></nav>'+(step===0?packagingTeaser(PACKAGING_STEP)+visual():step===1?prices():step===2?summary.html:step===3?specialSettings()+catalogView(allDishes(base,state),state,options,shop,esc,money):step===PACKAGING_STEP?packagingView(packaging,esc):reportView(menuDishes(base,original,options),esc))+'<p role="status" id="note" class="status"></p><div class="actions">'+(step>0&&step<=2?'<button data-step="'+(step-1)+('">'+t("Atrás")+'</button>'):'')+(step<2?'<button class="primary" data-step="'+(step+1)+'">'+(step===0?t('Seguir a precios'):t('Revisar cambios'))+'</button>':step===3?('<button class="primary" data-step="2">'+t("Revisar cambios")+'</button>'):step>=4?'':summary.dirty?('<button class="primary" id="publish">'+t("Guardar en la vista previa")+'</button>'):('<a class="btn primary" href="../?preview=1#menu-items">'+t("Ver vista previa")+'</a>'))+'</div><p class="account"><a href="'+shop+('">'+t("Ver menú público")+'</a> · <button type="button" id="exit">'+t("Salir del panel")+'</button></p>');
  notice(msg,error);
+ if(step===3){main.querySelector('#special-dish').addEventListener('change',event=>{state.specialDish=event.target.value});}
  if(step===0)mountLocalSettings(main,state,document.documentElement.lang,t);
  if(step===PACKAGING_STEP)mountPackagingOrder($('packaging-order'),packaging,esc);
  if(step===4&&refreshReport)loadReport(esc);
@@ -180,7 +187,7 @@ function loginScreen(message){
 }
 async function start(){
  if(sessionStorage.getItem(LOGIN_KEY)!=='yes'){loginScreen();return}
- const responses=await Promise.all([fetch('../sample.json?v=19'),fetch('../plate-options.json?v=14')]);
+ const responses=await Promise.all([fetch('../sample.json?v=20'),fetch('../plate-options.json?v=14')]);
  if(responses.some(response=>!response.ok))throw Error(t('No pudimos abrir el catálogo. Recarga la página.'));
  [base,options]=await Promise.all(responses.map(response=>response.json()));
  shop=new URL('../',location.href).href;original=demoState();state=structuredClone(original);

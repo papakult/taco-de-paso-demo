@@ -8,8 +8,18 @@ function mountGuestLocal(config) {
   const params=new URLSearchParams(location.search);
   const example=params.has('preview')&&params.get('holiday');
   const labels={independence:'Día de la Independencia',thanksgiving:'Día de Acción de Gracias'};
+  const ornament=new Image();
+  ornament.className='hero-ornament';
+  ornament.alt='';
+  ornament.setAttribute('aria-hidden','true');
+  store.querySelector('.store-copy').prepend(ornament);
   let observation;
   function decorate() {
+    const offset = Math.floor(Date.parse(dailySpecial.dayKey()+'T00:00:00Z') / 86400000);
+    const mood = localContext.weatherMood(observation);
+    const index = (offset + ({warm:1,cool:2,humid:3}[mood] || 0)) % 4 + 1;
+    const source = './assets/header/ornament-'+index+'.webp';
+    if(ornament.getAttribute('src')!==source)ornament.src=source;
     const day=Object.hasOwn(labels,example)?example:localContext.holiday(new Date(),zone);
     store.dataset.holiday=day;
     badge.hidden=!day;

@@ -4,6 +4,9 @@ const printText=guestLanguage.tr;
 const returnMenu=document.querySelector('#return-menu');
 returnMenu.textContent=printText('Volver al menú');
 document.querySelector('#print').textContent=printText('Imprimir / Guardar PDF');
+const baseline = document.querySelector('#base-pdf');
+baseline.textContent=printText('Descargar PDF base');
+baseline.title=printText('El PDF base muestra los precios sin especial del día.');
 const printMain = document.querySelector('#print-main');
 const usd = new Intl.NumberFormat(guestLanguage.locale, {style:'currency', currency:'USD'});
 const safe = value => String(value ?? '').replace(/[&<>"']/g, char => ({
@@ -36,13 +39,29 @@ async function showPrintMenu() {
       </header>
       ${start===0 ? `<h1>${printText('El menú')}</h1>` : ''}
       <div class="print-grid">${content}</div>
-      <footer class="print-footer"><span>${safe(menu.location)}</span><span>${printText('Precios de muestra en USD')}</span><span>${pages.length+1} / ${Math.ceil(menu.dishes.length/printPageSize)}</span></footer>
+      <footer class="print-footer"><span>${safe(printText(menu.location))}</span><span>${printText('Precios de muestra en USD')}</span><span>${pages.length+1} / ${Math.ceil(menu.dishes.length/printPageSize)}</span></footer>
     </article>`);
   }
   printMain.innerHTML = pages.join('');
   await Promise.all([...printMain.querySelectorAll('img')].map(img => img.decode().catch(() => {})));
   const button = document.querySelector('#print');
   button.disabled = false;
-  button.addEventListener('click', () => window.print());
+  button.onclick=()=>window.print();
 }
-showPrintMenu().catch(error => {printMain.textContent = error.message;});
+async function loadPrintMenu() {
+  baseline.hidden=true;
+  printMain.textContent='…';
+  try { await showPrintMenu(); }
+  catch(error){
+    const message=document.createElement('p');
+    message.setAttribute('role','status');
+    message.textContent=printText(error.message);
+    const retry=document.createElement('button');
+    retry.type='button';
+    retry.textContent=printText('Volver a intentar');
+    retry.addEventListener('click',loadPrintMenu);
+    printMain.replaceChildren(message,retry);
+    if(guestLanguage.code==='es'&&!new URLSearchParams(location.search).has('preview'))baseline.hidden=false;
+  }
+}
+loadPrintMenu();

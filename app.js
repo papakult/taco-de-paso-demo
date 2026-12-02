@@ -1,7 +1,7 @@
 function setupPrintPreview(config) {
   const links = [...document.querySelectorAll('a[href*="menu-a4.pdf"]')];
   if (!links.length) return;
-  if(config.updated || config.syncNotice || guestLanguage.code!=='es'){
+  if(config.updated || config.syncNotice || config.special || guestLanguage.code!=='es'){
     for(const link of links)link.href=guestLanguage.link('./print-live.html'+(config.preview?'?preview=1':''));
     return;
   }
@@ -12,7 +12,7 @@ function setupPrintPreview(config) {
   for (let i = 0; i < config.dishes.length; i += printPageSize) {
     const page = pages.length + 1;
     const names = config.dishes.slice(i, i + printPageSize).map(d => escape(d.name) + ', ' + money(d.price)).join('. ');
-    pages.push(`<figure><img loading="lazy" width="827" height="1170" src="./assets/print/menu-${page}.jpg?v=22" alt="${gt('Página {n}',{n:page})}. ${names}"></figure>`);
+    pages.push(`<figure><img loading="lazy" width="827" height="1170" src="./assets/print/menu-${page}.jpg?v=23" alt="${gt('Página {n}',{n:page})}. ${names}"></figure>`);
   }
   panel.innerHTML = `<header><div><h2 id="print-preview-title">${gt('Menú en PDF')}</h2><small>${gt('{n} páginas · A4',{n:pages.length})}</small></div>
     <form method="dialog"><button type="submit" autofocus><span aria-hidden="true">×</span> ${gt('Cerrar')}</button></form></header>
@@ -55,10 +55,10 @@ async function api(path, data) {
     error.status=409; throw error;
   }
   if(menu.preview) {
-    const demo = await import('./owner/demo-store.js?v=8');
+    const demo = await import('./owner/demo-store.js?v=9');
     return demo.savePreviewOrder(menu, data, 'demo');
   }
-  const res=await fetch(ownerURL+'/api/demo-order',{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,revision:menu.serverRevision}),signal:AbortSignal.timeout(12000)});
+  const res=await fetch(ownerURL+'/api/demo-order',{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,revision:menu.serverRevision,day:menu.day}),signal:AbortSignal.timeout(12000)});
   if(!res.ok){const error=new Error(gt('No se pudo registrar el pedido. Vuelve a intentar.'));error.status=res.status;throw error}
   return await res.json();
 }
@@ -327,20 +327,26 @@ function storeContact(phone) {
 function storefront(config, compact = false) {
   const title = escape(config.name);
   const categories = [...new Set(config.dishes.map(categoryOf))];
+  const featured = config.dishes.find(dish=>dish.id===config.special?.id);
   const mainId = compact ? 'preview-items' : 'menu-items';
   return `<article class="store theme-${config.theme} ${compact ? 'compact' : ''}">
-    <div class="store-top"><a href="#inicio" class="store-wordmark">${config.logo ? image(config.logo, '', 'tenant-logo') : ''}<span class="tenant-name">${title}</span></a>${compact ? `<span>${gt('Vista previa')}</span>` : `<nav aria-label="${gt('Sitio')}"><a href="#menu-items">${gt('Menú')}</a><a href="./menu-a4.pdf?v=22">PDF</a><a class="tv-link" href="${guestLanguage.link('./tv.html'+(config.preview?'?preview=1':''))}">TV</a><button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="${gt('Tema oscuro')}"><span aria-hidden="true">☾</span></button><label class="guest-language" title="${gt('Idioma')}"><span class="language-globe" aria-hidden="true"></span><select id="guest-language" aria-label="${gt('Idioma')}">${Object.entries(guestLanguage.names).map(([key,label])=>`<option value="${key}" ${key===guestLanguage.code?'selected':''}>${label}</option>`).join('')}</select></label></nav>`}</div>
+    <div class="store-top"><a href="#inicio" class="store-wordmark">${config.logo ? image(config.logo, '', 'tenant-logo') : ''}<span class="tenant-name">${title}</span></a>${compact ? `<span>${gt('Vista previa')}</span>` : `<nav aria-label="${gt('Sitio')}"><a href="#menu-items">${gt('Menú')}</a><a href="./menu-a4.pdf?v=23">PDF</a><a class="tv-link" href="${guestLanguage.link('./tv.html'+(config.preview?'?preview=1':''))}">TV</a><button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="${gt('Tema oscuro')}"><span aria-hidden="true">☾</span></button><label class="guest-language" title="${gt('Idioma')}"><span class="language-globe" aria-hidden="true"></span><select id="guest-language" aria-label="${gt('Idioma')}">${Object.entries(guestLanguage.names).map(([key,label])=>`<option value="${key}" ${key===guestLanguage.code?'selected':''}>${label}</option>`).join('')}</select></label></nav>`}</div>
     <div class="store-hero"><div class="store-copy">
       <div class="guest-local">
         <div class="guest-local-line">
-          <span class="guest-city"><span class="us-flag" aria-hidden="true">🇺🇸</span><strong>${escape(config.city?.trim() || localContext.station(config.weatherStation)[0])}</strong></span>
+          <span class="guest-city"><span class="us-flag" aria-hidden="true">🇺🇸</span><strong>${escape(config.city?.trim() || gt(localContext.station(config.weatherStation)[0]))}</strong></span>
           <time aria-label="${gt('Hora local')}"></time>
           <span class="local-weather" role="status"></span>
         </div>
       </div>
       <p class="holiday-label" hidden></p><h${compact ? '3' : '1'}>${escape(gt(config.headline))}</h${compact ? '3' : '1'}>
-       ${compact ? '' : `<p class="pickup-line">${gt('Pide desde el cel y recoge en la ventanilla.')}</p><a class="button gold" href="#menu-items">${gt('Ver el menú')} <span aria-hidden="true">↓</span></a>`}
+       ${compact ? '' : `<p class="pickup-line">${gt(['Pide desde el cel y recoge en la ventanilla.','Se te antoja algo rico. Pídelo desde el cel.','Escoge lo que se te antoje y recógelo en la ventanilla.'][Number((config.day||dailySpecial.dayKey()).slice(-2))%3])}</p><a class="button gold" href="#menu-items">${gt('Ver el menú')} <span aria-hidden="true">↓</span></a>`}
     </div>${cover(config)}</div>
+    ${!compact&&featured ? `<section class="daily-offer" aria-labelledby="daily-title">
+      <h2 id="daily-title">${gt('Especial del día')}</h2>
+      <p><span>${escape(featured.name)}</span> <del>${money(config.special.original)}</del> <b>${money(featured.price)}</b> <small>−10%</small></p>
+      <button type="button" data-nutrition="${escape(featured.id)}" aria-haspopup="dialog">${gt('Ver detalles')}</button>
+    </section>` : ''}
     <section class="dish-area" id="${mainId}">
       <h${compact ? '4' : '2'}>${gt('El menú')}</h${compact ? '4' : '2'}>
       ${config.dishes.some(d => d.displayNumber) ? `<p class="catalog-note">${gt('Fotos ilustrativas.')}</p>` : ''}
@@ -353,10 +359,10 @@ function storefront(config, compact = false) {
         ${compact ? '' : `<button data-add="${escape(dish.id)}" aria-label="${escape(gt('Agregar al carrito: {name}',{name:dish.name}))}"><span aria-hidden="true">+</span> ${gt('Agregar al carrito')}</button>`}</div>
       </div></article>`).join('')}</div>
     </section>
-    ${compact ? '' : `<section class="pickup-panel"><div><h2>${gt('En la ventanilla')}</h2><p>${escape(config.location)}</p><p>${escape(gt(config.hours))}</p></div>
-      <nav class="pickup-actions" aria-label="${gt('Formatos del menú')}"><a href="./menu-a4.pdf?v=22">${gt('Menú en PDF')}</a><a href="${guestLanguage.link('./tv.html'+(config.preview?'?preview=1':''))}">${gt('Menú para TV')}</a></nav></section>`}
+    ${compact ? '' : `<section class="pickup-panel"><div><h2>${gt('En la ventanilla')}</h2><p>${escape(gt(config.location))}</p><p>${escape(gt(config.hours))}</p></div>
+      <nav class="pickup-actions" aria-label="${gt('Formatos del menú')}"><a href="./menu-a4.pdf?v=23">${gt('Menú en PDF')}</a><a href="${guestLanguage.link('./tv.html'+(config.preview?'?preview=1':''))}">${gt('Menú para TV')}</a></nav></section>`}
     ${compact ? '' : storeContact(config.orderPhone)}
-    <footer class="store-footer"><div class="footer-location">${config.logo ? image(config.logo,'','tenant-logo') : ''}<div><b>${title}</b><p>${escape(config.location)}</p></div></div><a href="#inicio">${gt('Volver arriba')} ↑</a></footer>
+    <footer class="store-footer"><div class="footer-location">${config.logo ? image(config.logo,'','tenant-logo') : ''}<div><b>${title}</b><p>${escape(gt(config.location))}</p></div></div><a href="#inicio">${gt('Volver arriba')} ↑</a></footer>
   </article>`;
 }
 
@@ -375,14 +381,14 @@ async function menu() {
   app.innerHTML = (notice ? `<p class="demo-message" role="status">${escape(notice)}</p>` : '') + storefront(config) + `<div class="fixed-cart"><button id="cart-open">${icon('shopping-bag')} <span>${gt('Mi pedido')}</span><b id="count">0</b><strong id="cart-value">$0.00</strong></button></div>
     <div id="menu-feedback" class="screen-reader-only" role="status"></div>
     <dialog id="nutrition" class="nutrition-panel" aria-labelledby="nutrition-title">
-      <form method="dialog"><button autofocus><span aria-hidden="true">×</span> ${gt('Cerrar')}</button></form>
+      <form method="dialog" class="dialog-dismiss"><button autofocus aria-label="${gt('Cerrar')}"><span aria-hidden="true">×</span></button></form>
       <div id="nutrition-detail"></div>
       <div class="nutrition-actions">
         <form method="dialog" class="nutrition-return"><button>${gt('Volver al menú')}</button></form>
         <button type="button" id="nutrition-add" class="nutrition-add">${gt('Agregar al carrito')}</button>
       </div>
     </dialog>
-    <dialog id="cart" class="cart" aria-labelledby="cart-title"><div class="cart-head"><button class="plain" id="close-cart" type="button"><span aria-hidden="true">×</span> ${gt('Cerrar')}</button><h2 id="cart-title">${gt('Tu pedido')}</h2></div>
+    <dialog id="cart" class="cart" aria-labelledby="cart-title"><div class="cart-head"><button class="plain" id="close-cart" type="button" aria-label="${gt('Cerrar')}"><span aria-hidden="true">×</span></button><h2 id="cart-title">${gt('Tu pedido')}</h2></div>
     <div id="cart-content"></div><p id="cart-status" role="status"></p><button id="reload-menu" class="secondary" hidden>${gt('Actualizar menú')}</button></dialog>`;
   const details = document.querySelector('#nutrition');
   const detailsContent = details.querySelector('#nutrition-detail');
@@ -400,10 +406,12 @@ async function menu() {
   app.querySelector('.store-footer').append(ownerLink);
   setupPrintPreview(config);
   const quantities = {};
+  const cartKey = config.preview ? 'taco-preview-cart-v1' : 'taco-guest-cart-v1';
+  let savedFilter='all';
   try {
-    const saved=JSON.parse(sessionStorage.getItem('taco-language-cart')||'{}');
-    sessionStorage.removeItem('taco-language-cart');
-    if(saved.revision===config.revision){
+    const saved=JSON.parse(sessionStorage.getItem(cartKey)||'{}');
+    savedFilter=saved.filter || 'all';
+    if(saved.quantities){
       for(const dish of config.dishes){
         const qty=saved.quantities?.[dish.id];
         if(Number.isInteger(qty)&&qty>0&&qty<=20)quantities[dish.id]=qty;
@@ -413,13 +421,13 @@ async function menu() {
   const languageSelect=app.querySelector('#guest-language');
   languageSelect.addEventListener('change',()=>{
     if(busy){languageSelect.value=guestLanguage.code;return}
-    try{sessionStorage.setItem('taco-language-cart',JSON.stringify({revision:config.revision,quantities}));}catch{}
     guestLanguage.use(languageSelect.value);
   });
   let request = null;
   let busy = false;
   const newRequest = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2,'0')).join('');
   const dialog = document.querySelector('#cart');
+  dialog.addEventListener('click',closeOnBackdrop);
   const cart = document.querySelector('#cart-content');
   const status = document.querySelector('#cart-status');
   const count = document.querySelector('#count');
@@ -428,7 +436,18 @@ async function menu() {
   const feedback = document.querySelector('#menu-feedback');
   const reload = document.querySelector('#reload-menu');
   const getLines = () => config.dishes.filter(d => quantities[d.id] > 0);
+  function saveCart(){
+    try{sessionStorage.setItem(cartKey,JSON.stringify({filter:savedFilter,quantities}));}catch{}
+  }
+  function filterMenu(category){
+    const filters=[...app.querySelectorAll('[data-filter]')];
+    savedFilter=filters.some(filter=>filter.dataset.filter===category)?category:'all';
+    filters.forEach(filter=>filter.setAttribute('aria-pressed',String(filter.dataset.filter===savedFilter)));
+    app.querySelectorAll('[data-category]').forEach(dish=>{dish.hidden=savedFilter!=='all'&&dish.dataset.category!==savedFilter;});
+    saveCart();
+  }
   function render() {
+    saveCart();
     const itemCount = Object.values(quantities).reduce((a,b)=>a+b,0);
     count.textContent = itemCount;
     count.toggleAttribute('data-empty', itemCount===0);
@@ -436,7 +455,7 @@ async function menu() {
     const total = lines.reduce((sum,d) => sum + d.price * quantities[d.id], 0);
     cartValue.textContent = money(total);
     cart.innerHTML = lines.length ? `<div class="cart-pickup"><b>${gt('Recoge en la ventanilla')}</b>
-      <p>${escape(config.location)}</p>${config.hours ? `<small>${escape(gt(config.hours))}</small>` : ''}</div>` +
+      <p>${escape(gt(config.location))}</p>${config.hours ? `<small>${escape(gt(config.hours))}</small>` : ''}</div>` +
       lines.map(d => `<div class="cart-line"><div><b>${d.displayNumber ? '№ '+escape(d.displayNumber)+' · ' : ''}${escape(d.name)}</b><br>${money(d.price * quantities[d.id])}</div>
       <div class="quant"><button data-qty="${escape(d.id)}" data-delta="-1" aria-label="${escape(gt('Quitar una porción de {name}',{name:d.name}))}">−</button>
       <span>${quantities[d.id]}</span><button data-qty="${escape(d.id)}" data-delta="1" aria-label="${escape(gt('Agregar una porción de {name}',{name:d.name}))}">+</button></div></div>`).join('') +
@@ -454,7 +473,7 @@ async function menu() {
     render();
     if (delta > 0) {
       const item = config.dishes.find(dish => dish.id === id);
-      feedback.textContent = `${item.name}: ${qty} en tu pedido.`;
+      feedback.textContent = gt('{name}: {qty} en tu pedido.',{name:item.name,qty});
       cartButton.classList.remove('bump');
       requestAnimationFrame(() => cartButton.classList.add('bump'));
     }
@@ -472,16 +491,15 @@ async function menu() {
       const dish = config.dishes.find(item => item.id === dishId);
       const info = dish.nutrition;
       const drink = categoryOf(dish) === 'bebidas';
-      const nutrients = drink && info ? [[gt('Proteína'), info.protein], [gt('Grasa'), info.fat], [gt('Carbohidratos'), info.carbs]] : [];
+      const nutrients = info ? [[gt('Proteína'), info.protein], [gt('Grasa'), info.fat], [gt('Carbohidratos'), info.carbs]] : [];
       const ingredients = Array.isArray(dish.ingredients) ? dish.ingredients : [];
       const portion = info ? escape(guestDishes.portion(info.portion))
         .replace(/\([^()]+\)$/, weight => `<span class="portion-weight">${weight}</span>`) : '';
       detailsContent.innerHTML = `<h2 id="nutrition-title">${escape(dish.name)}</h2>
         ${drink ? '' : `<h3>${gt('Ingredientes')}</h3><p class="ingredients">${ingredients.length ? ingredients.map(escape).join(' · ') : gt('Ingredientes por confirmar.')}</p>`}
         ${drink && !info && dish.description ? `<p class="ingredients">${escape(dish.description)}</p>` : ''}
-        ${info ? `<div class="energy"><span>${gt(drink?'Calorías':'Calorías totales')}</span><strong>${escape(info.kcal)} <small>kcal</small></strong></div>
-          <p class="portion">${gt('Por porción')} · ${portion}</p>` : ''}
-        ${nutrients.length ? `<dl>${nutrients.map(([label, grams]) => `<div><dt>${label}</dt><dd>${escape(grams)} g</dd></div>`).join('')}</dl>` : ''}
+        ${info ? `<div class="energy"><strong>${escape(info.kcal)} <small>kcal</small></strong><p class="portion">${gt('Por porción')} · ${portion}</p></div>` : ''}
+        ${nutrients.length ? `<dl>${nutrients.map(([label, grams]) => `<div><dt>${label}</dt><dd>${escape(grams)} ${gt("g")}</dd></div>`).join('')}</dl>` : ''}
         ${info ? `<p class="nutrition-note">${gt('Estimación de muestra. La receta y el tamaño de la porción pueden variar.')}</p>` : ''}`;
       detailsAdd.dataset.dish = dish.id;
       detailsAdd.setAttribute('aria-label', gt('Agregar al carrito: {name}', {name:dish.name}));
@@ -489,8 +507,7 @@ async function menu() {
       return;
     }
     if (button.dataset.filter) {
-      app.querySelectorAll('[data-filter]').forEach(filter => filter.setAttribute('aria-pressed', String(filter===button)));
-      app.querySelectorAll('[data-category]').forEach(dish => {dish.hidden = button.dataset.filter!=='all' && dish.dataset.category!==button.dataset.filter;});
+      filterMenu(button.dataset.filter);
     }
     if (button.dataset.add && !busy) {
       change(button.dataset.add, 1);
@@ -530,6 +547,7 @@ async function menu() {
       finally { busy = false; }
     }
   });
+  filterMenu(savedFilter);
   render();
   if (location.hash === '#menu-items') {
     document.querySelector('#menu-items').scrollIntoView({behavior:'instant'});

@@ -1,4 +1,4 @@
-export const catalogDefaults={address:'',hidden:[],custom:[],plates:{}};
+export const catalogDefaults={address:'',hidden:[],custom:[],plates:{},specialDish:'auto'};
 export function allDishes(base,state){
  const lastNumber=base.dishes.reduce((last,dish)=>Math.max(last,dish.displayNumber||0),0);
  return [...base.dishes,...state.custom.map((dish,index)=>({...dish,displayNumber:lastNumber+index+1}))];

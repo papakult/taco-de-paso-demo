@@ -1,0 +1,16 @@
+* { box-sizing: border-box; }
+body { margin: 0; padding: 1.15rem; background: #f9f3e5; color: #15392b; font: 1rem/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+main { width: min(100%, 35rem); margin: 1.3rem auto 3rem; }
+a { color: #275441; text-underline-offset: .19em; }
+.brand { margin: 1.15rem 0 .1rem; color: #685c43; }
+h1 { margin: 0 0 1rem; font-weight: 650; font-size: clamp(1.8rem,7vw,2.7rem); line-height: 1.1; }
+h2 { font-size: 1.23rem; margin: 0 0 .3rem; }
+section { padding: 1rem; border-radius: 1rem; border: 1px solid #e4d6b9; background: #fffcf3; margin-top: .7rem; }
+section p { margin: .5rem 0; max-width: 48ch; }
+label { display: block; }
+select, button { min-height: 48px; max-width: 100%; font: inherit; margin: .32rem .3rem .3rem 0; }
+select { padding: .4rem; border: 1px solid #8da493; border-radius: .55rem; background: #fffdf6; color: inherit; min-width: min(100%, 12.5rem); }
+button { padding: .45rem .85rem; border: 0; border-radius: 1.6rem; background: #234c39; color: #fff8e8; cursor: pointer; }
+button[data-active] { background: #903c31; }
+button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid #96372d; outline-offset: 3px; }
+#radio-status, #mic-status { color: #5b5943; }

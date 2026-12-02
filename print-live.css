@@ -44,3 +44,9 @@ body { background: #e2ddd0; color: #172e24; font-family: var(--menu-font); }
   .page { width: 210mm; height: 297mm; margin: 0; break-after: page; }
   .page:last-child { break-after: auto; }
 }
+.print-item .print-number {
+  display: grid; place-items: center; width: 13mm; min-height: 5mm; padding-inline: .5mm;
+  border-radius: 3mm; background: #e7eee3; line-height: 1;
+}
+#print-main > [role=status] { text-align: center; margin: 1rem auto; padding-inline: .7rem; }
+#print-main > button { display: block; margin: 1rem auto; min-height: 44px; }

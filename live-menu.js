@@ -8,13 +8,15 @@ function drinksLast(menu){
  return {...menu,dishes:[...food,...drinks]};
 }
 async function readLiveMenu(){
- const base=await fetch('./sample.json?v=19',{cache:'no-store'});
+ const base=await fetch('./sample.json?v=20',{cache:'no-store'});
  if(!base.ok)throw Error('No se pudo abrir el menú.');
  const menu=await base.json();
  if(new URLSearchParams(location.search).has('preview')){
-   const [demo, options]=await Promise.all([import('./owner/demo-store.js?v=8'),fetch('./plate-options.json?v=14')]);
+   const [demo, options]=await Promise.all([import('./owner/demo-store.js?v=9'),fetch('./plate-options.json?v=14')]);
    if(!options.ok)throw Error('No pudimos abrir la vista previa.');
-   return drinksLast(demo.demoMenu(menu,await options.json()));
+   const preview=demo.demoMenu(menu,await options.json());
+   const offer=dailySpecial.apply(preview.dishes,preview.specialDish);
+   return drinksLast({...preview,...offer,revision:preview.revision+':'+offer.day});
  }
  const cache='taco-live-'+menu.revision;
  let update;
@@ -32,6 +34,9 @@ async function readLiveMenu(){
  menu.serverRevision=update.revision;
  menu.revision+=':'+update.revision;
  menu.updated=update.revision!=='initial';
+ menu.special=update.special;
+ menu.day=update.day;
+ if(update.day)menu.revision+=':'+update.day;
  if(Array.isArray(update.dishes)){
    const defaults=new Map(menu.dishes.map(dish=>[dish.id,dish]));
    menu.dishes=update.dishes.map(dish=>{
@@ -54,7 +59,7 @@ async function readLiveMenu(){
  if(update.city)menu.city=update.city;
  if(update.weatherStation)menu.weatherStation=update.weatherStation;
  if(typeof update.weatherTheme==='boolean')menu.weatherTheme=update.weatherTheme;
- for(const dish of menu.dishes)if(Object.hasOwn(update.prices,dish.id))dish.price=update.prices[dish.id];
+ for(const dish of menu.dishes)if(dish.id!==menu.special?.id&&Object.hasOwn(update.prices,dish.id))dish.price=update.prices[dish.id];
  if(update.logo!==null)menu.logo=update.logo;
  if(update.photos.length){
    menu.hero=update.photos[0];

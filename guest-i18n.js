@@ -2,7 +2,17 @@ const guestLanguage = (() => {
   const names={es:'Español',en:'English',ru:'Русский'};
   const locales={es:'es-US',en:'en-US',ru:'ru-RU'};
   const strings = {
-    'Menú':['Menu','Меню','菜单','메뉴'],
+    'Especial del día':['Today’s special','Акция дня'],
+    'Los Ángeles, CA':['Los Angeles, CA','Лос-Анджелес, Калифорния'],
+    'Se te antoja algo rico. Pídelo desde el cel.':['Craving a bite? Order from your phone.','Захотелось вкусного? Закажите с телефона.'],
+    'Escoge lo que se te antoje y recógelo en la ventanilla.':['Pick your favorites and grab them at the window.','Выберите любимые блюда и заберите у окна выдачи.'],
+    '{name}: {qty} en tu pedido.':['{name}: {qty} in your order.','{name}, количество в заказе: {qty}.'],
+    'Volver a intentar':['Try again','Повторить'],
+    'Menú en formato 16:9':['16:9 menu','Меню в формате 16:9'],
+    'g':['g','г'],
+    'Descargar PDF base':['Download base PDF','Скачать базовое меню PDF'],
+    'El PDF base muestra los precios sin especial del día.':['The base PDF shows regular prices.','В базовом PDF указаны обычные цены.'],
+    'Menú': ['Menu','Меню','菜单','메뉴'],
     'Sitio':['Site navigation','Навигация сайта','网站导航','사이트 탐색'],
     'Idioma':['Language','Язык','语言','언어'],
     'Tema oscuro':['Dark mode','Тёмная тема','深色模式','어두운 모드'],
@@ -88,7 +98,7 @@ const guestLanguage = (() => {
     'Día de Acción de Gracias':['Thanksgiving','День благодарения','感恩节','추수감사절'],
     'Precios de muestra en USD':['Sample prices in USD','Пробные цены в USD','美元示例价格','예시 가격(USD)'],
     'Escanea para ver el menú':['Scan to open the menu','Сканируйте, чтобы открыть меню','扫码查看菜单','스캔하여 메뉴 보기'],
-    'Código QR del menú':['Menu QR code','QR меню','菜单二维码','메뉴 QR 코드'],
+    'Código QR del menú':['Menu QR code','QR-код меню','菜单二维码','메뉴 QR 코드'],
     'Menú de muestra · Precios en USD':['Sample menu · Prices in USD','Пробное меню · Цены в USD','示例菜单 · 美元价格','예시 메뉴 · USD 가격'],
     'Página {n} de {total}':['Page {n} of {total}','Страница {n} из {total}','第 {n} 页，共 {total} 页','{total}페이지 중 {n}페이지'],
     'Pantalla completa':['Full screen','Полный экран','全屏','전체 화면'],

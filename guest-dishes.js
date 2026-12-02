@@ -1,7 +1,7 @@
 /* Built-in menu translations. Owner-entered descriptions are retained verbatim. */
 const guestDishes = (() => {
   const rows = `
-ej-aguas|Agua Fresca|Pineapple fruit drink served over ice.|Фруктовый напиток со льдом, здесь ананасовый.|菠萝果饮，加冰供应。|파인애플 과일 음료에 얼음을 넣어 제공합니다.
+ej-aguas|Agua fresca|Pineapple fruit drink served over ice.|Фруктовый напиток со льдом, здесь ананасовый.|菠萝果饮，加冰供应。|파인애플 과일 음료에 얼음을 넣어 제공합니다.
 ej-cemita|Cemita|Sesame bun with meat, avocado and cheese.|Булочка с кунжутом, мясом, авокадо и сыром.|芝麻面包夹肉、牛油果和芝士。|참깨 번에 고기, 아보카도, 치즈를 넣은 샌드위치입니다.
 ej-sopes|Sopes|Thick corn rounds with beans, meat, lettuce and fresh cheese.|Толстые кукурузные лепёшки с фасолью, мясом, салатом и свежим сыром.|厚玉米饼搭配豆子、肉、生菜和鲜芝士。|두꺼운 옥수수 반죽에 콩, 고기, 양상추, 프레시 치즈를 올렸습니다.
 ej-birriaplate|Beef Birria Plate|Shredded beef in its juices with rice and beans.|Томлёная говядина в собственном соку с рисом и фасолью.|手撕炖牛肉配原汁、米饭和豆子。|육즙에 익힌 찢은 소고기에 밥과 콩을 곁들입니다.
@@ -15,7 +15,7 @@ ej-alambres|Alambres|Griddled meat, onion and bell pepper topped with melted che
 ej-vaso|Beef Birria Cup|Birria broth with shredded beef, served in a cup.|Бульон биррия с томлёной говядиной в стакане.|杯装比里亚汤，配手撕牛肉。|찢은 소고기를 넣은 비리아 국물을 컵에 담았습니다.
 ej-torta|Torta|Toasted telera roll with meat, lettuce, tomato and avocado.|Тостированная булочка телера с мясом, салатом, помидором и авокадо.|烤特莱拉面包夹肉、生菜、番茄和牛油果。|구운 텔레라 빵에 고기, 양상추, 토마토, 아보카도를 넣었습니다.
 ej-veggie|Vegetable Tacos|Corn tortillas with sautéed mushrooms, bell peppers and onion.|Кукурузные лепёшки с обжаренными грибами, сладким перцем и луком.|玉米饼配炒蘑菇、彩椒和洋葱。|옥수수 토르티야에 볶은 버섯, 피망, 양파를 넣었습니다.
-ej-birriaquesadilla|Beef Birria Quesadilla|Griddled flour tortilla with beef birria and melted cheese.|Поджаренная пшеничная лепёшка с говядиной биррия и расплавленным сыром.|煎烤面粉饼夹炖牛肉和融化芝士。|노릇하게 구운 밀가루 토르티야에 소고기 비리아와 녹인 치즈를 넣었습니다.
+ej-birriaquesadilla|Beef Birria Quesadilla|Griddled flour tortilla with beef birria and melted cheese.|Поджаренная пшеничная лепёшка с биррией из говядины и расплавленным сыром.|煎烤面粉饼夹炖牛肉和融化芝士。|노릇하게 구운 밀가루 토르티야에 소고기 비리아와 녹인 치즈를 넣었습니다.
 ej-huaraches|Huaraches|Oval corn masa with beans, lettuce, salsa and fresh cheese.|Продолговатая кукурузная лепёшка с фасолью, салатом, сальсой и свежим сыром.|椭圆玉米饼配豆子、生菜、莎莎酱和鲜芝士。|길쭉한 옥수수 반죽에 콩, 양상추, 살사, 프레시 치즈를 올렸습니다.
 ej-dorados|Crispy Taquitos|Rolled, fried corn tortillas topped with lettuce and cheese.|Жареные рулетики из кукурузных лепёшек с салатом и сыром.|油炸玉米饼卷，撒生菜和芝士。|옥수수 토르티야를 말아 튀긴 뒤 양상추와 치즈를 올렸습니다.
 ej-nachos|Carne Asada Nachos|Tortilla chips with grilled beef, melted cheese and guacamole.|Кукурузные чипсы с говядиной на гриле, расплавленным сыром и гуакамоле.|玉米片配烤牛肉、融化芝士和牛油果酱。|토르티야 칩에 구운 소고기, 녹인 치즈, 과카몰리를 올렸습니다.
@@ -24,8 +24,8 @@ ej-quesadilla|Quesadilla|Griddled flour tortilla filled with melted cheese.|Пш
 ej-tacos|Meat Tacos|Corn tacos with chopped meat, onion and cilantro. The sample uses grilled beef.|Тако с рубленым мясом, луком и кинзой. В примере говядина на гриле.|玉米饼夹碎肉、洋葱和香菜，示例使用烤牛肉。|옥수수 타코에 다진 고기, 양파, 고수를 넣었습니다. 예시에는 구운 소고기가 들어갑니다.
 ej-birriadorados|Crispy Beef Birria Tacos|Crisp corn tortillas with beef birria, onion and cilantro.|Хрустящие кукурузные лепёшки с говядиной биррия, луком и кинзой.|酥脆玉米饼夹炖牛肉、洋葱和香菜。|바삭한 옥수수 토르티야에 소고기 비리아, 양파, 고수를 넣었습니다.
 ej-doradoscombo|Crispy Taquito Combo|Crispy taquitos with lettuce and cheese, served with rice and beans.|Хрустящие такитос с салатом и сыром, с рисом и фасолью.|酥脆塔基托配生菜、芝士、米饭和豆子。|바삭한 타키토에 양상추와 치즈를 올리고 밥과 콩을 곁들입니다.
-ej-quesabirria|Quesabirria|Crispy birria tacos with melted cheese and consommé for dipping.|Хрустящие тако с биррией, расплавленным сыром и бульоном для макания.|酥脆比里亚塔可夹融化芝士，配蘸用清汤。|바삭한 비리아 타코에 녹인 치즈를 넣고 찍어 먹는 국물을 곁들입니다.
-tacos|Tacos Al Pastor|Three tacos with pineapple, onion and cilantro.|Три тако с ананасом, луком и кинзой.|三份塔可，搭配菠萝、洋葱和香菜。|파인애플, 양파, 고수를 넣은 타코 세 개입니다.
+ej-quesabirria|Quesabirria|Crispy birria tacos with melted cheese and consommé for dipping.|Хрустящие тако с биррией и расплавленным сыром. Подаются с бульоном.|酥脆比里亚塔可夹融化芝士，配蘸用清汤。|바삭한 비리아 타코에 녹인 치즈를 넣고 찍어 먹는 국물을 곁들입니다.
+tacos|Tacos al Pastor|Three tacos with pineapple, onion and cilantro.|Три тако с ананасом, луком и кинзой.|三份塔可，搭配菠萝、洋葱和香菜。|파인애플, 양파, 고수를 넣은 타코 세 개입니다.
 asada|Carne Asada Tacos|Grilled beef, onion, cilantro and red salsa.|Говядина на гриле, лук, кинза и красная сальса.|烤牛肉、洋葱、香菜和红莎莎酱。|구운 소고기, 양파, 고수, 레드 살사가 들어갑니다.
 pollo|Chicken Tacos|Griddled chicken with green salsa, onion and cilantro.|Курица на гриле с зелёной сальсой, луком и кинзой.|铁板鸡肉配青莎莎酱、洋葱和香菜。|철판에 구운 닭고기에 그린 살사, 양파, 고수를 넣었습니다.
 hongos|Mushroom Tacos|Sautéed mushrooms with onion, cilantro and green salsa.|Обжаренные грибы с луком, кинзой и зелёной сальсой.|炒蘑菇配洋葱、香菜和青莎莎酱。|볶은 버섯에 양파, 고수, 그린 살사를 넣었습니다.
@@ -33,10 +33,10 @@ birria|Birria Quesadilla|Griddled tortilla, melted cheese and a small cup of con
 queso|Cheese Quesadilla|Griddled flour tortilla with Oaxaca cheese.|Поджаренная пшеничная лепёшка с сыром Оахака.|煎烤面粉饼夹瓦哈卡芝士。|밀가루 토르티야에 오아하카 치즈를 넣어 구웠습니다.
 burrito|Carne Asada Burrito|Grilled beef, rice and beans in a flour tortilla.|Говядина на гриле, рис и фасоль в пшеничной лепёшке.|面粉饼卷烤牛肉、米饭和豆子。|밀가루 토르티야에 구운 소고기, 밥, 콩을 넣었습니다.
 elote|Esquites|Corn in a cup with cotija, chile, mayonnaise and lime.|Кукуруза в стакане с сыром котиха, чили, майонезом и лаймом.|杯装玉米配科蒂哈芝士、辣椒、蛋黄酱和青柠。|컵에 담은 옥수수에 코티하 치즈, 칠리, 마요네즈, 라임을 넣었습니다.
-horchata|House Horchata|Chilled horchata with cinnamon. 16 fl oz.|Охлаждённая орчата с корицей. 16 жидких унций.|冰欧洽塔饮料，加入肉桂。16 液量盎司。|계피를 넣은 차가운 오르차타입니다. 16액량 온스.
-jamaica|Hibiscus Agua Fresca|Chilled hibiscus drink served over ice.|Напиток из гибискуса со льдом.|冰镇洛神花饮料，加冰供应。|히비스커스 음료에 얼음을 넣어 제공합니다.
-ej-champurrado-chocolate|Hot Chocolate Champurrado|Hot chocolate-flavored drink. 16 fl oz.|Горячий напиток со вкусом шоколада. 16 жидких унций.||
-ej-champurrado-vainilla|Hot Vanilla Champurrado|Hot vanilla-flavored drink. 16 fl oz.|Горячий напиток со вкусом ванили. 16 жидких унций.||`.trim().split('\n').map(x=>x.split('|'));
+horchata|House Horchata|Chilled horchata with cinnamon. 473 mL.|Охлаждённая орчата с корицей. 473 мл.|冰欧洽塔饮料，加入肉桂。473 毫升。|계피를 넣은 차가운 오르차타입니다. 473mL.
+jamaica|Hibiscus Agua fresca|Chilled hibiscus drink served over ice.|Напиток из гибискуса со льдом.|冰镇洛神花饮料，加冰供应。|히비스커스 음료에 얼음을 넣어 제공합니다.
+ej-champurrado-chocolate|Hot Chocolate Champurrado|Hot chocolate-flavored drink. 473 mL.|Горячий напиток со вкусом шоколада. 473 мл.||
+ej-champurrado-vainilla|Hot Vanilla Champurrado|Hot vanilla-flavored drink. 473 mL.|Горячий напиток со вкусом ванили. 473 мл.||`.trim().split('\n').map(x=>x.split('|'));
   const index=['en','ru','zh','ko'].indexOf(guestLanguage.code);
   const translations=new Map(rows.map(([id,en,...descriptions])=>[id,{en,description:descriptions[index]}]));
   const ingredientWords=`
@@ -60,7 +60,7 @@ Tortilla de harina|Flour tortilla|Пшеничная лепёшка|面粉饼|�
 Cebolla|Onion|Лук|洋葱|양파
 Pimiento|Bell pepper|Сладкий перец|彩椒|피망
 Pimientos|Bell peppers|Сладкий перец|彩椒|피망
-Caldo de birria|Birria broth|Бульон биррия|比里亚汤|비리아 국물
+Caldo de birria|Birria broth|Бульон для биррии|比里亚汤|비리아 국물
 Carne de res|Beef|Говядина|牛肉|소고기
 Pan telera|Telera roll|Булочка телера|特莱拉面包|텔레라 빵
 Tomate|Tomato|Помидор|番茄|토마토
@@ -113,7 +113,7 @@ Limón|Lime|Лайм|青柠|라임`.trim().split('\n').map(line=>line.split('|')
 Тако с говядиной на гриле|烤牛肉塔可|구운 소고기 타코
 Тако с курицей|鸡肉塔可|닭고기 타코
 Тако с грибами|蘑菇塔可|버섯 타코
-Кесадилья с биррией|比里亚芝士饼|비리아 케사디야
+Кесадилья с биррией из говядины|比里亚芝士饼|비리아 케사디야
 Кесадилья с сыром|芝士夹饼|치즈 케사디야
 Буррито с говядиной|烤牛肉卷|구운 소고기 부리토
 Эскитес|杯装玉米|에스키테스
@@ -129,7 +129,9 @@ Limón|Lime|Лайм|青柠|라임`.trim().split('\n').map(line=>line.split('|')
     return {...dish,name:names.get(dish.id)[index],description:row.description,ingredients:dish.ingredients?.map(value=>ingredients.get(value)??value)};
   }
   translate.portion = value => {
-    if(index<0||!value)return value;
+    if(!value)return value;
+    if(index===1)value=value.replace(/mL/g,'мл').replace(/([0-9]) g/g,'$1 г');
+    if(index<0)return value;
     const units={vaso:['cup','стакан','杯','컵'],tacos:['tacos','тако','份塔可','개 타코'],
       porción:['serving','порция','份','인분'],piezas:['pieces','шт.','件','개'],
       plato:['plate','блюдо','盘','접시'],combo:['combo','комбо','套','세트'],
