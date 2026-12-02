@@ -424,15 +424,6 @@ body:has(.cart[open]) { overflow: hidden; }
 }
 
 .store-copy { position: relative; isolation: isolate; }
-.hero-ornament {
-  position: absolute; z-index: -1; pointer-events: none; object-fit: contain;
-  width: min(74%, 24rem); height: auto; aspect-ratio: 1; bottom: -2.35rem; right: -1.35rem;
-  opacity: .22; mask-image: radial-gradient(ellipse, #000 25%, transparent 72%);
-}
-.menu-night .hero-ornament { opacity: .18; }
-@media(max-width: 620px) {
-  .hero-ornament { width: min(54%, 12rem); bottom: -1.15rem; right: 0; opacity: .17; }
-}
 @media(prefers-reduced-motion:no-preference) {
   .store-copy .gold { transition: transform .2s ease, background-color .2s ease; }
   .store-copy .gold:hover { transform: translateY(-2px); }
@@ -451,7 +442,7 @@ body:has(.cart[open]) { overflow: hidden; }
   .store .dish-foot button { line-height: 1.25; text-wrap: balance; }
 }
 
-/* Quiet cover patterns, positioned behind the text and never over food photography. */
+/* Alternate ornaments chosen by the owner. */
 .store[data-ornament-variant="1"] { --ornament-color: #f2bb73; --ornament-angle: 8deg; }
 .store[data-ornament-variant="2"] { --ornament-color: #91cabc; --ornament-angle: -7deg; }
 .store[data-ornament-variant="3"] { --ornament-color: #eaa083; --ornament-angle: 0deg; }
@@ -477,4 +468,94 @@ body:has(.cart[open]) { overflow: hidden; }
 }
 @media(max-width:620px) {
   .store[data-ornament] .store-copy::before { width: min(60%,15rem); right: 0; opacity: .18; }
+}
+
+.store .guest-radio {
+  display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
+  min-height: 44px; padding: .45rem .8rem; border: 1px solid #9aab95; border-radius: .7rem;
+  background: #16302e; color: #fff3d6; font-size: .9375rem; line-height: 1.25;
+}
+.store .guest-radio:is(:hover,[aria-pressed=true]) { background: #315641; border-color: #e7c887; }
+.store .guest-radio:focus-visible { outline: 2px solid #f2d598; outline-offset: 3px; }
+.guest-radio-icon { display: inline-block; flex: none; width: .78rem; height: .78rem; }
+.guest-radio[aria-pressed=false] .guest-radio-icon {
+  background: currentColor; clip-path: polygon(12% 0, 95% 50%, 12% 100%);
+}
+.guest-radio[aria-pressed=true] .guest-radio-icon {
+  background: linear-gradient(90deg,currentColor 0 36%,transparent 36% 64%,currentColor 64%);
+}
+.store-top-radio { order: 1; text-align: center; }
+.guest-radio-status { color: #ffe5aa; font-size: .9rem; margin: .4rem 0 0; }
+.guest-radio-status[hidden] { display: none; }
+
+.store[data-ornament-weather="warm"] {
+  --ornament-color: #ffc36f; --ornament-angle: 9deg;
+}
+.store[data-ornament-weather="cloudy"] {
+  --ornament-color: #afbbc3; --ornament-angle: -4deg;
+}
+.store[data-ornament-weather="rain"] {
+  --ornament-color: #87c7da; --ornament-angle: -12deg;
+}
+.store[data-ornament-weather="cool"] {
+  --ornament-color: #a7c6d2; --ornament-angle: -7deg;
+}
+.store[data-ornament-weather="clear"] { --ornament-color: #f2ce92; --ornament-angle: 0deg; }
+/* Use the same weather-selected art at the edges of the header and behind the plates. */
+.store[data-ornament="mandala"] .store-top {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #0b203a;
+}
+.store[data-ornament="mandala"] .store-top::before,
+.store[data-ornament="mandala"] .store-top::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: clamp(14rem, 44vw, 25rem);
+  aspect-ratio: 1;
+  pointer-events: none;
+  background: var(--mandala-art, none) center / contain no-repeat;
+  top: 0;
+}
+.store[data-ornament="mandala"] .store-top::before {
+  left: 0;
+  transform: translate(-50%, -50%);
+}
+.store[data-ornament="mandala"] .store-top::after {
+  right: 0;
+  transform: translate(50%, -50%) scaleX(-1);
+}
+.store[data-ornament="mandala"] .dish-picture { isolation: isolate; }
+.store[data-ornament="mandala"] .dish-picture::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  width: 81%;
+  aspect-ratio: 1;
+  top: 50%;
+  left: 57%;
+  transform: translate(-50%, -50%);
+  opacity: .14;
+  filter: grayscale(1);
+  background: var(--mandala-art, none) center / contain no-repeat;
+  mask-image: radial-gradient(circle, transparent 18%, #000 58%, transparent 72%);
+}
+.store[data-ornament="mandala"] .dish:nth-child(even) .dish-picture::before { left: 43%; }
+.menu-night .store[data-ornament="mandala"] .dish-picture::before,
+.store.theme-night[data-ornament="mandala"] .dish-picture::before { opacity: .2; }
+@media (max-width: 680px) {
+  .public-demo .store:not(.compact) .store-top {
+    display: grid;
+    justify-content: center;
+    justify-items: center;
+    row-gap: .25rem;
+  }
+  .store-top-radio { order: -1; }
+  .store[data-ornament="mandala"] .store-top::before,
+  .store[data-ornament="mandala"] .store-top::after {
+    width: clamp(12rem, 55vw, 18rem);
+  }
 }

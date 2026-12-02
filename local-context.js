@@ -46,9 +46,25 @@ const localContext = (() => {
     if(weather.humidity!==null&&weather.humidity>=75)return 'humid';
     return '';
   }
+  function ornamentWeather(weather) {
+    if(!weather)return 'neutral';
+    if(weather.condition==='wet')return 'rain';
+    if(weather.condition==='cold')return 'cool';
+    if(weather.condition==='cloudy')return 'cloudy';
+    if(weather.temperature!==null&&weather.temperature>=26)return 'warm';
+    if(weather.temperature!==null&&weather.temperature<=15)return 'cool';
+    return 'clear';
+  }
+  function skyCondition(properties) {
+    const description = [properties?.textDescription,...(properties?.presentWeather||[]).map(item=>item.weather)].join(' ');
+    if(/rain|drizzle|thunder|shower/i.test(description))return 'wet';
+    if(/snow|sleet|ice pellets|freezing fog/i.test(description))return 'cold';
+    if(/cloudy|overcast|fog/i.test(description)||properties?.cloudLayers?.some(layer=>['BKN','OVC','VV'].includes(layer.amount)))return 'cloudy';
+    return '';
+  }
   async function weather(key) {
     const code=station(key)[2];
-    const cacheKey='taco-weather-'+code;
+    const cacheKey='taco-weather-v2-'+code;
     try{
       const hit=JSON.parse(localStorage.getItem(cacheKey)||'null');
       if(hit&&Date.now()-hit.saved<600000)return hit.weather;
@@ -61,12 +77,12 @@ const localContext = (() => {
     const timestamp=Date.parse(properties?.timestamp);
     if(!Number.isFinite(timestamp)||Date.now()-timestamp>10800000)throw Error('Weather unavailable');
     const number=value=>Number.isFinite(value)?Math.round(value):null;
-    const result={temperature:number(properties?.temperature?.value),humidity:number(properties?.relativeHumidity?.value)};
-    if(result.temperature===null&&result.humidity===null)throw Error('Weather unavailable');
+    const result={temperature:number(properties?.temperature?.value),humidity:number(properties?.relativeHumidity?.value),condition:skyCondition(properties)};
+    if(result.temperature===null&&result.humidity===null&&!result.condition)throw Error('Weather unavailable');
     try{localStorage.setItem(cacheKey,JSON.stringify({saved:Date.now(),weather:result}))}catch{}
     return result;
   }
-  return {stations,defaults,ornamentThemes,hasOrnamentTheme,hasStation,station,holiday,weatherMood,weather};
+  return {stations,defaults,ornamentThemes,hasOrnamentTheme,hasStation,station,holiday,weatherMood,ornamentWeather,weather};
 })();
 
 function localSettings(state, city, t, esc) {

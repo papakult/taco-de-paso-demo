@@ -330,7 +330,7 @@ function storefront(config, compact = false) {
   const featured = config.dishes.find(dish=>dish.id===config.special?.id);
   const mainId = compact ? 'preview-items' : 'menu-items';
   return `<article class="store theme-${config.theme} ${compact ? 'compact' : ''}">
-    <div class="store-top"><a href="#inicio" class="store-wordmark">${config.logo ? image(config.logo, '', 'tenant-logo') : ''}<span class="tenant-name">${title}</span></a>${compact ? `<span>${gt('Vista previa')}</span>` : `<nav aria-label="${gt('Sitio')}"><a href="#menu-items">${gt('Menú')}</a><a href="./menu-a4.pdf?v=24">PDF</a><a class="tv-link" href="${guestLanguage.link('./tv.html'+(config.preview?'?preview=1':''))}">TV</a><button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="${gt('Tema oscuro')}"><span aria-hidden="true">☾</span></button><label class="guest-language" title="${gt('Idioma')}"><span class="language-globe" aria-hidden="true"></span><select id="guest-language" aria-label="${gt('Idioma')}">${Object.entries(guestLanguage.names).map(([key,label])=>`<option value="${key}" ${key===guestLanguage.code?'selected':''}>${label}</option>`).join('')}</select></label></nav>`}</div>
+    <div class="store-top">${compact ? '' : `<div class="store-top-radio"><button class="guest-radio" type="button" id="guest-radio" aria-pressed="false"><span class="guest-radio-icon" aria-hidden="true"></span> ${gt('Radio')}</button><audio id="guest-radio-stream" preload="none"></audio><p id="guest-radio-status" class="guest-radio-status" role="status" hidden></p></div>`}<a href="#inicio" class="store-wordmark">${config.logo ? image(config.logo, '', 'tenant-logo') : ''}<span class="tenant-name">${title}</span></a>${compact ? `<span>${gt('Vista previa')}</span>` : `<nav aria-label="${gt('Sitio')}"><a href="#menu-items">${gt('Menú')}</a><a href="./menu-a4.pdf?v=24">PDF</a><a class="tv-link" href="${guestLanguage.link('./tv.html'+(config.preview?'?preview=1':''))}">TV</a><button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="${gt('Tema oscuro')}"><span aria-hidden="true">☾</span></button><label class="guest-language" title="${gt('Idioma')}"><span class="language-globe" aria-hidden="true"></span><select id="guest-language" aria-label="${gt('Idioma')}">${Object.entries(guestLanguage.names).map(([key,label])=>`<option value="${key}" ${key===guestLanguage.code?'selected':''}>${label}</option>`).join('')}</select></label></nav>`}</div>
     <div class="store-hero"><div class="store-copy">
       <div class="guest-local">
         <div class="guest-local-line">
@@ -366,6 +366,41 @@ function storefront(config, compact = false) {
   </article>`;
 }
 
+function setupGuestRadio(){
+  const button=app.querySelector('#guest-radio');
+  const player=app.querySelector('#guest-radio-stream');
+  const status=app.querySelector('#guest-radio-status');
+  const station='https://latinareggaeton.ice.infomaniak.ch/latinareggaeton.mp3';
+  let generation=0;
+  let requested=false;
+  function stop(){
+    generation++;
+    requested=false;
+    button.setAttribute('aria-pressed','false');
+    player.pause();
+    player.removeAttribute('src');
+    player.load();
+  }
+  function unavailable(){
+    stop();
+    status.textContent=gt('La radio no está disponible. Toca para volver a intentar.');
+    status.hidden=false;
+  }
+  player.addEventListener('error',()=>{if(requested&&player.error)unavailable();});
+  player.addEventListener('ended',()=>{if(requested)unavailable();});
+  button.addEventListener('click',async()=>{
+    status.hidden=true;
+    if(requested){stop();return}
+    const current=++generation;
+    requested=true;
+    button.setAttribute('aria-pressed','true');
+    player.src=station;
+    try{await player.play()}
+    catch{if(current===generation)unavailable()}
+  });
+  window.addEventListener('pagehide',()=>{if(requested)stop();});
+}
+
 function closeOnBackdrop(event) {
   const panel = event.currentTarget;
   if (event.target !== panel) return;
@@ -397,6 +432,7 @@ async function menu() {
   setupTheme(config.theme);
   setupCover();
   mountGuestLocal(config);
+  setupGuestRadio();
   if(config.locationPhotos?.length){
     const gallery=document.createElement('div');gallery.className='location-photos';
     for(const src of config.locationPhotos){const img=new Image();img.loading='lazy';img.src=src;img.alt=gt('Ubicación de la ventanilla');gallery.append(img)}
