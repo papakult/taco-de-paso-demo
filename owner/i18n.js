@@ -15,7 +15,7 @@ const translations = {
   "Reporte mensual": ["Monthly report", "Отчет за месяц"],
   "Confirma las cifras marcadas antes de publicar.": ["Confirm the flagged prices before saving.", "Перед сохранением проверьте отмеченные цены."],
   "Fotos de tu food truck": ["Your food truck photos", "Фотографии фудтрака"],
-  "Sube hasta 10 fotos. Las primeras 5 se alternan con las de tus platillos en la portada. Todas aparecen en la galería de la ubicación.": ["Upload up to 10 photos. The first 5 rotate with photos of your dishes on the home screen. All uploads appear in your location gallery.", "Загрузите до 10 фото. Первые 5 чередуются с фото блюд на главном экране. Все загруженные фото видны в галерее точки."],
+  "Sube hasta 10 fotos. Se alternan con las de tus platillos en la portada y aparecen en la galería de la ubicación.": ["Upload up to 10 photos. Your uploads rotate with dish photos on the home screen and appear in your location gallery.", "Загрузите до 10 фото. Они чередуются с фото блюд на главном экране и видны в галерее точки."],
   "Abrir el panel para publicar fotos": ["Open the publishing dashboard", "Открыть кабинет для публикации фото"],
   "{count} de {max} fotos": ["{count} of {max} photos", "{count} из {max} фото"],
   "Dirección de la ventanilla": ["Pickup address", "Адрес фудтрака"],

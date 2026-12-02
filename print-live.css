@@ -50,3 +50,4 @@ body { background: #e2ddd0; color: #172e24; font-family: var(--menu-font); }
 }
 #print-main > [role=status] { text-align: center; margin: 1rem auto; padding-inline: .7rem; }
 #print-main > button { display: block; margin: 1rem auto; min-height: 44px; }
+.base-pdf-note { margin: 1rem auto; padding-inline: .7rem; text-align: center; }

@@ -3,6 +3,8 @@
 const printText=guestLanguage.tr;
 const returnMenu=document.querySelector('#return-menu');
 returnMenu.textContent=printText('Volver al menú');
+const preview=new URLSearchParams(location.search).has('preview');
+returnMenu.href=guestLanguage.link('./'+(preview?'?preview=1':''));
 document.querySelector('#print').textContent=printText('Imprimir / Guardar PDF');
 const baseline = document.querySelector('#base-pdf');
 baseline.textContent=printText('Descargar PDF base');
@@ -32,14 +34,19 @@ async function showPrintMenu() {
   if (!menu.dishes.length) throw new Error(printText('Aún no hay platillos para imprimir.'));
   const pages = [];
   for (let start = 0; start < menu.dishes.length; start += printPageSize) {
-    const content = menu.dishes.slice(start, start+printPageSize).map(printItem).join('');
+    const items = menu.dishes.slice(start, start+printPageSize);
+    const content = items.map(printItem).join('');
+    const dates = new Intl.DateTimeFormat(guestLanguage.locale,{timeZone:'UTC',month:'short',day:'numeric',year:'numeric'});
+    const priceNote=menu.day&&items.some(dish=>dish.id===menu.special?.id)
+      ? printText('Especial del día válido el {date}',{date:dates.format(new Date(menu.day+'T00:00:00Z'))})
+      : printText('Precios de muestra en USD');
     pages.push(`<article class="page ${start===0?'opening-page':''}">
       <header class="print-header">${menu.logo ? `<img src="${safe(menu.logo)}" alt="">` : ''}
         <span>${safe(menu.name)}</span>
       </header>
       ${start===0 ? `<h1>${printText('El menú')}</h1>` : ''}
       <div class="print-grid">${content}</div>
-      <footer class="print-footer"><span>${safe(printText(menu.location))}</span><span>${printText('Precios de muestra en USD')}</span><span>${pages.length+1} / ${Math.ceil(menu.dishes.length/printPageSize)}</span></footer>
+      <footer class="print-footer"><span>${safe(printText(menu.location))}</span><span>${safe(priceNote)}</span><span>${pages.length+1} / ${Math.ceil(menu.dishes.length/printPageSize)}</span></footer>
     </article>`);
   }
   printMain.innerHTML = pages.join('');
@@ -61,7 +68,13 @@ async function loadPrintMenu() {
     retry.textContent=printText('Volver a intentar');
     retry.addEventListener('click',loadPrintMenu);
     printMain.replaceChildren(message,retry);
-    if(guestLanguage.code==='es'&&!new URLSearchParams(location.search).has('preview'))baseline.hidden=false;
+    if(!preview){
+      baseline.hidden=false;
+      const note=document.createElement('p');
+      note.className='base-pdf-note';
+      note.textContent=printText('El PDF base muestra los precios sin especial del día.');
+      printMain.append(note);
+    }
   }
 }
 loadPrintMenu();

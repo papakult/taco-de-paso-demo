@@ -1,5 +1,5 @@
 import {money,pasteCashPrice,readPrice,updateCashPrice} from './cash-price.js?v=3';
-import {dishCount,language,selectLanguage,t} from './i18n.js?v=14';
+import {dishCount,language,selectLanguage,t} from './i18n.js?v=15';
 import {demoState,saveDemoState} from './demo-store.js?v=9';
 import {allDishes,dishPhoto,menuDishes} from './catalog-tools.js?v=6';
 import {catalogView} from './catalog-view.js?v=15';
@@ -41,7 +41,7 @@ function visual(){
  const photoList=state.photos.map((src,i)=>'<figure><img src="'+esc(src)+'" alt="'+t('Foto {number} de la ubicación',{number:i+1})+'"><button data-remove="'+i+'">'+t('Quitar foto {number}',{number:i+1})+'</button></figure>').join('');
  const logo=state.logo===null?imageURL(catalog.logo):state.logo;
  const settings=localSettings(state,base.location,t,esc)+ '<p class="local-examples"><a href="../?preview=1&holiday=independence">'+t('Vista previa: Día de la Independencia')+'</a> · <a href="../?preview=1&holiday=thanksgiving">'+t('Vista previa: Día de Acción de Gracias')+'</a></p>';
- return ('<h1>'+t("Fotos de tu food truck")+'</h1><p>'+t("Sube hasta 10 fotos. Las primeras 5 se alternan con las de tus platillos en la portada. Todas aparecen en la galería de la ubicación.")+'</p><label>'+t("Dirección de la ventanilla")+' <input id="address" maxlength="240" value="')+esc(state.address)+'" placeholder="'+esc(base.location)+'"></label>'+settings+'<div class="visuals">'+(photoList||'<figure><img src="'+esc(imageURL(catalog.hero))+('" alt="'+t("Portada actual")+'"></figure>'))+'</div><div class="tools">'+input(t('Tomar foto'),'photoCam','image/*',true)+input(t('Elegir fotos'),'photos','image/*',false,true)+('</div><p class="gallery-count" role="status">'+t('{count} de {max} fotos',{count:state.photos.length,max:MAX_GALLERY_PHOTOS})+'</p><p class="gallery-count"><a href="https://taco-de-paso-menu-owner.zanystarling6.chatgpt.site/" target="_blank" rel="noopener">'+t('Abrir el panel para publicar fotos')+'</a></p><h2>'+t("Tu logo")+'</h2>')+(logo?'<img class="logopreview" src="'+esc(logo)+('" alt="'+t("Logo actual")+'">'):'')+'<div class="tools">'+input(t('Cambiar logo'),'logo')+(logo?('<button id="removeLogo">'+t("Quitar logo")+'</button>'):'')+'</div>';
+ return ('<h1>'+t("Fotos de tu food truck")+'</h1><p>'+t("Sube hasta 10 fotos. Se alternan con las de tus platillos en la portada y aparecen en la galería de la ubicación.")+'</p><label>'+t("Dirección de la ventanilla")+' <input id="address" maxlength="240" value="')+esc(state.address)+'" placeholder="'+esc(base.location)+'"></label>'+settings+'<div class="visuals">'+(photoList||'<figure><img src="'+esc(imageURL(catalog.hero))+('" alt="'+t("Portada actual")+'"></figure>'))+'</div><div class="tools">'+input(t('Tomar foto'),'photoCam','image/*',true)+input(t('Elegir fotos'),'photos','image/*',false,true)+('</div><p class="gallery-count" role="status">'+t('{count} de {max} fotos',{count:state.photos.length,max:MAX_GALLERY_PHOTOS})+'</p><p class="gallery-count"><a href="https://taco-de-paso-menu-owner.zanystarling6.chatgpt.site/" target="_blank" rel="noopener">'+t('Abrir el panel para publicar fotos')+'</a></p><h2>'+t("Tu logo")+'</h2>')+(logo?'<img class="logopreview" src="'+esc(logo)+('" alt="'+t("Logo actual")+'">'):'')+'<div class="tools">'+input(t('Cambiar logo'),'logo')+(logo?('<button id="removeLogo">'+t("Quitar logo")+'</button>'):'')+'</div>';
 }
 function table(){
  const visible=catalog.dishes.filter(d=>manual||rows.has(d.id));
@@ -107,7 +107,15 @@ main.addEventListener('input',e=>{updateCashPrice(e);const el=e.target,id=el.dat
 main.addEventListener('change',async e=>{
  const el=e.target;
  if(el.id==='report-month'||el.id==='report-source'){await loadReport(esc);return}
- if(el.dataset.visible){const id=el.dataset.visible;if(!el.checked&&allDishes(base,state).length-state.hidden.length===1){el.checked=true;notice(t('Deja un platillo visible.'),true);return}state.hidden=state.hidden.filter(v=>v!==id);if(!el.checked)state.hidden.push(id);main.querySelector('h1+p').textContent=dishCount(allDishes(base,state),state);filterCatalog();if(el.closest('[data-key]').hidden)$('catalog-hidden').focus();notice(t('Cambio listo para revisar.'));return}
+ if(el.dataset.visible){const id=el.dataset.visible;if(!el.checked&&allDishes(base,state).length-state.hidden.length===1){el.checked=true;notice(t('Deja un platillo visible.'),true);return}state.hidden=state.hidden.filter(v=>v!==id);if(!el.checked){
+  state.hidden.push(id);
+  if(state.specialDish===id)state.specialDish='auto';
+ }
+ const picker=$('special-dish');
+ const choices=document.createElement('template');
+ choices.innerHTML=specialSettings();
+ picker.replaceChildren(...choices.content.querySelector('select').children);
+ picker.value=[...picker.options].some(option=>option.value===state.specialDish)?state.specialDish:'auto';main.querySelector('h1+p').textContent=dishCount(allDishes(base,state),state);filterCatalog();if(el.closest('[data-key]').hidden)$('catalog-hidden').focus();notice(t('Cambio listo para revisar.'));return}
  if(el.dataset.plate){
  const id=el.dataset.plate, material=el.value;
  if(material)state.plates[id]=material;

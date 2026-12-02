@@ -2,6 +2,7 @@
 const tvText=guestLanguage.tr;
 const returnLink=document.querySelector('.tv-exit');
 returnLink.textContent=tvText('Volver al menú');
+returnLink.href=guestLanguage.link('./'+(new URLSearchParams(location.search).has('preview')?'?preview=1':''));
 for(const [id,text] of [['tv-prev','Anterior'],['tv-next','Siguiente'],['tv-full','Pantalla completa']])document.getElementById(id).textContent=tvText(text);
 const frame = document.querySelector('#tv-stage');
 const shell = document.querySelector('#tv-shell');
@@ -39,9 +40,10 @@ async function refresh() {
     document.title=next.name+' | '+tvText('Menú para TV');
     returnLink.href=guestLanguage.link('./'+(next.preview?'?preview=1':''));
     if(!Array.isArray(next.dishes) || !next.dishes.length) throw new Error();
-    if(next.revision===refreshed) return;
+    const snapshot=next.revision+'|'+(next.syncNotice?'cached':'live');
+    if(snapshot===refreshed) return;
     config = {...next,dishes:next.dishes.map(guestDishes)};
-    refreshed = next.revision;
+    refreshed = snapshot;
     pages = Math.max(1, Math.ceil(config.dishes.length/countPerPage));
     index = Math.min(index,pages-1);
     update();

@@ -96,7 +96,7 @@ function setupTheme(defaultTheme) {
 
 function cover(config) {
   const uploaded = config.locationPhotos?.length ? config.locationPhotos : [config.hero, ...(config.heroGallery || [])];
-  const locationPhotos = [...new Set(uploaded.slice(0, 5).filter(Boolean))];
+  const locationPhotos = [...new Set(uploaded.slice(0, config.locationPhotos?.length ? 10 : 5).filter(Boolean))];
   const dishes = config.dishes.filter(dish => dish.photo).slice(0, 5);
   const slides = [];
   for (let i = 0; i < Math.max(locationPhotos.length, dishes.length); i++) {
@@ -407,11 +407,12 @@ async function menu() {
   setupPrintPreview(config);
   const quantities = {};
   const cartKey = config.preview ? 'taco-preview-cart-v1' : 'taco-guest-cart-v1';
-  let savedFilter='all';
+  let savedFilter='all', menuChanged=false;
   try {
     const saved=JSON.parse(sessionStorage.getItem(cartKey)||'{}');
     savedFilter=saved.filter || 'all';
     if(saved.quantities){
+      menuChanged=Boolean(saved.revision&&saved.revision!==config.revision&&Object.keys(saved.quantities).length);
       for(const dish of config.dishes){
         const qty=saved.quantities?.[dish.id];
         if(Number.isInteger(qty)&&qty>0&&qty<=20)quantities[dish.id]=qty;
@@ -435,9 +436,11 @@ async function menu() {
   const cartButton = document.querySelector('#cart-open');
   const feedback = document.querySelector('#menu-feedback');
   const reload = document.querySelector('#reload-menu');
+  if(menuChanged)status.textContent=gt('El menú cambió. Revisa los platillos y precios de tu pedido.');
+  if(config.syncNotice)reload.hidden=false;
   const getLines = () => config.dishes.filter(d => quantities[d.id] > 0);
   function saveCart(){
-    try{sessionStorage.setItem(cartKey,JSON.stringify({filter:savedFilter,quantities}));}catch{}
+    try{sessionStorage.setItem(cartKey,JSON.stringify({revision:config.revision,filter:savedFilter,quantities}));}catch{}
   }
   function filterMenu(category){
     const filters=[...app.querySelectorAll('[data-filter]')];
@@ -461,7 +464,7 @@ async function menu() {
       <span>${quantities[d.id]}</span><button data-qty="${escape(d.id)}" data-delta="1" aria-label="${escape(gt('Agregar una porción de {name}',{name:d.name}))}">+</button></div></div>`).join('') +
       `
       <p class="cart-total"><b>${gt('Total de muestra')}</b><b>${money(total)}</b></p>
-      <button id="send-order">${gt('Mandar pedido de prueba')}</button>` : `<p>${gt('Agrega algo del menú y aquí aparecerá tu pedido.')}</p>`;
+      <button id="send-order" ${config.syncNotice ? 'disabled' : ''}>${gt('Mandar pedido de prueba')}</button>` : `<p>${gt('Agrega algo del menú y aquí aparecerá tu pedido.')}</p>`;
   }
   function change(id, delta) {
     if (busy) return;
@@ -519,9 +522,19 @@ async function menu() {
         button.innerHTML = `<span aria-hidden="true">+</span> ${gt('Agregar al carrito')}`;
       }, 850);
     }
-    if (button.dataset.qty) change(button.dataset.qty, Number(button.dataset.delta));
+    if (button.dataset.qty && !busy) {
+      const {qty,delta}=button.dataset;
+      change(qty, Number(delta));
+      const controls=[...cart.querySelectorAll('[data-qty]')];
+      const next=controls.find(control=>control.dataset.qty===qty&&control.dataset.delta===delta);
+      (next||controls[0]||dialog.querySelector('#close-cart')).focus({preventScroll:true});
+    }
     if (button.id === 'cart-open') dialog.showModal();
-    if (button.id === 'reload-menu') location.reload();
+    if (button.id === 'reload-menu') {
+      const url=new URL(location.href);
+      url.searchParams.set('revisar','pedido');
+      location.replace(url);
+    }
     if (button.id === 'close-cart') dialog.close();
     if (button.id === 'send-order' && !busy) {
       busy = true;
@@ -543,12 +556,19 @@ async function menu() {
         status.textContent = error.message;
         reload.hidden = error.status !== 409;
         button.disabled = error.status === 409;
+        if(!reload.hidden)reload.focus({preventScroll:true});
       }
       finally { busy = false; }
     }
   });
   filterMenu(savedFilter);
   render();
+  const url = new URL(location.href);
+  if(url.searchParams.get('revisar')==='pedido'){
+    url.searchParams.delete('revisar');
+    history.replaceState(history.state,'',url);
+    dialog.showModal();
+  }
   if (location.hash === '#menu-items') {
     document.querySelector('#menu-items').scrollIntoView({behavior:'instant'});
   }

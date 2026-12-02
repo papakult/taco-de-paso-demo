@@ -34,7 +34,7 @@ async function readLiveMenu(){
  menu.serverRevision=update.revision;
  menu.revision+=':'+update.revision;
  menu.updated=update.revision!=='initial';
- menu.special=update.special;
+ menu.special=menu.syncNotice ? null : update.special;
  menu.day=update.day;
  if(update.day)menu.revision+=':'+update.day;
  if(Array.isArray(update.dishes)){
@@ -60,6 +60,10 @@ async function readLiveMenu(){
  if(update.weatherStation)menu.weatherStation=update.weatherStation;
  if(typeof update.weatherTheme==='boolean')menu.weatherTheme=update.weatherTheme;
  for(const dish of menu.dishes)if(dish.id!==menu.special?.id&&Object.hasOwn(update.prices,dish.id))dish.price=update.prices[dish.id];
+ if(menu.syncNotice&&update.special){
+   const discounted=menu.dishes.find(d=>d.id===update.special.id);
+   if(discounted)discounted.price=update.special.original;
+ }
  if(update.logo!==null)menu.logo=update.logo;
  if(update.photos.length){
    menu.hero=update.photos[0];
