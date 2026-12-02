@@ -176,7 +176,7 @@ body[data-page="menu"] #app { zoom: 1.05; }
 }
 .cover-dish-label strong { min-width: 0; overflow-wrap: anywhere; }
 .cover-dish-label > span { color: #f9cf8d; white-space: nowrap; }
-.cover-dish-label .cover-number { padding-inline: .4rem; border-radius: 99px; color: #fff3d9; background: #3b5346; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cover-dish-label .cover-number { display: inline-grid; place-items: center; inline-size: 4.5em; padding-inline: .25rem; border-radius: 99px; color: #fff3d9; background: #3b5346; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .cover-controls {
   display: flex;
   width: max-content;
@@ -209,8 +209,8 @@ body[data-page="menu"] #app { zoom: 1.05; }
 .dish-topline { flex-wrap: wrap; justify-content: center; }
 .dish-content h3 { font-weight: 720; }
 .dish-number {
-  align-self: start; display: block; width: max-content; margin: .25rem auto 0;
-  padding: .24rem .64rem; border-radius: 99px; background: #e4ede2; color: #193b2c;
+  align-self: start; display: grid; place-items: center; inline-size: 4.5em; margin: .25rem auto 0;
+  padding: .24rem .35rem; border-radius: 99px; white-space: nowrap; background: #e4ede2; color: #193b2c;
   font: 760 clamp(1rem,3.4vw,1.3rem)/1.18 var(--menu-font); font-variant-numeric: tabular-nums;
 }
 .theme-night .dish-number { background: #e5ecdd; color: #16382a; }
@@ -242,7 +242,7 @@ body[data-page="menu"] #app { zoom: 1.05; }
 .tv-dish h2 { font-weight: 700; }
 .tv-dish .tv-picture { display: grid; align-items: center; width: 100%; min-height: 0; }
 .tv-dish .tv-visual { display: grid; align-content: center; justify-items: center; min-height: 0; gap: .27cqw; }
-.tv-dish .tv-number { display: block; border-radius: 99px; padding: .14cqw .48cqw; background: #e2ebdd; color: #193b2c; font-size: 1.28cqw; font-weight: 760; white-space: nowrap; }
+.tv-dish .tv-number { display: grid; place-items: center; inline-size: 4.5em; border-radius: 99px; padding: .14cqw .48cqw; background: #e2ebdd; color: #193b2c; font-size: 1.28cqw; font-weight: 760; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tv-tenant > div { min-width: 0; }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
