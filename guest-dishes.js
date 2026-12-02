@@ -135,8 +135,19 @@ Limón|Lime|Лайм|青柠|라임`.trim().split('\n').map(line=>line.split('|')
     const units={vaso:['cup','стакан','杯','컵'],tacos:['tacos','тако','份塔可','개 타코'],
       porción:['serving','порция','份','인분'],piezas:['pieces','шт.','件','개'],
       plato:['plate','блюдо','盘','접시'],combo:['combo','комбо','套','세트'],
-      'con guarnición':['with sides','с гарниром','配小菜','사이드 포함']};
-    return value.replace(/con guarnición|vaso|tacos|porción|piezas|plato|combo/g,unit=>units[unit][index]);
+      'con guarnición':['with sides','с гарниром','配小菜','사이드 포함'],
+      'con consomé':['with broth','с бульоном','配清汤','국물 포함'],
+      cemita:['cemita','семита','塞米塔','세미타'],
+      sopes:['sopes','сопес','索佩斯','소페스'],
+      mulita:['mulita','мулита','穆利塔','물리타'],
+      quesadilla:['quesadilla','кесадилья','芝士饼','케사디야'],
+      burrito:['burrito','буррито','墨西哥卷','부리토'],
+      torta:['torta sandwich','сэндвич торта','墨西哥三明治','토르타 샌드위치'],
+      huaraches:['huaraches','уарачес','瓦拉切斯','우아라체스'],
+      taquitos:['taquitos','такитос','酥脆塔基托','타키토'],
+      orden:['serving','порция','份','인분']};
+    const match=new RegExp(Object.keys(units).join('|'),'g');
+    return value.replace(match,unit=>units[unit][index]);
   };
   return translate;
 })();

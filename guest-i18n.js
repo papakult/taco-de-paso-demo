@@ -12,6 +12,7 @@ const guestLanguage = (() => {
     'Volver a intentar':['Try again','Повторить'],
     'Menú en formato 16:9':['16:9 menu','Меню в формате 16:9'],
     'g':['g','г'],
+    'kcal':['kcal','ккал'],
     'Descargar PDF base':['Download base PDF in Spanish','Скачать базовый PDF на испанском'],
     'El PDF base muestra los precios sin especial del día.':['The base PDF shows regular prices.','В базовом PDF указаны обычные цены.'],
     'Menú': ['Menu','Меню','菜单','메뉴'],

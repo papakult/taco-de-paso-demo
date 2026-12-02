@@ -501,7 +501,7 @@ async function menu() {
       detailsContent.innerHTML = `<h2 id="nutrition-title">${escape(dish.name)}</h2>
         ${drink ? '' : `<h3>${gt('Ingredientes')}</h3><p class="ingredients">${ingredients.length ? ingredients.map(escape).join(' · ') : gt('Ingredientes por confirmar.')}</p>`}
         ${drink && !info && dish.description ? `<p class="ingredients">${escape(dish.description)}</p>` : ''}
-        ${info ? `<div class="energy"><strong>${escape(info.kcal)} <small>kcal</small></strong><p class="portion">${gt('Por porción')} · ${portion}</p></div>` : ''}
+        ${info ? `<div class="energy"><strong>${escape(info.kcal)} <small>${gt('kcal')}</small></strong><p class="portion">${gt('Por porción')} · ${portion}</p></div>` : ''}
         ${nutrients.length ? `<dl>${nutrients.map(([label, grams]) => `<div><dt>${label}</dt><dd>${escape(grams)} ${gt("g")}</dd></div>`).join('')}</dl>` : ''}
         ${info ? `<p class="nutrition-note">${gt('Estimación de muestra. La receta y el tamaño de la porción pueden variar.')}</p>` : ''}`;
       detailsAdd.dataset.dish = dish.id;
