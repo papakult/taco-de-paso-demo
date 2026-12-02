@@ -1,6 +1,6 @@
 import {money,pasteCashPrice,readPrice,updateCashPrice} from './cash-price.js?v=3';
-import {dishCount,language,selectLanguage,t} from './i18n.js?v=17';
-import {demoState,saveDemoState} from './demo-store.js?v=10';
+import {dishCount,language,selectLanguage,t} from './i18n.js?v=18';
+import {demoState,saveDemoState} from './demo-store.js?v=11';
 import {allDishes,dishPhoto,menuDishes} from './catalog-tools.js?v=6';
 import {catalogView} from './catalog-view.js?v=16';
 import {packagingTeaser,packagingView} from './packaging.js?v=4';
@@ -64,8 +64,8 @@ function review(){
  const dishes=allDishes(base,state);
  const p=changes(dishes), edited=dishes.filter(d=>(p[d.id]??d.price)!==basePrice(d));
  const photoChange=JSON.stringify(original.photos)!==JSON.stringify(state.photos),logoChange=original.logo!==state.logo;
- const extra=['address','city','weatherStation','weatherTheme','ornamentTheme','custom','hidden','plates','specialDish'].filter(k=>JSON.stringify(original[k])!==JSON.stringify(state[k]));
- return {dirty:!!(edited.length||photoChange||logoChange||extra.length),html:('<h1>'+t("Revisa tu menú")+'</h1><div class="summary">')+(edited.map(d=>'<p>'+esc(d.name)+'<br><s>'+money(basePrice(d))+'</s> &nbsp; <strong>'+money(p[d.id]??d.price)+'</strong></p>').join(''))+(photoChange?'<p>'+t('Fotos de la ubicación: {count}',{count:state.photos.length})+'</p>':'')+(logoChange?('<p>'+t("Logo actualizado")+'</p>'):'')+extra.map(k=>'<p>'+({address:esc(t('Dirección: {address}',{address:state.address||base.location})),city:t('Ciudad, hora y clima'),weatherStation:t('Estación cercana y zona horaria'),weatherTheme:t('Diseño según el clima'),ornamentTheme:t('Ornamento de portada'),custom:t('Platillos propios: {count}',{count:state.custom.length}),hidden:t('Platillos visibles: {count}',{count:catalog.dishes.length}),specialDish:t('Especial del día'),plates:t('Presentaciones actualizadas')})[k]+'</p>').join('')+(!edited.length&&!photoChange&&!logoChange&&!extra.length?('<p>'+t("Tu menú está al día.")+'</p>'):'')+'</div>'};
+ const extra=['address','city','weatherStation','weatherTheme','weatherOrnaments','ornamentTheme','custom','hidden','plates','specialDish'].filter(k=>JSON.stringify(original[k])!==JSON.stringify(state[k]));
+ return {dirty:!!(edited.length||photoChange||logoChange||extra.length),html:('<h1>'+t("Revisa tu menú")+'</h1><div class="summary">')+(edited.map(d=>'<p>'+esc(d.name)+'<br><s>'+money(basePrice(d))+'</s> &nbsp; <strong>'+money(p[d.id]??d.price)+'</strong></p>').join(''))+(photoChange?'<p>'+t('Fotos de la ubicación: {count}',{count:state.photos.length})+'</p>':'')+(logoChange?('<p>'+t("Logo actualizado")+'</p>'):'')+extra.map(k=>'<p>'+({address:esc(t('Dirección: {address}',{address:state.address||base.location})),city:t('Ciudad, hora y clima'),weatherStation:t('Estación cercana y zona horaria'),weatherTheme:t('Diseño según el clima'),weatherOrnaments:t('Mostrar adornos según el clima'),ornamentTheme:t('Ornamento de portada'),custom:t('Platillos propios: {count}',{count:state.custom.length}),hidden:t('Platillos visibles: {count}',{count:catalog.dishes.length}),specialDish:t('Especial del día'),plates:t('Presentaciones actualizadas')})[k]+'</p>').join('')+(!edited.length&&!photoChange&&!logoChange&&!extra.length?('<p>'+t("Tu menú está al día.")+'</p>'):'')+'</div>'};
 }
 function draw(msg='',error=false,refreshReport=true){
  catalog={...base,dishes:menuDishes(base,{...state,prices:{}},options)};sets=pages(catalog.dishes);

@@ -1,4 +1,6 @@
 const translations = {
+  "Mostrar adornos según el clima": ["Weather-based ornaments", "Узоры по погоде"],
+  "Al apagarlo, se quitan los adornos de la parte superior del menú.": ["Turn this off to hide the ornaments at the top of the menu.", "Выключите, чтобы убрать узоры из шапки меню."],
   "Ornamento de portada": ["Cover ornament", "Орнамент на главной"],
   "México · mosaico": ["Mexico · mosaic", "Мексика · мозаика"],
   "Japón · ondas": ["Japan · waves", "Япония · волны"],

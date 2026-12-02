@@ -22,8 +22,9 @@ const localContext = (() => {
     anc: ['Anchorage, AK', 'America/Anchorage', 'PANC'],
   };
   const ornamentThemes={mandala:'Mandala Mix',mexico:'México · mosaico',japan:'Japón · ondas',morocco:'Marruecos · rombos',none:'Sin ornamento'};
-  const defaults = {city:'', weatherStation:'lax', weatherTheme:false,ornamentTheme:'mandala'};
+  const defaults = {city:'', weatherStation:'lax', weatherTheme:false,weatherOrnaments:true,ornamentTheme:'mandala'};
   const hasOrnamentTheme=key=>Object.hasOwn(ornamentThemes,key);
+  const ornamentsEnabled=state=>state.weatherOrnaments!==false&&state.ornamentTheme!=='none';
   const hasStation = key => Object.hasOwn(stations,key);
   const station = key => stations[hasStation(key) ? key : defaults.weatherStation];
   function dateInfo(date, zone) {
@@ -82,11 +83,13 @@ const localContext = (() => {
     try{localStorage.setItem(cacheKey,JSON.stringify({saved:Date.now(),weather:result}))}catch{}
     return result;
   }
-  return {stations,defaults,ornamentThemes,hasOrnamentTheme,hasStation,station,holiday,weatherMood,ornamentWeather,weather};
+  return {stations,defaults,ornamentThemes,hasOrnamentTheme,ornamentsEnabled,hasStation,station,holiday,weatherMood,ornamentWeather,weather};
 })();
 
 function localSettings(state, city, t, esc) {
   const current = localContext.station(state.weatherStation);
+  const ornamentsOn=localContext.ornamentsEnabled(state);
+  const theme=state.ornamentTheme==="none" ? localContext.defaults.ornamentTheme : state.ornamentTheme;
   return `<section class="local-settings" aria-labelledby="local-settings-title">
     <h2 id="local-settings-title">${t('Ciudad, hora y clima')}</h2>
     <label>${t('Ciudad que aparece en el menú')} <input id="local-city" maxlength="80" value="${esc(state.city || '')}" placeholder="${esc(city)}"></label>
@@ -94,11 +97,15 @@ function localSettings(state, city, t, esc) {
       <select id="weather-station">${Object.entries(localContext.stations).map(([key, [name]]) =>
         `<option value="${key}" ${name===current[0]?'selected':''}>${esc(name)}</option>`).join('')}</select>
     </label>
-    <label>${t('Ornamento de portada')}
-      <select id="ornament-theme">${Object.entries(localContext.ornamentThemes).map(([key,label])=>
-        `<option value="${key}" ${key===(state.ornamentTheme||localContext.defaults.ornamentTheme)?'selected':''}>${esc(t(label))}</option>`).join('')}</select>
+    <label class="local-check">
+      <input type="checkbox" role="switch" id="weather-ornaments" aria-describedby="weather-ornaments-help" ${ornamentsOn?'checked':''}>
+      ${t('Mostrar adornos según el clima')}
     </label>
-    <p>${t('El color y el motivo cambian con el día y el clima.')}</p>
+    <p id="weather-ornaments-help">${t('Al apagarlo, se quitan los adornos de la parte superior del menú.')}</p>
+    <label>${t('Ornamento de portada')}
+      <select id="ornament-theme" ${ornamentsOn?'':'disabled'}>${Object.entries(localContext.ornamentThemes).filter(([key])=>key!=='none').map(([key,label])=>
+        `<option value="${key}" ${key===(theme||localContext.defaults.ornamentTheme)?'selected':''}>${esc(t(label))}</option>`).join('')}</select>
+    </label>
     <label class="local-check"><input type="checkbox" id="weather-theme" ${state.weatherTheme?'checked':''}> ${t('Activar diseño según el clima')}</label>
     <p><span data-local-clock></span> <span data-local-weather></span> <a href="https://www.weather.gov/" rel="noopener" target="_blank">NWS</a></p>
     <p>${t('La temperatura y la humedad se actualizan desde la estación que elijas.')}</p>
@@ -130,7 +137,13 @@ function mountLocalSettings(root, state, locale, t) {
   };
   panel.querySelector('#local-city').addEventListener('input',event=>{state.city=event.target.value;});
   zone.addEventListener('change',()=>{state.weatherStation=zone.value;updateClock();updateWeather();});
-  panel.querySelector('#ornament-theme').addEventListener('change',event=>{state.ornamentTheme=event.target.value;});
+  const ornamentPicker=panel.querySelector('#ornament-theme');
+  ornamentPicker.addEventListener('change',event=>{state.ornamentTheme=event.target.value;});
+  panel.querySelector('#weather-ornaments').addEventListener('change',event=>{
+    state.weatherOrnaments=event.target.checked;
+    if(state.weatherOrnaments&&state.ornamentTheme==='none')state.ornamentTheme=ornamentPicker.value;
+    ornamentPicker.disabled=!state.weatherOrnaments;
+  });
   panel.querySelector('#weather-theme').addEventListener('change',event=>{state.weatherTheme=event.target.checked;});
   const clockTimer=setInterval(()=>{
     if(!panel.isConnected){clearInterval(clockTimer);return}

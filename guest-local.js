@@ -36,7 +36,9 @@ function mountGuestLocal(config) {
   const params=new URLSearchParams(location.search);
   const example=params.has('preview')&&params.get('holiday');
   const labels={independence:'Día de la Independencia',thanksgiving:'Día de Acción de Gracias'};
-  const ornamentTheme=localContext.hasOrnamentTheme(config.ornamentTheme)?config.ornamentTheme:localContext.defaults.ornamentTheme;
+  const ornamentTheme=localContext.ornamentsEnabled(config)
+    ? (localContext.hasOrnamentTheme(config.ornamentTheme)?config.ornamentTheme:localContext.defaults.ornamentTheme)
+    : 'none';
   store.dataset.ornament=ornamentTheme;
   let currentMandala;
   let observation;

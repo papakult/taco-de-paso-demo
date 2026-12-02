@@ -501,7 +501,7 @@ body:has(.cart[open]) { overflow: hidden; }
   --ornament-color: #a7c6d2; --ornament-angle: -7deg;
 }
 .store[data-ornament-weather="clear"] { --ornament-color: #f2ce92; --ornament-angle: 0deg; }
-/* Use the same weather-selected art at the edges of the header and behind the plates. */
+/* Weather-selected art at the edges of the header. */
 .store[data-ornament="mandala"] .store-top {
   position: relative;
   isolation: isolate;
@@ -527,25 +527,6 @@ body:has(.cart[open]) { overflow: hidden; }
   right: 0;
   transform: translate(50%, -50%) scaleX(-1);
 }
-.store[data-ornament="mandala"] .dish-picture { isolation: isolate; }
-.store[data-ornament="mandala"] .dish-picture::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  pointer-events: none;
-  width: 81%;
-  aspect-ratio: 1;
-  top: 50%;
-  left: 57%;
-  transform: translate(-50%, -50%);
-  opacity: .14;
-  filter: grayscale(1);
-  background: var(--mandala-art, none) center / contain no-repeat;
-  mask-image: radial-gradient(circle, transparent 18%, #000 58%, transparent 72%);
-}
-.store[data-ornament="mandala"] .dish:nth-child(even) .dish-picture::before { left: 43%; }
-.menu-night .store[data-ornament="mandala"] .dish-picture::before,
-.store.theme-night[data-ornament="mandala"] .dish-picture::before { opacity: .2; }
 @media (max-width: 680px) {
   .public-demo .store:not(.compact) .store-top {
     display: grid;

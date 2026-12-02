@@ -8,7 +8,7 @@ const dateLA = new Intl.DateTimeFormat('en-CA', {
 
 export function demoState() {
   return {
-    ...catalogDefaults, prices: {}, photos: [], logo: null, city: '', weatherStation: 'lax', weatherTheme: false, ornamentTheme: 'mandala', revision: 'initial',
+    ...catalogDefaults, prices: {}, photos: [], logo: null, city: '', weatherStation: 'lax', weatherTheme: false, weatherOrnaments: true, ornamentTheme: 'mandala', revision: 'initial',
     ...JSON.parse(localStorage.getItem(stateKey) || '{}'),
   };
 }
@@ -28,7 +28,7 @@ export function demoMenu(catalog, options) {
     dishes: menuDishes(catalog,state,options),
     location: state.address || catalog.location,
     specialDish: state.specialDish, ornamentTheme:state.ornamentTheme,
-    city: state.city, weatherStation: state.weatherStation, weatherTheme:state.weatherTheme,
+    city: state.city, weatherStation: state.weatherStation, weatherTheme:state.weatherTheme, weatherOrnaments:state.weatherOrnaments,
     hero: state.photos[0] || catalog.hero,
     heroGallery:[...state.photos, ...(catalog.heroGallery || [])],
     logo: state.logo ?? catalog.logo,

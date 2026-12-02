@@ -12,7 +12,7 @@ async function readLiveMenu(){
  if(!base.ok)throw Error('No se pudo abrir el menú.');
  const menu=await base.json();
  if(new URLSearchParams(location.search).has('preview')){
-   const [demo, options]=await Promise.all([import('./owner/demo-store.js?v=10'),fetch('./plate-options.json?v=15')]);
+   const [demo, options]=await Promise.all([import('./owner/demo-store.js?v=11'),fetch('./plate-options.json?v=15')]);
    if(!options.ok)throw Error('No pudimos abrir la vista previa.');
    const preview=demo.demoMenu(menu,await options.json());
    const offer=dailySpecial.apply(preview.dishes,preview.specialDish);
@@ -59,6 +59,7 @@ async function readLiveMenu(){
  if(update.city)menu.city=update.city;
  if(update.ornamentTheme)menu.ornamentTheme=update.ornamentTheme;
  if(update.weatherStation)menu.weatherStation=update.weatherStation;
+ if(typeof update.weatherOrnaments==='boolean')menu.weatherOrnaments=update.weatherOrnaments;
  if(typeof update.weatherTheme==='boolean')menu.weatherTheme=update.weatherTheme;
  for(const dish of menu.dishes)if(dish.id!==menu.special?.id&&Object.hasOwn(update.prices,dish.id))dish.price=update.prices[dish.id];
  if(menu.syncNotice&&update.special){
