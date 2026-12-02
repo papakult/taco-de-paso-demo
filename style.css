@@ -437,3 +437,44 @@ body:has(.cart[open]) { overflow: hidden; }
   .store-copy .gold { transition: transform .2s ease, background-color .2s ease; }
   .store-copy .gold:hover { transform: translateY(-2px); }
 }
+
+/* Keep the menu readable at phone widths and match the quiet type in the dish mockup. */
+#nutrition-title, .nutrition-panel h3, .nutrition-panel .energy strong,
+.nutrition-panel dl dd, .nutrition-panel .nutrition-actions button { font-weight: 400; }
+.nutrition-panel .nutrition-actions button { font-size: .938rem; }
+.daily-offer button { background: transparent; color: #7b3829; border: 1px solid #a77055; }
+.daily-offer button:hover { background: #f8e2af; }
+@media (max-width: 560px) {
+  .public-demo .store-top nav a, .store .dish-content p,
+  .store .dish-foot button, .dish .nutrition-trigger span { font-size: .9375rem; }
+  .store .dish-content p { line-height: 1.42; }
+  .store .dish-foot button { line-height: 1.25; text-wrap: balance; }
+}
+
+/* Quiet cover patterns, positioned behind the text and never over food photography. */
+.store[data-ornament-variant="1"] { --ornament-color: #f2bb73; --ornament-angle: 8deg; }
+.store[data-ornament-variant="2"] { --ornament-color: #91cabc; --ornament-angle: -7deg; }
+.store[data-ornament-variant="3"] { --ornament-color: #eaa083; --ornament-angle: 0deg; }
+.store[data-ornament-variant="4"] { --ornament-color: #f0cd8b; --ornament-angle: -13deg; }
+.store:is([data-ornament="mexico"],[data-ornament="japan"],[data-ornament="morocco"]) .store-copy::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  right: -3%; bottom: -9%; width: min(80%,25rem); aspect-ratio: 1;
+  transform: rotate(var(--ornament-angle, 0deg));
+  opacity: .26; mask-image: radial-gradient(ellipse, #000 18%, transparent 72%);
+}
+.store[data-ornament="mexico"] .store-copy::before {
+  background:
+    conic-gradient(from 45deg, var(--ornament-color) 25%, transparent 0 50%, var(--ornament-color) 0 75%, transparent 0) center / 39px 39px;
+}
+.store[data-ornament="japan"] .store-copy::before {
+  background:
+    repeating-radial-gradient(circle at 50% 103%, transparent 0 9px, var(--ornament-color) 10px 11px, transparent 12px 16px) 0 0 / 60px 28px;
+}
+.store[data-ornament="morocco"] .store-copy::before {
+  background:
+    repeating-linear-gradient(45deg, transparent 0 14px, var(--ornament-color) 15px 16px, transparent 17px 36px),
+    repeating-linear-gradient(-45deg, transparent 0 14px, var(--ornament-color) 15px 16px, transparent 17px 36px);
+}
+@media(max-width:620px) {
+  .store[data-ornament] .store-copy::before { width: min(60%,15rem); right: 0; opacity: .18; }
+}

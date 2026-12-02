@@ -5,11 +5,13 @@
   },
   "ej-sopes": {
     "paper": "./assets/visit/sopes-paper-v2.webp",
-    "plastic": "./assets/plate-options/ej-sopes-plastic-v2.webp"
+    "plastic": "./assets/plate-options/ej-sopes-plastic-v2.webp",
+    "kraft": "./assets/plate-options/ej-sopes-kraft.webp"
   },
   "ej-birriaplate": {
     "paper": "./assets/visit/ej-birriaplate-paper.webp",
-    "plastic": "./assets/plate-options/ej-birriaplate-plastic.webp"
+    "plastic": "./assets/plate-options/ej-birriaplate-plastic.webp",
+    "kraft": "./assets/plate-options/ej-birriaplate-kraft.webp"
   },
   "ej-chicharron": {
     "paper": "./assets/visit/chicharron-paper.webp",
@@ -89,7 +91,8 @@
   },
   "tacos": {
     "paper": "./assets/visit/tacos-paper.webp",
-    "plastic": "./assets/plate-options/tacos-plastic.webp"
+    "plastic": "./assets/plate-options/tacos-plastic.webp",
+    "kraft": "./assets/plate-options/tacos-kraft.webp"
   },
   "asada": {
     "paper": "./assets/visit/asada-paper.webp",

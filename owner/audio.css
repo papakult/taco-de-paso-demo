@@ -14,3 +14,7 @@ button { padding: .45rem .85rem; border: 0; border-radius: 1.6rem; background: #
 button[data-active] { background: #903c31; }
 button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid #96372d; outline-offset: 3px; }
 #radio-status, #mic-status { color: #5b5943; }
+
+.radio-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+.station-step { min-width: 48px; padding-inline: .55rem; font-size: 1.35rem; background: #dfebdf; color: #214636; }
+button:disabled, select:disabled { opacity: .5; cursor: default; }

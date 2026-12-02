@@ -4,31 +4,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Radio y micrófono | El Jefe Tacos</title>
-<link rel="stylesheet" href="./audio.css?v=1">
-<script defer src="./audio.js?v=1"></script>
+<link rel="stylesheet" href="./audio.css?v=2">
+<script defer src="./audio.js?v=2"></script>
 </head>
 <body>
 <main>
- <a href="./" class="back">Volver al panel</a>
- <p class="brand">El Jefe Tacos · Personal</p>
- <h1>Radio y micrófono</h1>
+ <a href="./" class="back" data-copy="Volver al panel">Volver al panel</a>
+ <p class="brand" data-copy="El Jefe Tacos · Personal">El Jefe Tacos · Personal</p>
+ <h1 data-copy="Radio y micrófono">Radio y micrófono</h1>
  <section>
-  <h2>Radio</h2>
-  <label for="station">Estación</label>
+  <h2 data-copy="Radio">Radio</h2>
+  <label for="station" data-copy="Estación">Estación</label>
   <select id="station"></select>
-  <button type="button" id="play">Reproducir radio</button>
+  <div class="radio-controls"><button type="button" class="station-step" id="prev" aria-label="Estación anterior">‹</button><button type="button" id="play" data-copy="Reproducir radio">Reproducir radio</button><button type="button" class="station-step" id="next" aria-label="Estación siguiente">›</button></div>
   <audio id="stream" preload="none"></audio>
-  <p id="radio-status" role="status">Radio apagada.</p>
-  <a id="station-site" target="_blank" rel="noopener noreferrer">Sitio de la estación</a>
+  <p id="radio-status" role="status" data-copy="Radio apagada.">Radio apagada.</p>
+  <a id="station-site" target="_blank" rel="noopener noreferrer" data-copy="Sitio de la estación">Sitio de la estación</a>
  </section>
  <section>
-  <h2>Micrófono para avisos</h2>
-  <p>Conecta tu bocina o interfaz de audio y elígela como salida en los ajustes del dispositivo. Baja el volumen antes de encender el micrófono. Usa audífonos si se escucha un pitido.</p>
-  <label for="microphone">Entrada de audio</label>
+  <h2 data-copy="Micrófono para avisos">Micrófono para avisos</h2>
+  <p data-copy="Conecta tu bocina o interfaz de audio y elígela como salida en los ajustes del dispositivo. Baja el volumen antes de encender el micrófono. Usa audífonos si se escucha un pitido.">Conecta tu bocina o interfaz de audio y elígela como salida en los ajustes del dispositivo. Baja el volumen antes de encender el micrófono. Usa audífonos si se escucha un pitido.</p>
+  <label for="microphone" data-copy="Entrada de audio">Entrada de audio</label>
   <select id="microphone"><option value="">Micrófono del dispositivo</option></select>
-  <button type="button" id="speak">Encender micrófono</button>
+  <button type="button" id="speak" data-copy="Encender micrófono">Encender micrófono</button>
   <audio id="monitor"></audio>
-  <p id="mic-status" role="status">El audio sale por tu equipo. No se graba.</p>
+  <p id="mic-status" role="status" data-copy="El audio sale por tu equipo. No se graba.">El audio sale por tu equipo. No se graba.</p>
  </section>
 </main>
 </body>

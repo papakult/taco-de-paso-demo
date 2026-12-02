@@ -1,8 +1,8 @@
 import {money,pasteCashPrice,readPrice,updateCashPrice} from './cash-price.js?v=3';
-import {dishCount,language,selectLanguage,t} from './i18n.js?v=15';
-import {demoState,saveDemoState} from './demo-store.js?v=9';
+import {dishCount,language,selectLanguage,t} from './i18n.js?v=17';
+import {demoState,saveDemoState} from './demo-store.js?v=10';
 import {allDishes,dishPhoto,menuDishes} from './catalog-tools.js?v=6';
-import {catalogView} from './catalog-view.js?v=15';
+import {catalogView} from './catalog-view.js?v=16';
 import {packagingTeaser,packagingView} from './packaging.js?v=4';
 import {mountPackagingOrder} from './packaging-order.js?v=3';
 import {reportView,loadReport,saveSale} from './report-view.js?v=13';
@@ -64,8 +64,8 @@ function review(){
  const dishes=allDishes(base,state);
  const p=changes(dishes), edited=dishes.filter(d=>(p[d.id]??d.price)!==basePrice(d));
  const photoChange=JSON.stringify(original.photos)!==JSON.stringify(state.photos),logoChange=original.logo!==state.logo;
- const extra=['address','city','weatherStation','weatherTheme','custom','hidden','plates','specialDish'].filter(k=>JSON.stringify(original[k])!==JSON.stringify(state[k]));
- return {dirty:!!(edited.length||photoChange||logoChange||extra.length),html:('<h1>'+t("Revisa tu menú")+'</h1><div class="summary">')+(edited.map(d=>'<p>'+esc(d.name)+'<br><s>'+money(basePrice(d))+'</s> &nbsp; <strong>'+money(p[d.id]??d.price)+'</strong></p>').join(''))+(photoChange?'<p>'+t('Fotos de la ubicación: {count}',{count:state.photos.length})+'</p>':'')+(logoChange?('<p>'+t("Logo actualizado")+'</p>'):'')+extra.map(k=>'<p>'+({address:esc(t('Dirección: {address}',{address:state.address||base.location})),city:t('Ciudad, hora y clima'),weatherStation:t('Estación cercana y zona horaria'),weatherTheme:t('Diseño según el clima'),custom:t('Platillos propios: {count}',{count:state.custom.length}),hidden:t('Platillos visibles: {count}',{count:catalog.dishes.length}),specialDish:t('Especial del día'),plates:t('Presentaciones actualizadas')})[k]+'</p>').join('')+(!edited.length&&!photoChange&&!logoChange&&!extra.length?('<p>'+t("Tu menú está al día.")+'</p>'):'')+'</div>'};
+ const extra=['address','city','weatherStation','weatherTheme','ornamentTheme','custom','hidden','plates','specialDish'].filter(k=>JSON.stringify(original[k])!==JSON.stringify(state[k]));
+ return {dirty:!!(edited.length||photoChange||logoChange||extra.length),html:('<h1>'+t("Revisa tu menú")+'</h1><div class="summary">')+(edited.map(d=>'<p>'+esc(d.name)+'<br><s>'+money(basePrice(d))+'</s> &nbsp; <strong>'+money(p[d.id]??d.price)+'</strong></p>').join(''))+(photoChange?'<p>'+t('Fotos de la ubicación: {count}',{count:state.photos.length})+'</p>':'')+(logoChange?('<p>'+t("Logo actualizado")+'</p>'):'')+extra.map(k=>'<p>'+({address:esc(t('Dirección: {address}',{address:state.address||base.location})),city:t('Ciudad, hora y clima'),weatherStation:t('Estación cercana y zona horaria'),weatherTheme:t('Diseño según el clima'),ornamentTheme:t('Ornamento de portada'),custom:t('Platillos propios: {count}',{count:state.custom.length}),hidden:t('Platillos visibles: {count}',{count:catalog.dishes.length}),specialDish:t('Especial del día'),plates:t('Presentaciones actualizadas')})[k]+'</p>').join('')+(!edited.length&&!photoChange&&!logoChange&&!extra.length?('<p>'+t("Tu menú está al día.")+'</p>'):'')+'</div>'};
 }
 function draw(msg='',error=false,refreshReport=true){
  catalog={...base,dishes:menuDishes(base,{...state,prices:{}},options)};sets=pages(catalog.dishes);
@@ -183,10 +183,10 @@ main.addEventListener('submit',async e=>{
  const fd=new FormData(e.target),name=fd.get('name').trim(),price=readPrice(fd.get('price'));
  if(!name||price===null)throw Error(t('Revisa el nombre y el precio.'));
  const d={id:'custom-'+crypto.randomUUID(),number:'FT-'+String(state.custom.length+1).padStart(3,'0'),name,price,category:fd.get('category'),description:fd.get('description').trim(),photo:'',variants:{}};
- for(const key of ['photo','paper','plastic']){const file=fd.get(key);if(!file?.size)continue;
+ for(const key of ['photo','paper','plastic','kraft']){const file=fd.get(key);if(!file?.size)continue;
  const photo=await prep(file,false);
  if(key==='photo')d.photo=photo;else d.variants[key]=photo}
- d.photo||=d.variants.paper||d.variants.plastic||'';state.custom.push(d);draw(t('Agregado al borrador: {dish}',{dish:d.number+' · '+d.name}));
+ d.photo||=d.variants.paper||d.variants.plastic||d.variants.kraft||'';state.custom.push(d);draw(t('Agregado al borrador: {dish}',{dish:d.number+' · '+d.name}));
  }catch(err){notice(t(err.message),true)}finally{busy=false;main.inert=false}
 });
 function loginScreen(message){
@@ -195,7 +195,7 @@ function loginScreen(message){
 }
 async function start(){
  if(sessionStorage.getItem(LOGIN_KEY)!=='yes'){loginScreen();return}
- const responses=await Promise.all([fetch('../sample.json?v=20'),fetch('../plate-options.json?v=14')]);
+ const responses=await Promise.all([fetch('../sample.json?v=20'),fetch('../plate-options.json?v=15')]);
  if(responses.some(response=>!response.ok))throw Error(t('No pudimos abrir el catálogo. Recarga la página.'));
  [base,options]=await Promise.all(responses.map(response=>response.json()));
  shop=new URL('../',location.href).href;original=demoState();state=structuredClone(original);

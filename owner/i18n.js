@@ -1,4 +1,12 @@
 const translations = {
+  "Ornamento de portada": ["Cover ornament", "Орнамент на главной"],
+  "México · mosaico": ["Mexico · mosaic", "Мексика · мозаика"],
+  "Japón · ondas": ["Japan · waves", "Япония · волны"],
+  "Marruecos · rombos": ["Morocco · diamonds", "Марокко · ромбы"],
+  "Sin ornamento": ["No ornament", "Без орнамента"],
+  "El color y el motivo cambian con el día y el clima.": ["The color and pattern change with the day and weather.", "Цвет и узор меняются с датой и погодой."],
+  "Plato estilo kraft": ["Kraft-style plate", "Тарелка в стиле крафт"],
+  "Foto en plato estilo kraft": ["Photo on a kraft-style plate", "Фото на тарелке в стиле крафт"],
   "Escribe 1250 para $12.50.": ["Type 1250 for $12.50.", "Наберите 1250 для цены $12.50."],
   "Idioma": ["Language", "Язык"],
   "Panel del dueño": ["Owner dashboard", "Кабинет владельца"],

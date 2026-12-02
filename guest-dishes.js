@@ -12,7 +12,7 @@ ej-mulita|Mulita|Meat and melted cheese between two crisp corn tortillas.|Мяс
 ej-quesacombo|Quesadilla Combo|Griddled quesadilla with rice and beans.|Поджаренная кесадилья с рисом и фасолью.|煎烤芝士饼配米饭和豆子。|노릇하게 구운 케사디야에 밥과 콩을 곁들입니다.
 ej-burrito|Burrito|Flour tortilla wrapped around meat, rice and beans.|Пшеничная лепёшка с мясом, рисом и фасолью.|面粉饼卷肉、米饭和豆子。|밀가루 토르티야에 고기, 밥, 콩을 넣어 말았습니다.
 ej-alambres|Alambres|Griddled meat, onion and bell pepper topped with melted cheese.|Мясо с жареным луком, сладким перцем и расплавленным сыром.|铁板肉、洋葱和彩椒，上面覆融化芝士。|철판에 구운 고기, 양파, 피망에 녹인 치즈를 올렸습니다.
-ej-vaso|Beef Birria Cup|Birria broth with shredded beef, served in a cup.|Бульон биррия с томлёной говядиной в стакане.|杯装比里亚汤，配手撕牛肉。|찢은 소고기를 넣은 비리아 국물을 컵에 담았습니다.
+ej-vaso|Beef Birria Cup|Birria broth with shredded beef, served in a cup.|Бульон для биррии с томлёной говядиной. Подаётся в стакане.|杯装比里亚汤，配手撕牛肉。|찢은 소고기를 넣은 비리아 국물을 컵에 담았습니다.
 ej-torta|Torta|Toasted telera roll with meat, lettuce, tomato and avocado.|Тостированная булочка телера с мясом, салатом, помидором и авокадо.|烤特莱拉面包夹肉、生菜、番茄和牛油果。|구운 텔레라 빵에 고기, 양상추, 토마토, 아보카도를 넣었습니다.
 ej-veggie|Vegetable Tacos|Corn tortillas with sautéed mushrooms, bell peppers and onion.|Кукурузные лепёшки с обжаренными грибами, сладким перцем и луком.|玉米饼配炒蘑菇、彩椒和洋葱。|옥수수 토르티야에 볶은 버섯, 피망, 양파를 넣었습니다.
 ej-birriaquesadilla|Beef Birria Quesadilla|Griddled flour tortilla with beef birria and melted cheese.|Поджаренная пшеничная лепёшка с биррией из говядины и расплавленным сыром.|煎烤面粉饼夹炖牛肉和融化芝士。|노릇하게 구운 밀가루 토르티야에 소고기 비리아와 녹인 치즈를 넣었습니다.
@@ -22,7 +22,7 @@ ej-nachos|Carne Asada Nachos|Tortilla chips with grilled beef, melted cheese and
 ej-fries|Carne Asada Fries|Fries topped with grilled beef, cheese and guacamole.|Картофель фри с говядиной на гриле, сыром и гуакамоле.|薯条配烤牛肉、芝士和牛油果酱。|감자튀김에 구운 소고기, 치즈, 과카몰리를 올렸습니다.
 ej-quesadilla|Quesadilla|Griddled flour tortilla filled with melted cheese.|Пшеничная лепёшка, поджаренная на плите, с расплавленным сыром.|铁板煎面粉饼夹融化芝士。|밀가루 토르티야에 녹인 치즈를 넣어 철판에 구웠습니다.
 ej-tacos|Meat Tacos|Corn tacos with chopped meat, onion and cilantro. The sample uses grilled beef.|Тако с рубленым мясом, луком и кинзой. В примере говядина на гриле.|玉米饼夹碎肉、洋葱和香菜，示例使用烤牛肉。|옥수수 타코에 다진 고기, 양파, 고수를 넣었습니다. 예시에는 구운 소고기가 들어갑니다.
-ej-birriadorados|Crispy Beef Birria Tacos|Crisp corn tortillas with beef birria, onion and cilantro.|Хрустящие кукурузные лепёшки с говядиной биррия, луком и кинзой.|酥脆玉米饼夹炖牛肉、洋葱和香菜。|바삭한 옥수수 토르티야에 소고기 비리아, 양파, 고수를 넣었습니다.
+ej-birriadorados|Crispy Beef Birria Tacos|Crisp corn tortillas with beef birria, onion and cilantro.|Хрустящие кукурузные лепёшки с биррией из говядины, луком и кинзой.|酥脆玉米饼夹炖牛肉、洋葱和香菜。|바삭한 옥수수 토르티야에 소고기 비리아, 양파, 고수를 넣었습니다.
 ej-doradoscombo|Crispy Taquito Combo|Crispy taquitos with lettuce and cheese, served with rice and beans.|Хрустящие такитос с салатом и сыром, с рисом и фасолью.|酥脆塔基托配生菜、芝士、米饭和豆子。|바삭한 타키토에 양상추와 치즈를 올리고 밥과 콩을 곁들입니다.
 ej-quesabirria|Quesabirria|Crispy birria tacos with melted cheese and consommé for dipping.|Хрустящие тако с биррией и расплавленным сыром. Подаются с бульоном.|酥脆比里亚塔可夹融化芝士，配蘸用清汤。|바삭한 비리아 타코에 녹인 치즈를 넣고 찍어 먹는 국물을 곁들입니다.
 tacos|Tacos al Pastor|Three tacos with pineapple, onion and cilantro.|Три тако с ананасом, луком и кинзой.|三份塔可，搭配菠萝、洋葱和香菜。|파인애플, 양파, 고수를 넣은 타코 세 개입니다.
@@ -48,7 +48,7 @@ Masa de maíz|Corn masa|Кукурузное тесто|玉米面团|옥수수 �
 Frijoles|Beans|Фасоль|豆子|콩
 Lechuga|Lettuce|Листовой салат|生菜|양상추
 Queso fresco|Fresh cheese|Свежий сыр|鲜芝士|프레시 치즈
-Birria de res|Beef birria|Говядина биррия|比里亚炖牛肉|소고기 비리아
+Birria de res|Beef birria|Биррия из говядины|比里亚炖牛肉|소고기 비리아
 Arroz|Rice|Рис|米饭|밥
 Chicharrón|Pork rinds|Свиные шкварки|炸猪皮|돼지껍질
 Salsa verde|Green salsa|Зелёная сальса|青莎莎酱|그린 살사
@@ -96,24 +96,24 @@ Limón|Lime|Лайм|青柠|라임`.trim().split('\n').map(line=>line.split('|')
 Комбо с кесадильей|芝士饼套餐|케사디야 세트
 Буррито|墨西哥卷|부리토
 Аламбрес|阿兰布雷斯铁板肉|알람브레스
-Биррия в стакане|杯装比里亚牛肉汤|컵 소고기 비리아
+Бульон для биррии|杯装比里亚牛肉汤|컵 소고기 비리아
 Торта|墨西哥三明治|토르타
 Овощные тако|蔬菜塔可|채소 타코
-Кесадилья с говядиной биррия|炖牛肉芝士饼|소고기 비리아 케사디야
+Кесадилья с биррией из говядины|炖牛肉芝士饼|소고기 비리아 케사디야
 Уарачес|瓦拉切斯玉米饼|우아라체스
 Хрустящие такитос|酥脆塔基托|바삭한 타키토
 Начос с говядиной|烤牛肉玉米片|구운 소고기 나초
 Картофель фри с говядиной|烤牛肉薯条|구운 소고기 감자튀김
 Кесадилья|墨西哥芝士饼|케사디야
 Тако с мясом|肉塔可|고기 타코
-Хрустящие тако с говядиной биррия|酥脆炖牛肉塔可|바삭한 소고기 비리아 타코
+Хрустящие тако с биррией из говядины|酥脆炖牛肉塔可|바삭한 소고기 비리아 타코
 Комбо с хрустящими такитос|酥脆塔基托套餐|바삭한 타키토 세트
 Кесабиррия|芝士比里亚塔可|케사비리아
 Тако аль пастор|阿尔帕斯托塔可|알 파스토르 타코
 Тако с говядиной на гриле|烤牛肉塔可|구운 소고기 타코
 Тако с курицей|鸡肉塔可|닭고기 타코
 Тако с грибами|蘑菇塔可|버섯 타코
-Кесадилья с биррией из говядины|比里亚芝士饼|비리아 케사디야
+Кесадилья с биррией и бульоном|比里亚芝士饼|비리아 케사디야
 Кесадилья с сыром|芝士夹饼|치즈 케사디야
 Буррито с говядиной|烤牛肉卷|구운 소고기 부리토
 Эскитес|杯装玉米|에스키테스
