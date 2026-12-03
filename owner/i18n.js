@@ -1,4 +1,9 @@
 const translations = {
+    "¿Lo quieres sin algo?":["Want to leave anything out?", "Убрать что-нибудь?"],
+    "Marca lo que quieres quitar.":["Check the ingredients to leave out.", "Отметьте ингредиенты, которые нужно убрать."],
+    "Sin: {ingredients}":["Without: {ingredients}", "Без: {ingredients}"],
+    "Pedidos recientes":["Recent orders", "Последние заказы"],
+
   "Mostrar adornos según el clima": ["Weather-based ornaments", "Узоры по погоде"],
   "Al apagarlo, se quitan los adornos de la parte superior del menú.": ["Turn this off to hide the ornaments at the top of the menu.", "Выключите, чтобы убрать узоры из шапки меню."],
   "Ornamento de portada": ["Cover ornament", "Орнамент на главной"],

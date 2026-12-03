@@ -242,3 +242,6 @@
 .special-setting select { width: 100%; min-width: 0; min-height: 44px; font-size: 1rem; }
 .special-setting small { font-weight: 400; }
 .nav > :is(a,button) { text-align: center; white-space: normal; }
+
+.order-tickets article { padding: .75rem 0; border-bottom: 1px solid #b3b7a5; }
+.order-tickets .order-omissions { display: block; margin: .25rem 0; }

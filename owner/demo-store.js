@@ -1,3 +1,4 @@
+import {orderLines} from './order-lines.js?v=1';
 import {catalogDefaults,menuDishes} from './catalog-tools.js?v=6';
 
 const stateKey = 'taco-de-paso-editor-preview-v1';
@@ -44,14 +45,7 @@ export function savePreviewOrder(menu, data, source) {
   const previous = orders();
   const id = data.request.slice(0,8).toUpperCase();
   if (previous.some(order => order.request === data.request && order.source === source)) return {id};
-  const available = new Map(menu.dishes.map(dish => [dish.id,dish]));
-  const lines = Object.entries(data.items).map(([key,qty])=>{
-    const item = available.get(key);
-    if (!item || !Number.isInteger(qty) || qty<1 || qty>99) throw Error('Revisa las porciones.');
-    const number=item.displayNumber ? '#'+item.displayNumber : item.number;
-    return {id:key,number,name:item.name,qty,price:item.price};
-  });
-  if (!lines.length) throw Error('Elige un platillo.');
+  const lines = orderLines(menu.dishes,data);
   previous.push({request:data.request, source, day:dateLA.format(new Date()), lines});
   try { localStorage.setItem(ordersKey,JSON.stringify(previous)); }
   catch { throw Error('El navegador no pudo guardar el pedido.'); }
@@ -64,9 +58,11 @@ function monthTotals(entries, month) {
   for (const {day,lines} of entries) {
     if (!day.startsWith(month+'-')) continue;
     totals.orders++;
+    const counted=new Set();
     for (const line of lines) {
       const item = dishes.get(line.id) || {id:line.id, number:line.number, name:line.name, orders:0, units:0};
-      item.orders++;
+      if(!counted.has(line.id))item.orders++;
+      counted.add(line.id);
       item.units += line.qty;
       dishes.set(item.id,item);
       totals.units += line.qty;
@@ -80,5 +76,5 @@ export function previewReport(month, source) {
   const [year,number] = month.split('-').map(Number);
   const prior = new Date(Date.UTC(year,number-2,1)).toISOString().slice(0,7);
   const entries = orders().filter(order=>order.source===source);
-  return {prior, selected:monthTotals(entries,month), previous:monthTotals(entries,prior)};
+  return {prior, selected:monthTotals(entries,month), previous:monthTotals(entries,prior), recent:entries.filter(order=>order.day.startsWith(month+'-')).slice(-20).reverse().map(order=>({id:order.request.slice(0,8).toUpperCase(),day:order.day,lines:order.lines}))};
 }

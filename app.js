@@ -55,7 +55,7 @@ async function api(path, data) {
     error.status=409; throw error;
   }
   if(menu.preview) {
-    const demo = await import('./owner/demo-store.js?v=11');
+    const demo = await import('./owner/demo-store.js?v=12');
     return demo.savePreviewOrder(menu, data, 'demo');
   }
   const res=await fetch(ownerURL+'/api/demo-order',{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,revision:menu.serverRevision,day:menu.day}),signal:AbortSignal.timeout(12000)});
@@ -375,7 +375,7 @@ function closeOnBackdrop(event) {
 
 async function menu() {
   const config = await api('menu');
-  config.dishes = config.dishes.map(guestDishes);
+  config.dishes = config.dishes.map(dish=>({...guestDishes(dish),originalIngredients:dish.ingredients||[]}));
   document.title = config.name + ' | ' + gt('Menú');
   const notice = gt(config.preview ? 'Vista previa del editor · Cambios de este navegador' : (config.syncNotice || ''));
   app.innerHTML = (notice ? `<p class="demo-message" role="status">${escape(notice)}</p>` : '') + storefront(config) + `<div class="fixed-cart"><button id="cart-open">${icon('shopping-bag')} <span>${gt('Mi pedido')}</span><b id="count">0</b><strong id="cart-value">$0.00</strong></button></div>
@@ -407,18 +407,23 @@ async function menu() {
   app.querySelector('.store-footer').append(ownerLink);
   setupPrintPreview(config);
   setupGuestViews(app);
-  const quantities = {};
+  const selections = {};
   const cartKey = config.preview ? 'taco-preview-cart-v1' : 'taco-guest-cart-v1';
+  const selectionKey=(id,omit=[])=>JSON.stringify([id,[...omit].sort()]);
   let savedFilter='all', menuChanged=false;
   try {
     const saved=JSON.parse(sessionStorage.getItem(cartKey)||'{}');
-    savedFilter=saved.filter || 'all';
-    if(saved.quantities){
-      menuChanged=Boolean(saved.revision&&saved.revision!==config.revision&&Object.keys(saved.quantities).length);
-      for(const dish of config.dishes){
-        const qty=saved.quantities?.[dish.id];
-        if(Number.isInteger(qty)&&qty>0&&qty<=20)quantities[dish.id]=qty;
+    savedFilter=saved.filter||'all';
+    const entries=saved.selections?Object.values(saved.selections):Object.entries(saved.quantities||{}).map(([id,qty])=>({id,qty,omit:[]}));
+    menuChanged=Boolean(saved.revision&&saved.revision!==config.revision&&entries.length);
+    for(const entry of entries){
+      const dish=config.dishes.find(dish=>dish.id===entry.id);
+      if(!dish||!Number.isInteger(entry.qty)||entry.qty<1||entry.qty>20||!Array.isArray(entry.omit))continue;
+      if(new Set(entry.omit).size!==entry.omit.length||entry.omit.some(value=>!dish.originalIngredients.includes(value))){
+        menuChanged=true;
+        continue;
       }
+      selections[selectionKey(entry.id,entry.omit)]={id:entry.id,qty:entry.qty,omit:entry.omit};
     }
   }catch{}
   const languageSelect=app.querySelector('#guest-language');
@@ -440,9 +445,15 @@ async function menu() {
   const reload = document.querySelector('#reload-menu');
   if(menuChanged)status.textContent=gt('El menú cambió. Revisa los platillos y precios de tu pedido.');
   if(config.syncNotice)reload.hidden=false;
-  const getLines = () => config.dishes.filter(d => quantities[d.id] > 0);
+  const getLines=()=>Object.entries(selections).map(([key,line])=>({...config.dishes.find(d=>d.id===line.id),...line,key}));
+  const omissionText=line=>line.omit.map(value=>{
+    const dish=config.dishes.find(d=>d.id===line.id);
+    return dish.ingredients[dish.originalIngredients.indexOf(value)];
+  }).join(', ');
+  const omissionMarkup=line=>line.omit.length?`<small class="order-omissions">${escape(gt('Sin: {ingredients}',{ingredients:omissionText(line)}))}</small>`:'';
+
   function saveCart(){
-    try{sessionStorage.setItem(cartKey,JSON.stringify({revision:config.revision,filter:savedFilter,quantities}));}catch{}
+    try{sessionStorage.setItem(cartKey,JSON.stringify({revision:config.revision,filter:savedFilter,selections}));}catch{}
   }
   function filterMenu(category){
     const filters=[...app.querySelectorAll('[data-filter]')];
@@ -453,40 +464,44 @@ async function menu() {
   }
   function render() {
     saveCart();
-    const itemCount = Object.values(quantities).reduce((a,b)=>a+b,0);
+    const itemCount = Object.values(selections).reduce((sum,line)=>sum+line.qty,0);
     count.textContent = itemCount;
     count.toggleAttribute('data-empty', itemCount===0);
     const lines = getLines();
-    const total = lines.reduce((sum,d) => sum + d.price * quantities[d.id], 0);
+    const total = lines.reduce((sum,d) => sum + d.price * d.qty, 0);
     cartValue.textContent = money(total);
     cart.innerHTML = lines.length ? `<div class="cart-pickup"><b>${gt('Recoge en la ventanilla')}</b>
       <p>${escape(gt(config.location))}</p>${config.hours ? `<small>${escape(gt(config.hours))}</small>` : ''}</div>` +
-      lines.map(d => `<div class="cart-line"><div><b>${d.displayNumber ? '№ '+escape(d.displayNumber)+' · ' : ''}${escape(d.name)}</b><br>${money(d.price * quantities[d.id])}</div>
-      <div class="quant"><button data-qty="${escape(d.id)}" data-delta="-1" aria-label="${escape(gt('Quitar una porción de {name}',{name:d.name}))}">−</button>
-      <span>${quantities[d.id]}</span><button data-qty="${escape(d.id)}" data-delta="1" aria-label="${escape(gt('Agregar una porción de {name}',{name:d.name}))}">+</button></div></div>`).join('') +
+      lines.map(d => `<div class="cart-line"><div><b>${d.displayNumber ? '№ '+escape(d.displayNumber)+' · ' : ''}${escape(d.name)}</b>${omissionMarkup(d)}<br>${money(d.price * d.qty)}</div>
+      <div class="quant"><button data-qty="${escape(d.key)}" data-delta="-1" aria-label="${escape(gt('Quitar una porción de {name}',{name:d.name}))}">−</button>
+      <span>${d.qty}</span><button data-qty="${escape(d.key)}" data-delta="1" aria-label="${escape(gt('Agregar una porción de {name}',{name:d.name}))}">+</button></div></div>`).join('') +
       `
       <p class="cart-total"><b>${gt('Total de muestra')}</b><b>${money(total)}</b></p>
       <button id="send-order" ${config.syncNotice ? 'disabled' : ''}>${gt('Mandar pedido de prueba')}</button>` : `<p>${gt('Agrega algo del menú y aquí aparecerá tu pedido.')}</p>`;
   }
-  function change(id, delta) {
-    if (busy) return;
-    const qty = Math.max(0, Math.min(20, (quantities[id] || 0) + delta));
-    if (qty) quantities[id] = qty;
-    else delete quantities[id];
+  function change(id, delta, omit=[]) {
+    if(busy)return;
+    const key=selectionKey(id,omit);
+    const quantity=Math.max(0,Math.min(20,(selections[key]?.qty||0)+delta));
+    const other=Object.values(selections).filter(line=>line.id===id&&selectionKey(id,line.omit)!==key).reduce((sum,line)=>sum+line.qty,0);
+    if(quantity+other>20)return;
+    if(quantity)selections[key]={id,qty:quantity,omit:[...omit]};
+    else delete selections[key];
     request = null;
     status.textContent = '';
     render();
     if (delta > 0) {
       const item = config.dishes.find(dish => dish.id === id);
-      feedback.textContent = gt('{name}: {qty} en tu pedido.',{name:item.name,qty});
+      feedback.textContent = gt('{name}: {qty} en tu pedido.',{name:item.name,qty:quantity});
       cartButton.classList.remove('bump');
       requestAnimationFrame(() => cartButton.classList.add('bump'));
     }
   }
   detailsAdd.addEventListener('click', () => {
     if (busy || !details.open) return;
+    const omit=[...detailsContent.querySelectorAll('[data-omit]:checked')].map(input=>input.value);
     details.close();
-    change(detailsAdd.dataset.dish, 1);
+    change(detailsAdd.dataset.dish,1,omit);
   });
   app.addEventListener('click', async event => {
     const button = event.target.closest('button');
@@ -502,10 +517,11 @@ async function menu() {
         .replace(/\([^()]+\)$/, weight => `<span class="portion-weight">${weight}</span>`) : '';
       detailsContent.innerHTML = `<h2 id="nutrition-title">${escape(dish.name)}</h2>
         ${drink ? '' : `<h3>${gt('Ingredientes')}</h3><p class="ingredients">${ingredients.length ? ingredients.map(escape).join(' · ') : gt('Ingredientes por confirmar.')}</p>`}
+        ${!drink&&ingredients.length?`<fieldset class="ingredient-options"><legend>${gt('¿Lo quieres sin algo?')}</legend><p>${gt('Marca lo que quieres quitar.')}</p>${ingredients.map((label,index)=>`<label><input type="checkbox" data-omit value="${escape(dish.originalIngredients[index])}"> ${escape(label)}</label>`).join('')}</fieldset>`:''}
         ${drink && !info && dish.description ? `<p class="ingredients">${escape(dish.description)}</p>` : ''}
         ${info ? `<div class="energy"><strong>${escape(info.kcal)} <small>${gt('kcal')}</small></strong><p class="portion">${gt('Por porción')} · ${portion}</p></div>` : ''}
         ${nutrients.length ? `<dl>${nutrients.map(([label, grams]) => `<div><dt>${label}</dt><dd>${escape(grams)} ${gt("g")}</dd></div>`).join('')}</dl>` : ''}
-        ${info ? `<p class="nutrition-note">${gt('Estimación de muestra. La receta y el tamaño de la porción pueden variar.')}</p>` : ''}`;
+        ${info ? `<p class="nutrition-note">${gt('Valores para la receta original.')} ${gt('Estimación de muestra. La receta y el tamaño de la porción pueden variar.')}</p>` : ''}`;
       detailsAdd.dataset.dish = dish.id;
       detailsAdd.setAttribute('aria-label', gt('Agregar al carrito: {name}', {name:dish.name}));
       details.showModal();
@@ -526,7 +542,9 @@ async function menu() {
     }
     if (button.dataset.qty && !busy) {
       const {qty,delta}=button.dataset;
-      change(qty, Number(delta));
+      const line=selections[qty];
+      if(!line)return;
+      change(line.id,Number(delta),line.omit);
       const controls=[...cart.querySelectorAll('[data-qty]')];
       const next=controls.find(control=>control.dataset.qty===qty&&control.dataset.delta===delta);
       (next||controls[0]||dialog.querySelector('#close-cart')).focus({preventScroll:true});
@@ -544,11 +562,15 @@ async function menu() {
       status.textContent = gt('Mandando el pedido…');
       try {
         request ??= newRequest();
-        const order = await api('order', {request, revision:config.revision, items:quantities});
+        const lines=getLines();
+        const items={};
+        for(const line of lines)items[line.id]=(items[line.id]||0)+line.qty;
+        const preparations=lines.map(({id,qty,omit})=>({id,qty,omit}));
+        const order = await api('order', {request, revision:config.revision, items,preparations});
         const ordered = getLines();
-        const total = ordered.reduce((sum,d)=>sum+d.price*quantities[d.id],0);
-        const receipt = ordered.map(d=>`<li><span>${quantities[d.id]} × ${escape(d.name)}</span><b>${money(d.price * quantities[d.id])}</b></li>`).join('');
-        for (const id of Object.keys(quantities)) delete quantities[id];
+        const total = ordered.reduce((sum,d)=>sum+d.price*d.qty,0);
+        const receipt = ordered.map(d=>`<li><span>${d.qty} × ${escape(d.name)}${omissionMarkup(d)}</span><b>${money(d.price * d.qty)}</b></li>`).join('');
+        for (const key of Object.keys(selections)) delete selections[key];
         request = null;
         render();
         cart.innerHTML = `<ol class="order-receipt" aria-label="${gt('Platillos del pedido')}">${receipt}</ol>

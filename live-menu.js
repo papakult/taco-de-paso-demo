@@ -12,7 +12,7 @@ async function readLiveMenu(){
  if(!base.ok)throw Error('No se pudo abrir el menú.');
  const menu=await base.json();
  if(new URLSearchParams(location.search).has('preview')){
-   const [demo, options]=await Promise.all([import('./owner/demo-store.js?v=11'),fetch('./plate-options.json?v=15')]);
+   const [demo, options]=await Promise.all([import('./owner/demo-store.js?v=12'),fetch('./plate-options.json?v=15')]);
    if(!options.ok)throw Error('No pudimos abrir la vista previa.');
    const preview=demo.demoMenu(menu,await options.json());
    const offer=dailySpecial.apply(preview.dishes,preview.specialDish);

@@ -2,6 +2,12 @@ const guestLanguage = (() => {
   const names={es:'Español',en:'English',ru:'Русский'};
   const locales={es:'es-US',en:'en-US',ru:'ru-RU'};
   const strings = {
+    'Valores para la receta original.':['Values for the standard recipe.','Значения для исходного состава.'],
+    "¿Lo quieres sin algo?":["Want to leave anything out?", "Убрать что-нибудь?"],
+    "Marca lo que quieres quitar.":["Check the ingredients to leave out.", "Отметьте ингредиенты, которые нужно убрать."],
+    "Sin: {ingredients}":["Without: {ingredients}", "Без: {ingredients}"],
+    "Pedidos recientes":["Recent orders", "Последние заказы"],
+
     'Especial del día':['Today’s special','Акция дня'],
     'Los Ángeles, CA':['Los Angeles, CA','Лос-Анджелес, Калифорния'],
     'Se te antoja algo rico. Pídelo desde el cel.':['Craving a bite? Order from your phone.','Захотелось вкусного? Закажите с телефона.'],

@@ -1,5 +1,5 @@
-import {language,t} from './i18n.js?v=13';
-import {previewReport,savePreviewOrder} from './demo-store.js?v=6';
+import {language,t} from './i18n.js?v=19';
+import {previewReport,savePreviewOrder} from './demo-store.js?v=12';
 const cash=value=>new Intl.NumberFormat(language()==='es'?'es-US':language(),{style:'currency',currency:'USD'}).format(value/100);
 const dateLA=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'});
 let month=dateLA.format(new Date()).slice(0,7),source='sale',request;
@@ -27,6 +27,7 @@ export async function loadReport(esc){
  const ids=new Set([...a.dishes,...b.dishes].map(d=>d.id));
  const rows=[...ids].map(id=>{const x=a.dishes.find(d=>d.id===id),y=b.dishes.find(d=>d.id===id),d=x||y;return '<tr><td>'+esc(reportNumber(d))+'<br>'+esc(d.name)+'</td><td>'+(x?.orders||0)+'</td><td>'+(x?.units||0)+'</td><td>'+(y?.units||0)+'</td><td>'+delta((x?.units||0)-(y?.units||0))+'</td></tr>'}).join('');
  target.innerHTML='<p>'+esc(t('Comparado con {month}. Horario de Los Ángeles.',{month:data.prior}))+'</p><div class="metrics">'+metrics.map(([label,k,f])=>'<div><small>'+label+'</small><b>'+f(a[k])+'</b><small>'+delta(a[k]-b[k],f)+(' '+t("vs. mes anterior")+'</small></div>')).join('')+'</div>'+(rows?('<h2>'+t("Demanda por platillo")+'</h2><table class="demand"><thead><tr><th>'+t("Platillo")+'</th><th>'+t("Pedidos")+'</th><th>'+t("Porciones")+'</th><th>'+t("Porciones antes")+'</th><th>'+t("Cambio")+'</th></tr></thead><tbody>')+rows+'</tbody></table>':('<p>'+t("Aún no hay registros en estos dos meses.")+'</p>'));
+ if(data.recent?.length)target.insertAdjacentHTML('beforeend','<section class="order-tickets"><h2>'+t('Pedidos recientes')+'</h2>'+data.recent.map(order=>'<article><h3>'+esc(order.id)+' · '+esc(order.day)+'</h3><ul>'+order.lines.map(line=>'<li>'+esc(line.qty)+' × '+esc(line.name)+(line.omit?.length?'<strong class="order-omissions">'+t('Sin: {ingredients}',{ingredients:esc(line.omit.join(', '))})+'</strong>':'')+'</li>').join('')+'</ul></article>').join('')+'</section>');
  }catch(e){if(target.dataset.query===params)target.textContent=t(e.message)||t('No se pudo cargar el reporte.')}
 }
 export async function saveSale(form,dishes){

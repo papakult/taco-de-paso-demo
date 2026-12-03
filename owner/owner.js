@@ -1,11 +1,11 @@
 import {money,pasteCashPrice,readPrice,updateCashPrice} from './cash-price.js?v=3';
-import {dishCount,language,selectLanguage,t} from './i18n.js?v=18';
-import {demoState,saveDemoState} from './demo-store.js?v=11';
+import {dishCount,language,selectLanguage,t} from './i18n.js?v=19';
+import {demoState,saveDemoState} from './demo-store.js?v=12';
 import {allDishes,dishPhoto,menuDishes} from './catalog-tools.js?v=6';
 import {catalogView} from './catalog-view.js?v=16';
 import {packagingTeaser,packagingView} from './packaging.js?v=4';
 import {mountPackagingOrder} from './packaging-order.js?v=3';
-import {reportView,loadReport,saveSale} from './report-view.js?v=13';
+import {reportView,loadReport,saveSale} from './report-view.js?v=14';
 let base,options;
 import {pages,sheet,scan} from './sheet.js?v=12';
 const main=document.querySelector('#main'),paper=document.querySelector('#paper');
