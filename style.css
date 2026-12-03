@@ -569,7 +569,50 @@ body:has(.guest-view[open]) { overflow: hidden; }
 .ingredient-options input { width: 20px; height: 20px; accent-color: #244736; flex: none; }
 .order-omissions { display: block; font-size: .95rem; font-weight: 600; margin: .3rem 0; }
 
-.guest-chat-link{display:inline-flex;align-items:center;gap:7px;padding:9px 15px;border:1px solid currentColor;border-radius:22px;min-height:44px;color:inherit;text-decoration:none;margin:8px auto}.guest-chat-link svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7}.store-top-radio{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px}
+/* Keep radio centered independently of the main navigation. */
+.public-demo .store:not(.compact) .store-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: .5rem;
+}
+.store-top-radio { display: block; order: -1; width: 100%; text-align: center; }
+.public-demo .store-top nav {
+  display: flex;
+  width: min(100%, 42rem);
+  align-items: center;
+  justify-content: space-between;
+  gap: .35rem;
+  flex-wrap: nowrap;
+}
+.public-demo .store-top nav > a {
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+}
+.public-demo .store-top .guest-chat-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  margin: 0;
+  padding: .3rem .45rem;
+  border: 0;
+  color: inherit;
+  text-decoration: none;
+}
+.guest-chat-link svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.7; flex: none; }
+.guest-language-short { display: none; }
+@media (max-width: 560px) {
+  .public-demo .store-top .guest-chat-link { padding: 0; }
+  .guest-chat-link > span { display: none; }
+  .public-demo .store-top nav { gap: .15rem; }
+}
+@media (max-width: 360px) {
+  .guest-language { width: 44px; min-height: 44px; flex: none; }
+  .guest-language .language-globe { inset-inline-start: 50%; transform: translateX(-50%); }
+  .guest-language select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+  .guest-language:focus-within { outline: 2px solid #f4bd76; outline-offset: 2px; }
+}
 /* Smaller radio glyphs; keep touch targets at least 44px. */
 .guest-radio-icon{width:.546rem;height:.546rem}
 .guest-radio-step>span{display:inline-block;transform:scale(.7)}
