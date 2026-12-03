@@ -24,3 +24,12 @@ Restaurant conversations and private chats by nickname. This web module uses the
 ## Design source
 
 Client-supplied WhatsApp boards reviewed from December 2 evening and December 3 early morning, including the cream/plum four-screen layout, color themes, Sir Purple role diagram and cross-cuisine naproboo composition. The mascot asset was adapted from the supplied board. This is not an installation of Matrix, Tinode or Rocket.Chat.
+
+
+December 3 audit
+
+Guest navigation now keeps radio centered and puts Chat in the main navigation row. Chat delivery uses per-message retry keys, guarded room requests and invitation-aware unread counts. Earlier messages load in pages. Drafts survive a page reload within the session and are cleared on explicit sign-out. Block controls distinguish your block from the other person's block. Expired invitations update without waiting for a new message. Connection failures have a visible status and request timeout.
+
+Guests may optionally choose up to eight favorite dishes. Restaurants the guest messages can see them and the guest's confirmed tasting count. The owner gets a calendar-year summary of invitations and confirmed pickups, unique guests, repeat tasting visits and reviews. This is not a sales or tax report. Pickups made before timestamp tracking are listed separately. A reviewed dish links back to that dish's menu details, without placing an order.
+
+Physical rewards, separate owner groups, microphone announcements, multi-venue onboarding and surplus-food campaigns remain future work.

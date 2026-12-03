@@ -586,6 +586,17 @@ async function menu() {
     }
   });
   filterMenu(savedFilter);
+  function openRequestedDish(id) {
+    const target=[...app.querySelectorAll('[data-nutrition]')].find(b=>b.dataset.nutrition===id);
+    if(!target)return;
+    filterMenu('all');
+    target.scrollIntoView({block:'center'});
+    if(!details.open)target.click();
+  }
+  window.addEventListener('guest-open-dish',e=>openRequestedDish(e.detail));
+  const requestedDish=new URLSearchParams(location.search).get('dish');
+  if(requestedDish)openRequestedDish(requestedDish);
+
   render();
   const url = new URL(location.href);
   if(url.searchParams.get('revisar')==='pedido'){

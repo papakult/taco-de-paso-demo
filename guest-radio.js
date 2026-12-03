@@ -85,6 +85,7 @@ function setupGuestViews(app) {
 
   let frame;
   let active;
+  let pendingDish;
   function render() {
     const next = history.state?.guestMenuView;
     if (next === active) return;
@@ -94,6 +95,7 @@ function setupGuestViews(app) {
     if (!Object.hasOwn(views,next)) {
       radioHome.prepend(radioTools);
       if (panel.open) panel.close();
+      if(pendingDish){const id=pendingDish;pendingDish=null;window.dispatchEvent(new CustomEvent('guest-open-dish',{detail:id}))}
       return;
     }
     const view = views[next];
@@ -132,7 +134,7 @@ function setupGuestViews(app) {
     // A queued close event may arrive after a forward navigation reopened it.
     if (!panel.open && history.state?.guestMenuView===active) history.back();
   });
-  window.addEventListener('message',event=>{if(event.origin===location.origin&&event.source===frame?.contentWindow&&event.data?.type==='naproboo-close')panel.close()});
+  window.addEventListener('message',event=>{if(event.origin===location.origin&&event.source===frame?.contentWindow&&event.data?.type==='naproboo-close'){pendingDish=typeof event.data.dish==='string'?event.data.dish.slice(0,80):null;panel.close()}});
   window.addEventListener('popstate',render);
   render();
 }
