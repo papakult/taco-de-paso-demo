@@ -69,6 +69,7 @@ function setupGuestRadio(app) {
 // Keep the guest menu document and its audio alive while showing related pages.
 function setupGuestViews(app) {
   const views = {
+    chat: {file:'messenger/index.html', label:'Chats', back:'.unused-chat-back'},
     tv: {file:'tv.html', label:'Menú para TV', back:'.tv-exit'},
     print: {file:'print-live.html', label:'Menú para imprimir', back:'#return-menu'},
   };
@@ -131,6 +132,7 @@ function setupGuestViews(app) {
     // A queued close event may arrive after a forward navigation reopened it.
     if (!panel.open && history.state?.guestMenuView===active) history.back();
   });
+  window.addEventListener('message',event=>{if(event.origin===location.origin&&event.source===frame?.contentWindow&&event.data?.type==='naproboo-close')panel.close()});
   window.addEventListener('popstate',render);
   render();
 }

@@ -30,6 +30,8 @@ const guestLanguage = (() => {
     'Tacos para el antojo.':['Tacos worth craving.','Когда хочется тако.','想吃塔可，就来这里。','타코가 당기는 순간.'],
     'Pide desde el cel y recoge en la ventanilla.':['Order on your phone and pick up at the window.','Закажите с телефона и заберите у окна выдачи.','手机下单，到窗口取餐。','휴대폰으로 주문하고 창구에서 픽업하세요.'],
     'Radio':['Radio','Радио'],
+    'Chat':['Chat','Мессенджер'],
+    'Chats':['Chats','Мессенджер'],
     'Estación anterior':['Previous station','Предыдущая станция'],
     'Siguiente estación':['Next station','Следующая станция'],
     'La radio no está disponible. Toca para volver a intentar.':['Radio is unavailable. Tap to try again.','Радио недоступно. Нажмите ещё раз.'],
