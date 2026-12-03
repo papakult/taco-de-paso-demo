@@ -13,7 +13,7 @@ export function readPrice(value) {
 function enteredDigits(value, deleting) {
   const digits = value.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
   if (!digits || (deleting && !Number(digits))) return '';
-  return money(Number(digits.slice(0, 6)));
+  return money(Number(digits));
 }
 
 function pastedPrice(value) {
@@ -39,8 +39,19 @@ function pastedPrice(value) {
 export function updateCashPrice(event) {
   const input = event.target;
   if (!input.matches(priceField)) return;
-
-  const value = enteredDigits(input.value, event.inputType?.startsWith('delete'));
+  delete input.dataset.cashError;
+  if(input.dataset.cashPasteError){input.dataset.cashError=input.dataset.cashPasteError;delete input.dataset.cashPasteError;return}
+  const raw = input.value;
+  const digits = raw.replace(/\D/g, '');
+  if (raw && !/^(?:\$\d{1,4}\.\d{2}|\d+|\$[\d.]*)$/.test(raw)) {
+    input.dataset.cashError='Escribe solo cifras. Para $12.50, escribe 1250.';
+    return;
+  }
+  if (Number(digits) > maxCents) {
+    input.dataset.cashError='El precio máximo es $9,999.99. Revisa la cifra.';
+    return;
+  }
+  const value = enteredDigits(raw, event.inputType?.startsWith('delete'));
   input.value = value;
   input.setSelectionRange(value.length, value.length);
 }
@@ -48,10 +59,10 @@ export function updateCashPrice(event) {
 export function pasteCashPrice(event) {
   const input = event.target;
   if (!input.matches(priceField) || !event.clipboardData) return;
-
   event.preventDefault();
-  const value = pastedPrice(event.clipboardData.getData('text'));
-  if (value === null) return;
-  input.value = value;
+  const raw=event.clipboardData.getData('text');
+  const value = pastedPrice(raw);
+  input.value = value === null ? raw : value;
+  if(value===null)input.dataset.cashPasteError='Escribe solo cifras. Para $12.50, escribe 1250.';
   input.dispatchEvent(new Event('input', {bubbles:true}));
 }

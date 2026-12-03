@@ -1,4 +1,4 @@
-import {language,t} from './i18n.js?v=13';
+import {language,t} from './i18n.js?v=20';
 const base = '../assets/packaging/';
 const menuQr = '../qr.svg?v=14';
 const frames = [

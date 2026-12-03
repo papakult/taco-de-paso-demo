@@ -254,6 +254,128 @@ Object.assign(translations,{
   "Mariscos": ["Seafood", "Морепродукты"],
   "Comida casera": ["Home cooking", "Домашняя кухня"]
 });
+Object.assign(translations, {
+  "Nombre corto, como Tacos de asada. Máximo 75 caracteres.": [
+    "A short name, like Carne asada tacos. Up to 75 characters.",
+    "Короткое название, например Тако с говядиной. До 75 символов."
+  ],
+  "Cuenta qué incluye la porción. Es opcional. Máximo 250 caracteres.": [
+    "Describe what comes in one serving. Optional, up to 250 characters.",
+    "Напишите, что входит в порцию. Необязательно, до 250 символов."
+  ],
+  "Escribe 1250 para $12.50. De $0.00 a $9,999.99.": [
+    "Type 1250 for $12.50. From $0.00 to $9,999.99.",
+    "Наберите 1250, получится $12.50. От $0.00 до $9,999.99."
+  ],
+  "Deja el precio vacío para conservar el actual.": [
+    "Leave the price blank to keep the current price.",
+    "Оставьте цену пустой, чтобы сохранить текущую."
+  ],
+  "La categoría indica dónde aparece el platillo en el menú.": [
+    "The category sets where the item appears in the menu.",
+    "Категория определяет раздел блюда в меню."
+  ],
+  "Escribe la calle y una referencia para encontrar tu food truck. Máximo 240 caracteres.": [
+    "Enter the street and a landmark to find your food truck. Up to 240 characters.",
+    "Напишите улицу и ориентир для гостей. До 240 символов."
+  ],
+  "Este nombre aparece en el menú. La estación de abajo define la hora y el clima.": [
+    "This name appears on the menu. The station below sets the time and weather.",
+    "Это название появится в меню. Время и погода зависят от станции ниже."
+  ],
+  "Busca un platillo por su nombre o número.": [
+    "Find an item by its name or number.",
+    "Найдите блюдо по названию или номеру."
+  ],
+  "JPG, PNG o WebP. Menos de 24 MB por imagen.": [
+    "JPG, PNG or WebP. Under 24 MB per image.",
+    "JPG, PNG или WebP. Каждое изображение меньше 24 МБ."
+  ],
+  "Elige hasta 10 fotos en total. Se muestran en el orden en que las agregas.": [
+    "Choose up to 10 photos in total. They appear in the order you add them.",
+    "Можно добавить до 10 фото. Они появятся в порядке загрузки."
+  ],
+  "Foto opcional. Puedes agregar una imagen distinta para cada tipo de plato.": [
+    "Photo is optional. You can add a different image for each plate type.",
+    "Фото необязательно. Для каждого типа тарелки можно выбрать отдельное изображение."
+  ],
+  "Usa números enteros del 1 al 99.": [
+    "Use whole numbers from 1 to 99.",
+    "Введите целое число от 1 до 99."
+  ],
+  "Completa este campo.": [
+    "Fill in this field.",
+    "Заполните это поле."
+  ],
+  "Escribe un nombre, no solo espacios.": [
+    "Enter a name, not just spaces.",
+    "Введите название, не только пробелы."
+  ],
+  "Máximo {max} caracteres.": [
+    "Up to {max} characters.",
+    "Не больше {max} символов."
+  ],
+  "{count} de {max} caracteres": [
+    "{count} of {max} characters",
+    "{count} из {max} символов"
+  ],
+  "Escribe solo cifras. Para $12.50, escribe 1250.": [
+    "Use digits only. For $12.50, type 1250.",
+    "Введите только цифры. Для $12.50 наберите 1250."
+  ],
+  "El precio máximo es $9,999.99. Revisa la cifra.": [
+    "The highest price is $9,999.99. Check the amount.",
+    "Максимальная цена $9,999.99. Проверьте сумму."
+  ],
+  "Elige una imagen de menos de 24 MB.": [
+    "Choose an image under 24 MB.",
+    "Выберите изображение меньше 24 МБ."
+  ],
+  "No pudimos abrir la imagen. Prueba con JPG, PNG o WebP.": [
+    "We could not open the image. Try JPG, PNG or WebP.",
+    "Не удалось открыть изображение. Попробуйте JPG, PNG или WebP."
+  ],
+  "Puedes agregar hasta 100 platillos propios.": [
+    "You can add up to 100 custom items.",
+    "Можно добавить до 100 своих блюд."
+  ],
+  "Los campos marcados necesitan una corrección. Tus datos siguen aquí.": [
+    "Check the marked fields. Your entries are still here.",
+    "Исправьте отмеченные поля. Введенные данные сохранены в форме."
+  ],
+  "Primero toca Agregar al borrador. Luego revisa y guarda los cambios.": [
+    "First tap Add to draft. Then review and save your changes.",
+    "Сначала нажмите Добавить в черновик. Затем проверьте и сохраните изменения."
+  ],
+  "Tacos de asada": [
+    "Carne asada tacos",
+    "Тако с говядиной"
+  ],
+  "3 tacos con carne asada, cebolla y cilantro.": [
+    "3 tacos with grilled beef, onion and cilantro.",
+    "3 тако с говядиной, луком и кинзой."
+  ],
+  "Esta dirección es demasiado larga. Máximo 240 caracteres.": [
+    "This address is too long. Up to 240 characters.",
+    "Адрес слишком длинный. Не больше 240 символов."
+  ],
+  "El nombre de la ciudad es demasiado largo. Máximo 80 caracteres.": [
+    "The city name is too long. Up to 80 characters.",
+    "Название города слишком длинное. Не больше 80 символов."
+  ],
+  "Revisa los nombres de tus platillos. Máximo 75 caracteres y sin nombres vacíos.": [
+    "Check your item names. Up to 75 characters; names cannot be blank.",
+    "Проверьте названия блюд. До 75 символов, название не должно быть пустым."
+  ],
+  "Revisa las descripciones. Máximo 250 caracteres.": [
+    "Check the descriptions. Up to 250 characters.",
+    "Проверьте описания. Не больше 250 символов."
+  ],
+  "Revisa los precios. Usa una cantidad entre $0.00 y $9,999.99.": [
+    "Check the prices. Use an amount from $0.00 to $9,999.99.",
+    "Проверьте цены. Допустимо от $0.00 до $9,999.99."
+  ]
+});
 const preferenceKey = 'taco-owner-language';
 let current = 'es';
 

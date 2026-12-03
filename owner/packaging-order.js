@@ -1,4 +1,5 @@
-import {t} from './i18n.js?v=13';
+import {mountFieldHelp} from './form-help.js?v=1';
+import {t} from './i18n.js?v=20';
 import {qrcode} from './qr-generator.js?v=1';
 import {downloadPackagingArtwork} from './packaging-export.js?v=1';
 
@@ -60,7 +61,7 @@ export async function mountPackagingOrder(root, {brand,logo,menuUrl,draft}, esca
             <label>${t("Logo")}<select name="logo"><option value="current">${t("Usar el logo de mi menú")}</option><option value="upload">${t("Subir otro logo")}</option><option value="none">${t("Solo texto")}</option></select></label>
             <label class="ware-logo-field" hidden>${t("Archivo del logo")}<input type="file" name="logoFile" accept="image/png,image/jpeg,image/webp" disabled></label>
             <label>${t("Código QR")}<select name="qr"><option value="menu">${t("Mi menú")}</option><option value="custom">${t("Otro enlace")}</option><option value="none">${t("Sin QR")}</option></select></label>
-            <label class="ware-url-field" hidden>${t("Enlace para el QR")}<input type="url" name="qrUrl" placeholder="https://" disabled></label>
+            <label class="ware-url-field" hidden>${t("Enlace para el QR")}<input type="url" name="qrUrl" maxlength="300" placeholder="https://" disabled></label>
             <label>${t("Cantidad de piezas")}<input type="number" name="quantity" inputmode="numeric" step="1" required></label>
           </div>
         </div>
@@ -235,6 +236,7 @@ export async function mountPackagingOrder(root, {brand,logo,menuUrl,draft}, esca
       result.querySelector('h3').focus();
     });
     update();
+    mountFieldHelp(root);
   }catch{
     if(root.isConnected)root.textContent=t('No pudimos abrir las opciones de vajilla. Recarga para intentarlo de nuevo.');
   }

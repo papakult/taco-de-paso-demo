@@ -1,6 +1,6 @@
-import {language,selectLanguage,t} from './i18n.js?v=13';
-import {packagingView} from './packaging.js?v=4';
-import {mountPackagingOrder} from './packaging-order.js?v=3';
+import {language,selectLanguage,t} from './i18n.js?v=20';
+import {packagingView} from './packaging.js?v=5';
+import {mountPackagingOrder} from './packaging-order.js?v=4';
 
 const root = document.getElementById('main');
 const menuUrl = new URL('../#menu-items', location.href);

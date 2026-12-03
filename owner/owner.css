@@ -245,3 +245,13 @@
 
 .order-tickets article { padding: .75rem 0; border-bottom: 1px solid #b3b7a5; }
 .order-tickets .order-omissions { display: block; margin: .25rem 0; }
+
+/* Persistent field guidance, shared with the published owner panel. */
+.field-guide{display:block;max-width:100%;font-size:1rem;line-height:1.45;font-weight:400;margin:6px 0 10px;overflow-wrap:anywhere;text-align:left}
+.field-hint,.field-count,.field-error{display:block}.field-hint{color:#425749}.field-count{color:#516253;margin-top:4px;font-variant-numeric:tabular-nums}.field-error{color:#9a2919;font-weight:600;margin-top:4px}.field-error:empty{display:none}
+[aria-invalid="true"]{border-color:#a32b19!important;outline:2px solid #a32b19;outline-offset:1px}
+.tools>.field-guide{flex-basis:100%}.review .field-guide{min-width:0}.review input{max-width:100%}
+.draft-hint{padding:12px 14px;background:#e6ecdf;border-radius:8px;font-size:1rem}
+@media(max-width:480px){.review,.review tbody,.review tr,.review td{display:block;width:100%}.review thead{display:none}.review tr{padding:12px 0;border-bottom:1px solid #c8d1c6}.review td{border:0;padding:4px 0}.review td:first-child{font-weight:600}.review td:nth-child(2){color:#526456}.review input{width:100%;min-height:48px}.field-guide{font-size:1rem}}
+
+.add-dish textarea{display:block;width:100%;padding:10px 12px;min-height:92px;resize:vertical;border:1px solid #93a18e;border-radius:6px;background:white;color:#203426;font:inherit}

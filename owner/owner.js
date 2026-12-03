@@ -1,17 +1,19 @@
-import {money,pasteCashPrice,readPrice,updateCashPrice} from './cash-price.js?v=3';
-import {dishCount,language,selectLanguage,t} from './i18n.js?v=19';
+import {mountFieldHelp,validateFields,captureDishDraft,restoreDishDraft} from './form-help.js?v=1';
+import {money,pasteCashPrice,readPrice,updateCashPrice} from './cash-price.js?v=4';
+import {dishCount,language,selectLanguage,t} from './i18n.js?v=20';
 import {demoState,saveDemoState} from './demo-store.js?v=12';
 import {allDishes,dishPhoto,menuDishes} from './catalog-tools.js?v=6';
-import {catalogView} from './catalog-view.js?v=16';
-import {packagingTeaser,packagingView} from './packaging.js?v=4';
-import {mountPackagingOrder} from './packaging-order.js?v=3';
-import {reportView,loadReport,saveSale} from './report-view.js?v=14';
+import {catalogView} from './catalog-view.js?v=17';
+import {packagingTeaser,packagingView} from './packaging.js?v=5';
+import {mountPackagingOrder} from './packaging-order.js?v=4';
+import {reportView,loadReport,saveSale} from './report-view.js?v=15';
 let base,options;
-import {pages,sheet,scan} from './sheet.js?v=12';
+import {pages,sheet,scan} from './sheet.js?v=13';
 const main=document.querySelector('#main'),paper=document.querySelector('#paper');
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let original,state,catalog,shop,sets,step=0,busy=false,manual=false;
 const rows=new Map();
+let dishDraft=null;
 const packagingDraft={};
 const panelLogo=$('panel-logo');
 const brandName=$('panel-brand-name').textContent;
@@ -68,6 +70,7 @@ function review(){
  return {dirty:!!(edited.length||photoChange||logoChange||extra.length),html:('<h1>'+t("Revisa tu menú")+'</h1><div class="summary">')+(edited.map(d=>'<p>'+esc(d.name)+'<br><s>'+money(basePrice(d))+'</s> &nbsp; <strong>'+money(p[d.id]??d.price)+'</strong></p>').join(''))+(photoChange?'<p>'+t('Fotos de la ubicación: {count}',{count:state.photos.length})+'</p>':'')+(logoChange?('<p>'+t("Logo actualizado")+'</p>'):'')+extra.map(k=>'<p>'+({address:esc(t('Dirección: {address}',{address:state.address||base.location})),city:t('Ciudad, hora y clima'),weatherStation:t('Estación cercana y zona horaria'),weatherTheme:t('Diseño según el clima'),weatherOrnaments:t('Mostrar adornos según el clima'),ornamentTheme:t('Ornamento de portada'),custom:t('Platillos propios: {count}',{count:state.custom.length}),hidden:t('Platillos visibles: {count}',{count:catalog.dishes.length}),specialDish:t('Especial del día'),plates:t('Presentaciones actualizadas')})[k]+'</p>').join('')+(!edited.length&&!photoChange&&!logoChange&&!extra.length?('<p>'+t("Tu menú está al día.")+'</p>'):'')+'</div>'};
 }
 function draw(msg='',error=false,refreshReport=true){
+ dishDraft=captureDishDraft(main,dishDraft);
  catalog={...base,dishes:menuDishes(base,{...state,prices:{}},options)};sets=pages(catalog.dishes);
  const logo=state.logo ?? catalog.logo;
  panelLogo.hidden=!logo;
@@ -80,10 +83,13 @@ function draw(msg='',error=false,refreshReport=true){
  if(step===0)mountLocalSettings(main,state,document.documentElement.lang,t);
  if(step===PACKAGING_STEP)mountPackagingOrder($('packaging-order'),packaging,esc);
  if(step===4&&refreshReport)loadReport(esc);
+ restoreDishDraft(main,dishDraft);
+ mountFieldHelp(main);
+ if(step===3)main.querySelector('#new-dish').insertAdjacentHTML('beforeend','<p class="draft-hint">'+t('Primero toca Agregar al borrador. Luego revisa y guarda los cambios.')+'</p>');
 }
 async function prep(file,logo,maxLength=246000){
- if(file.size>24000000)throw Error(t('Elige una imagen de menos de 24 MB.'));
- const bmp=await createImageBitmap(file);
+ if(file.size>=24000000)throw Error(t('Elige una imagen de menos de 24 MB.'));
+ let bmp;try{bmp=await createImageBitmap(file)}catch{throw Error(t('No pudimos abrir la imagen. Prueba con JPG, PNG o WebP.'))}
  try{for(const side of (logo?[340,250,170]:[1000,800,620,490,380])){
  const ratio=Math.min(1,side/Math.max(bmp.width,bmp.height)),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(bmp.width*ratio));cv.height=Math.max(1,Math.round(bmp.height*ratio));const c=cv.getContext('2d');
  if(!logo){c.fillStyle='white';c.fillRect(0,0,cv.width,cv.height)}
@@ -150,12 +156,12 @@ main.addEventListener('click',async e=>{
  const el=e.target.closest('button');if(!el||busy)return;
  try{
  if(el.id==='exit'){sessionStorage.removeItem(LOGIN_KEY);loginScreen();return}
- if(el.id==='another-line'){const line=main.querySelector('.sale-line').cloneNode(true);line.querySelector('input').value=1;main.querySelector('#sale-rows').append(line);return}
+ if(el.id==='another-line'){const line=main.querySelector('.sale-line').cloneNode(true);line.querySelector('input').value=1;line.querySelectorAll('.field-guide').forEach(el=>el.remove());line.querySelector('input').removeAttribute('aria-describedby');main.querySelector('#sale-rows').append(line);mountFieldHelp(main);return}
  if(el.id==='print'){paper.innerHTML=sets.map((items,i)=>'<div class="sheet">'+sheet(items,i,sets.length,catalog.name)+'</div>').join('');window.print();return}
  if(el.id==='manual'){manual=!manual;draw();return}
  if(el.id==='removeLogo'){state.logo='';draw();return}
  if(el.dataset.remove!==undefined){state.photos.splice(Number(el.dataset.remove),1);draw();return}
- if(el.dataset.step!==undefined){
+ if(el.dataset.step!==undefined){if(el.dataset.skip===undefined&&[0,1].includes(step)&&!validateFields(main)){notice(t('Los campos marcados necesitan una corrección. Tus datos siguen aquí.'),true);return}
   const next=Number(el.dataset.step);
   if(next===2)changes();
   step=next;draw();window.scrollTo(0,0);
@@ -176,17 +182,20 @@ main.addEventListener('submit',async e=>{
    sessionStorage.setItem(LOGIN_KEY,'yes');
    start().catch(err=>notice(t(err.message),true));return
  }
- if(busy)return;busy=true;main.inert=true;
+ if(busy)return;
+ if(!validateFields(e.target)){notice(t('Los campos marcados necesitan una corrección. Tus datos siguen aquí.'),true);return}
+ busy=true;main.inert=true;
  try{
- if(e.target.id==='sale'){const id=await saveSale(e.target,menuDishes(base,original,options));notice(t('Venta guardada. Folio {id}',{id}));return}
+ if(e.target.id==='sale'){const id=await saveSale(e.target,menuDishes(base,original,options));mountFieldHelp(main);notice(t('Venta guardada. Folio {id}',{id}));return}
  if(e.target.id!=='new-dish')return;
+ if(state.custom.length>=100)throw Error(t('Puedes agregar hasta 100 platillos propios.'));
  const fd=new FormData(e.target),name=fd.get('name').trim(),price=readPrice(fd.get('price'));
  if(!name||price===null)throw Error(t('Revisa el nombre y el precio.'));
  const d={id:'custom-'+crypto.randomUUID(),number:'FT-'+String(state.custom.length+1).padStart(3,'0'),name,price,category:fd.get('category'),description:fd.get('description').trim(),photo:'',variants:{}};
  for(const key of ['photo','paper','plastic','kraft']){const file=fd.get(key);if(!file?.size)continue;
  const photo=await prep(file,false);
  if(key==='photo')d.photo=photo;else d.variants[key]=photo}
- d.photo||=d.variants.paper||d.variants.plastic||d.variants.kraft||'';state.custom.push(d);draw(t('Agregado al borrador: {dish}',{dish:d.number+' · '+d.name}));
+ d.photo||=d.variants.paper||d.variants.plastic||d.variants.kraft||'';state.custom.push(d);e.target.reset();dishDraft=null;draw(t('Agregado al borrador: {dish}',{dish:d.number+' · '+d.name}));
  }catch(err){notice(t(err.message),true)}finally{busy=false;main.inert=false}
 });
 function loginScreen(message){
@@ -245,6 +254,7 @@ function redrawInLanguage(){
     $('catalog-hidden').checked=onlyHidden;
     filterCatalog();
   }
+  mountFieldHelp(main);
   if(reportMonth!==undefined){
     $('report-month').value=reportMonth;
     $('report-source').value=reportSource;
