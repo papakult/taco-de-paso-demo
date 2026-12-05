@@ -101,13 +101,16 @@ function setupCover() {
   let layoutFrame = 0;
   const positionCart = () => {
     layoutFrame = 0;
+    if (cartBar.querySelector('[data-empty]')) {
+      cartOffset = 0;
+      cartBar.style.removeProperty('--cart-cover-offset');
+      return;
+    }
     const rail = controls.getBoundingClientRect();
     const cart = cartBar.getBoundingClientRect();
     const top = cart.top + cartOffset;
     const bottom = cart.bottom + cartOffset;
     const overlaps = rail.left < cart.right && rail.right > cart.left && rail.top < bottom && rail.bottom > top;
-    const photo = track.getBoundingClientRect();
-    cartBar.toggleAttribute('data-over-cover', photo.left < cart.right && photo.right > cart.left && photo.top < bottom && rail.bottom > top);
     cartOffset = overlaps ? bottom - rail.top + 8 : 0;
     cartBar.style.setProperty('--cart-cover-offset', `${cartOffset / zoom}px`);
   };
@@ -296,7 +299,7 @@ function storefront(config, compact = false) {
   const featured = config.dishes.find(dish=>dish.id===config.special?.id);
   const mainId = compact ? 'preview-items' : 'menu-items';
   return `<article class="store theme-${config.theme} ${compact ? 'compact' : ''}">
-    <div class="store-top">${compact ? '' : `<div class="store-top-radio"><div class="guest-radio-tools"><div class="guest-radio-controls" role="group" aria-label="${gt('Radio')}"><button class="guest-radio-step" type="button" id="guest-radio-prev" aria-label="${gt('Estación anterior')}"><span aria-hidden="true">⏮</span></button><button class="guest-radio" type="button" id="guest-radio" aria-pressed="false"><span class="guest-radio-icon" aria-hidden="true"></span> ${gt('Radio')}</button><button class="guest-radio-step" type="button" id="guest-radio-next" aria-label="${gt('Siguiente estación')}"><span aria-hidden="true">⏭</span></button></div><span id="guest-radio-name" class="guest-radio-name" aria-live="polite"></span><p id="guest-radio-status" class="guest-radio-status" role="status" hidden></p></div><audio id="guest-radio-stream" preload="none"></audio></div>`}<a href="#inicio" class="store-wordmark">${config.logo ? image(config.logo, '', 'tenant-logo') : ''}<span class="tenant-name">${title}</span></a>${compact ? `<span>${gt('Vista previa')}</span>` : `<nav aria-label="${gt('Sitio')}"><a href="#menu-items">${gt('Menú')}</a><a href="./menu-a4.pdf?v=24">PDF</a><a class="tv-link" href="${guestLanguage.link('./tv.html'+(config.preview?'?preview=1':''))}">TV</a><a class="guest-chat-link" href="${guestLanguage.link('./messenger/index.html')}" title="${gt('Chats')}" aria-label="${gt('Chats')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 1-8 8H5l-3 3V11a9 9 0 0 1 18 0Z"/><path d="M7 10h10M7 14h6"/></svg><span>${gt('Chat')}</span></a><button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="${gt('Tema oscuro')}"><span aria-hidden="true">☾</span></button><label class="guest-language" title="${gt('Idioma')}"><span class="language-globe" aria-hidden="true"></span><span class="guest-language-short" aria-hidden="true">${guestLanguage.code.toUpperCase()}</span><select id="guest-language" aria-label="${gt('Idioma')}">${Object.entries(guestLanguage.names).map(([key,label])=>`<option value="${key}" ${key===guestLanguage.code?'selected':''}>${label}</option>`).join('')}</select></label></nav>`}</div>
+    <div class="store-top">${compact ? '' : `<div class="store-top-radio"><div class="guest-radio-tools"><div class="guest-radio-controls" role="group" aria-label="${gt('Radio')}"><button class="guest-radio-step" type="button" id="guest-radio-prev" aria-label="${gt('Estación anterior')}"><span aria-hidden="true">⏮</span></button><button class="guest-radio" type="button" id="guest-radio" aria-pressed="false"><span class="guest-radio-icon" aria-hidden="true"></span> ${gt('Radio')}</button><button class="guest-radio-step" type="button" id="guest-radio-next" aria-label="${gt('Siguiente estación')}"><span aria-hidden="true">⏭</span></button></div><span id="guest-radio-name" class="guest-radio-name" aria-live="polite"></span><p id="guest-radio-status" class="guest-radio-status" role="status" hidden></p></div><audio id="guest-radio-stream" preload="none"></audio></div>`}<a href="#inicio" class="store-wordmark">${config.logo ? image(config.logo, '', 'tenant-logo') : ''}<span class="tenant-name">${title}</span></a>${compact ? `<span>${gt('Vista previa')}</span>` : `<nav aria-label="${gt('Sitio')}"><a href="#menu-items">${gt('Menú')}</a><a href="./menu-a4.pdf?v=24">PDF</a><a class="tv-link" href="${guestLanguage.link('./tv.html'+(config.preview?'?preview=1':''))}">TV</a><a class="guest-chat-link" href="${guestLanguage.link('./messenger/index.html')}" title="${gt('Chats')}" aria-label="${gt('Chats')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 1-8 8H5l-3 3V11a9 9 0 0 1 18 0Z"/><path d="M7 10h10M7 14h6"/></svg><span class="chat-label-full">${gt('Chat')}</span><span class="chat-label-short" aria-hidden="true">${guestLanguage.code==='ru'?'Чат':'Chat'}</span></a><button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="${gt('Tema oscuro')}"><span aria-hidden="true">☾</span></button><label class="guest-language" title="${gt('Idioma')}"><span class="language-globe" aria-hidden="true"></span><span class="guest-language-short" aria-hidden="true">${guestLanguage.code.toUpperCase()}</span><select id="guest-language" aria-label="${gt('Idioma')}">${Object.entries(guestLanguage.names).map(([key,label])=>`<option value="${key}" ${key===guestLanguage.code?'selected':''}>${label}</option>`).join('')}</select></label></nav>`}</div>
     <div class="store-hero"><div class="store-copy">
       <div class="guest-local">
         <div class="guest-local-line">
@@ -316,7 +319,7 @@ function storefront(config, compact = false) {
     <section class="dish-area" id="${mainId}">
       <h${compact ? '4' : '2'}>${gt('El menú')}</h${compact ? '4' : '2'}>
       ${config.dishes.some(d => d.displayNumber) ? `<p class="catalog-note">${gt('Fotos ilustrativas.')}</p>` : ''}
-      ${compact ? '' : `<div class="filter-row" aria-label="${gt('Filtrar el menú')}"><button type="button" data-filter="all" aria-pressed="true">${gt('Todo')}</button>${categories.map(c=>`<button type="button" data-filter="${c}" aria-pressed="false">${gt(categoryNames[c]||'Otros')}</button>`).join('')}</div>`}
+      ${compact ? '' : `<label class="category-picker"><span>${gt('Categoría')}</span><select id="category-picker"><option value="all">${gt('Todo')}</option>${categories.map(c=>`<option value="${escape(c)}">${gt(categoryNames[c]||'Otros')}</option>`).join('')}</select></label><div class="filter-row" aria-label="${gt('Filtrar el menú')}"><button type="button" data-filter="all" aria-pressed="true">${gt('Todo')}</button>${categories.map(c=>`<button type="button" data-filter="${c}" aria-pressed="false">${gt(categoryNames[c]||'Otros')}</button>`).join('')}</div>`}
       <div class="grid menu-grid">${config.dishes.map(dish => `<article class="dish" data-category="${categoryOf(dish)}">
         ${dish.displayNumber ? `<span class="dish-number">№ ${escape(dish.displayNumber)}</span>` : ''}
         ${compact ? `<div class="dish-picture">${image(dish.photo, dish.name, 'dish-photo')}</div>` : `<button type="button" class="dish-picture nutrition-trigger" data-nutrition="${escape(dish.id)}" aria-haspopup="dialog" aria-label="${escape(gt('Ver detalles de {name}',{name:dish.name}))}">${image(dish.photo, '', 'dish-photo')}<span>${gt(categoryOf(dish)==='bebidas' && dish.nutrition?'Ver nutrición':'Ver detalles')}</span></button>`}<div class="dish-content"><div class="dish-topline">
@@ -423,9 +426,12 @@ async function menu() {
   function saveCart(){
     try{sessionStorage.setItem(cartKey,JSON.stringify({revision:config.revision,filter:savedFilter,selections}));}catch{}
   }
+  const categoryPicker=app.querySelector('#category-picker');
+  categoryPicker.addEventListener('change',()=>filterMenu(categoryPicker.value));
   function filterMenu(category){
     const filters=[...app.querySelectorAll('[data-filter]')];
     savedFilter=filters.some(filter=>filter.dataset.filter===category)?category:'all';
+    categoryPicker.value=savedFilter;
     filters.forEach(filter=>filter.setAttribute('aria-pressed',String(filter.dataset.filter===savedFilter)));
     app.querySelectorAll('[data-category]').forEach(dish=>{dish.hidden=savedFilter!=='all'&&dish.dataset.category!==savedFilter;});
     saveCart();
