@@ -69,6 +69,23 @@ function review(){
  const extra=['address','city','weatherStation','weatherTheme','weatherOrnaments','ornamentTheme','custom','hidden','plates','specialDish'].filter(k=>JSON.stringify(original[k])!==JSON.stringify(state[k]));
  return {dirty:!!(edited.length||photoChange||logoChange||extra.length),html:('<h1>'+t("Revisa tu menú")+'</h1><div class="summary">')+(edited.map(d=>'<p>'+esc(d.name)+'<br><s>'+money(basePrice(d))+'</s> &nbsp; <strong>'+money(p[d.id]??d.price)+'</strong></p>').join(''))+(photoChange?'<p>'+t('Fotos de la ubicación: {count}',{count:state.photos.length})+'</p>':'')+(logoChange?('<p>'+t("Logo actualizado")+'</p>'):'')+extra.map(k=>'<p>'+({address:esc(t('Dirección: {address}',{address:state.address||base.location})),city:t('Ciudad, hora y clima'),weatherStation:t('Estación cercana y zona horaria'),weatherTheme:t('Diseño según el clima'),weatherOrnaments:t('Mostrar adornos según el clima'),ornamentTheme:t('Ornamento de portada'),custom:t('Platillos propios: {count}',{count:state.custom.length}),hidden:t('Platillos visibles: {count}',{count:catalog.dishes.length}),specialDish:t('Especial del día'),plates:t('Presentaciones actualizadas')})[k]+'</p>').join('')+(!edited.length&&!photoChange&&!logoChange&&!extra.length?('<p>'+t("Tu menú está al día.")+'</p>'):'')+'</div>'};
 }
+const panelLabels={
+ es:{sections:'Secciones',previews:'Vistas previas',chats:'Chats'},
+ en:{sections:'Sections',previews:'Previews',chats:'Chats'},
+ ru:{sections:'Разделы',previews:'Предпросмотр',chats:'Чаты'},
+};
+function mobileDisclosure(panel,id,label) {
+ if(!panel)return;
+ const button=document.createElement('button');
+ button.type='button';
+ button.className='panel-disclosure';
+ button.textContent=label;
+ button.setAttribute('aria-controls',id);
+ button.setAttribute('aria-expanded','false');
+ button.addEventListener('click',()=>button.setAttribute('aria-expanded',String(button.getAttribute('aria-expanded')!=='true')));
+ panel.id=id;
+ panel.before(button);
+}
 function draw(msg='',error=false,refreshReport=true){
  dishDraft=captureDishDraft(main,dishDraft);
  catalog={...base,dishes:menuDishes(base,{...state,prices:{}},options)};sets=pages(catalog.dishes);
@@ -83,6 +100,8 @@ function draw(msg='',error=false,refreshReport=true){
  if(step===0)mountLocalSettings(main,state,document.documentElement.lang,t);
  if(step===PACKAGING_STEP)mountPackagingOrder($('packaging-order'),packaging,esc);
  if(step===4&&refreshReport)loadReport(esc);
+ mobileDisclosure(main.querySelector('.nav'),'owner-sections',panelLabels[language()].sections+' · '+t(labels[step]));
+ mobileDisclosure(main.querySelector('.demo-preview-links'),'preview-links',panelLabels[language()].previews);
  restoreDishDraft(main,dishDraft);
  mountFieldHelp(main);
  if(step===3)main.querySelector('#new-dish').insertAdjacentHTML('beforeend','<p class="draft-hint">'+t('Primero toca Agregar al borrador. Luego revisa y guarda los cambios.')+'</p>');
@@ -217,6 +236,7 @@ function updateHeader(){
   document.documentElement.lang=value==='es'?'es-US':value;
   document.title=t('Panel del dueño')+' · '+brandName;
   $('panel-title').textContent=t('Panel del dueño');
+ document.querySelector('.owner-chat').textContent=panelLabels[language()].chats;
   picker.setAttribute('aria-label',t('Idioma'));
   picker.value=value;
 }
