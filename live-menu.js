@@ -1,6 +1,5 @@
 'use strict';
 const ownerURL='https://taco-de-paso-menu-owner.zanystarling6.chatgpt.site';
-const printPageSize=6;
 function drinksLast(menu){
  const drinks=[];
  const food=[];

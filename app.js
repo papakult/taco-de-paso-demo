@@ -1,37 +1,3 @@
-function setupPrintPreview(config) {
-  const links = [...document.querySelectorAll('a[href*="menu-a4.pdf"]')];
-  if (!links.length) return;
-  if(config.updated || config.syncNotice || config.special || guestLanguage.code!=='es'){
-    for(const link of links)link.href=guestLanguage.link('./print-live.html'+(config.preview?'?preview=1':''));
-    return;
-  }
-  const panel = document.createElement('dialog');
-  panel.className = 'print-preview';
-  panel.setAttribute('aria-labelledby', 'print-preview-title');
-  const pages = [];
-  for (let i = 0; i < config.dishes.length; i += printPageSize) {
-    const page = pages.length + 1;
-    const names = config.dishes.slice(i, i + printPageSize).map(d => escape(d.name) + ', ' + money(d.price)).join('. ');
-    pages.push(`<figure><img loading="lazy" width="827" height="1170" src="./assets/print/menu-${page}.jpg?v=24" alt="${gt('Página {n}',{n:page})}. ${names}"></figure>`);
-  }
-  panel.innerHTML = `<header><div><h2 id="print-preview-title">${gt('Menú en PDF')}</h2><small>${gt('{n} páginas · A4',{n:pages.length})}</small></div>
-    <form method="dialog"><button type="submit" autofocus><span aria-hidden="true">×</span> ${gt('Cerrar')}</button></form></header>
-    <section tabindex="0" aria-label="Páginas del menú">${pages.join('')}</section>
-    <footer><form method="dialog"><button type="submit">${gt('Volver al menú')}</button></form>
-    <a href="${escape(links[0].getAttribute('href'))}" download="${escape(config.name)} - Menu A4.pdf">${gt('Descargar PDF')}</a></footer>`;
-  document.body.append(panel);
-  for (const link of links) {
-    link.setAttribute('aria-haspopup', 'dialog');
-    link.addEventListener('click', event => {
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      panel.showModal();
-      panel.querySelector('section').scrollTop = 0;
-    });
-  }
-  panel.addEventListener('click', closeOnBackdrop);
-}
-
 'use strict';
 
 const app = document.querySelector('#app');
@@ -405,7 +371,9 @@ async function menu() {
   }
   const ownerLink=document.createElement('a');ownerLink.href='./owner/';ownerLink.textContent=gt('Panel del dueño');
   app.querySelector('.store-footer').append(ownerLink);
-  setupPrintPreview(config);
+  for (const link of app.querySelectorAll('a[href*="menu-a4.pdf"]')) {
+    link.href = guestLanguage.link('./print-live.html' + (config.preview ? '?preview=1' : ''));
+  }
   setupGuestViews(app);
   const selections = {};
   const cartKey = config.preview ? 'taco-preview-cart-v1' : 'taco-guest-cart-v1';

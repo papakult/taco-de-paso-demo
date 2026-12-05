@@ -48,7 +48,7 @@ async function showPrintMenu() {
     const version = ++renderVersion;
     button.disabled = true;
     const overview = format.value === 'sheet';
-    const pageSize = overview ? 48 : printPageSize;
+    const pageSize = overview ? 48 : 8;
     const pages = [];
     for (let start = 0; start < menu.dishes.length; start += pageSize) {
       const items = menu.dishes.slice(start, start+pageSize);
@@ -70,8 +70,8 @@ async function showPrintMenu() {
     await Promise.all([...printMain.querySelectorAll('img')].map(async img => {
       try {
         await img.decode();
-        if (!overview || !img.closest('.print-photo') || !img.isConnected) return;
-        const scale = Math.min(1, 200 / Math.max(img.naturalWidth, img.naturalHeight));
+        if (!img.closest('.print-photo') || !img.isConnected) return;
+        const scale = Math.min(1, (overview ? 200 : 640) / Math.max(img.naturalWidth, img.naturalHeight));
         if (scale === 1) return;
         const thumb = document.createElement('canvas');
         thumb.width = Math.max(1, Math.round(img.naturalWidth * scale));
