@@ -51,3 +51,17 @@ body { background: #e2ddd0; color: #172e24; font-family: var(--menu-font); }
 #print-main > [role=status] { text-align: center; margin: 1rem auto; padding-inline: .7rem; }
 #print-main > button { display: block; margin: 1rem auto; min-height: 44px; }
 .base-pdf-note { margin: 1rem auto; padding-inline: .7rem; text-align: center; }
+
+.print-nav{flex-wrap:wrap}.print-nav select{font:inherit;min-height:44px;background:white;color:#193b2c;padding:.4em;border:1px solid #aaa090;border-radius:.5em}
+.page.sheet {padding:6mm 7mm}
+.sheet .print-grid {grid-template-columns:repeat(4,minmax(0,1fr));gap:1mm 2mm;padding-top:2mm}
+.sheet .print-header {min-height:8mm;font-size:12pt}.sheet h1{font-size:16pt;margin:0}
+.sheet .print-item {min-height:0;display:grid;grid-template-columns:13mm minmax(0,1fr);grid-template-rows:auto auto auto;align-content:center;align-items:center;column-gap:1.2mm;padding:1mm 0;min-block-size:19mm;border:0;border-bottom:.5pt solid #d8cdb2}
+.sheet .print-number,.sheet .print-item h2,.sheet .print-price {grid-column:2;justify-self:start;text-align:start}
+.sheet .print-number {grid-row:1;background:none;padding:0;min-height:0;width:auto;font-size:7pt}
+.sheet .print-item h2 {grid-row:2;font-size:8.5pt;line-height:1.08}
+.sheet .print-price {grid-row:3;font-size:8pt}
+.sheet .print-photo {grid-column:1;grid-row:1/4;height:14mm;padding:0}
+.sheet .print-description {display:none}
+.large .print-item {border-width:0 0 .65pt;padding-inline:1.5mm}
+@media screen and (max-width:600px){.sheet .print-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

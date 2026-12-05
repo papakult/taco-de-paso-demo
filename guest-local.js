@@ -46,7 +46,9 @@ function mountGuestLocal(config) {
     const sky = localContext.ornamentWeather(observation);
     const dayIndex=Math.floor(Date.parse(dailySpecial.dayKey()+'T00:00:00Z')/86400000);
     const choices=weatherMandalas[sky]||weatherMandalas.neutral;
-    const nextMandala=choices[dayIndex%choices.length];
+    const week=Math.floor((dayIndex + 3) / 7);
+    const brandedWeek=/^el jefe tacos$/i.test((config.name || '').trim()) && week % 4 === 1;
+    const nextMandala=brandedWeek ? 'el-jefe' : choices[week % choices.length];
     store.dataset.ornamentWeather=sky;
     if(ornamentTheme==='mandala'&&currentMandala!==nextMandala) {
       currentMandala=nextMandala;

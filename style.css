@@ -616,3 +616,24 @@ body:has(.guest-view[open]) { overflow: hidden; }
 /* Smaller radio glyphs; keep touch targets at least 44px. */
 .guest-radio-icon{width:.546rem;height:.546rem}
 .guest-radio-step>span{display:inline-block;transform:scale(.7)}
+
+/* Keep each dish name and price on their own centered line. */
+.store:not(.compact) .dish-topline { display: grid; justify-items: center; justify-content: center; gap: .3rem; text-align: center; }
+.cover-controls, .guest-radio-controls {
+  display: inline-flex; align-items: center; gap: .25rem; padding: .22rem;
+  background: #563626; border: 1px solid #d6aa70; border-radius: 2rem; color: #fff7e6;
+}
+.cover-controls { justify-self: center; }
+.cover-controls button, .guest-radio-controls :is(.guest-radio-step,.guest-radio) {
+  min-height: 44px; border: 0; border-radius: 2rem; color: inherit; background: #ffffff19;
+}
+.guest-radio-controls .guest-radio[aria-pressed=true], .cover-controls button:hover,
+.guest-radio-controls button:hover { background: #79513a; }
+.ingredient-options { text-align: center; }
+.ingredient-options legend { margin-inline: auto; }
+.ingredient-options label { max-width: 20rem; margin-inline: auto; padding-inline: .5rem; text-align: start; }
+@media(min-width:821px){
+  .store:not(.compact) .cover-gallery.has-controls{display:contents}
+  .store:not(.compact) .cover-gallery.has-controls .cover-track{grid-column:2;grid-row:1}
+  .store:not(.compact) .cover-gallery.has-controls .cover-controls{grid-column:1/-1;grid-row:2;align-self:center}
+}

@@ -25,6 +25,16 @@ function printItem(dish) {
   </section>`;
 }
 
+const format = document.querySelector('#format');
+const formatLabels = {
+  es: ['Formato de impresión', 'Una hoja con fotos', 'Fotos grandes'],
+  en: ['Print format', 'One sheet with photos', 'Large photos'],
+  ru: ['Формат печати', 'Один лист с фото', 'Крупные фото']
+}[guestLanguage.code];
+format.setAttribute('aria-label',formatLabels[0]);
+format.add(new Option(formatLabels[1],'sheet'));
+format.add(new Option(formatLabels[2],'large'));
+
 async function showPrintMenu() {
   const menu = await readLiveMenu();
   document.title=menu.name+' | '+printText('Menú para imprimir');
@@ -32,27 +42,53 @@ async function showPrintMenu() {
   menu.dishes=menu.dishes.map(guestDishes);
   if (menu.syncNotice) throw new Error(printText(menu.syncNotice));
   if (!menu.dishes.length) throw new Error(printText('Aún no hay platillos para imprimir.'));
-  const pages = [];
-  for (let start = 0; start < menu.dishes.length; start += printPageSize) {
-    const items = menu.dishes.slice(start, start+printPageSize);
-    const content = items.map(printItem).join('');
-    const dates = new Intl.DateTimeFormat(guestLanguage.locale,{timeZone:'UTC',month:'short',day:'numeric',year:'numeric'});
-    const priceNote=menu.day&&items.some(dish=>dish.id===menu.special?.id)
-      ? printText('Especial del día válido el {date}',{date:dates.format(new Date(menu.day+'T00:00:00Z'))})
-      : printText('Precios de muestra en USD');
-    pages.push(`<article class="page ${start===0?'opening-page':''}">
-      <header class="print-header">${menu.logo ? `<img src="${safe(menu.logo)}" alt="">` : ''}
-        <span>${safe(menu.name)}</span>
-      </header>
-      ${start===0 ? `<h1>${printText('El menú')}</h1>` : ''}
-      <div class="print-grid">${content}</div>
-      <footer class="print-footer"><span>${safe(printText(menu.location))}</span><span>${safe(priceNote)}</span><span>${pages.length+1} / ${Math.ceil(menu.dishes.length/printPageSize)}</span></footer>
-    </article>`);
-  }
-  printMain.innerHTML = pages.join('');
-  await Promise.all([...printMain.querySelectorAll('img')].map(img => img.decode().catch(() => {})));
+  let renderVersion = 0;
   const button = document.querySelector('#print');
-  button.disabled = false;
+  async function renderFormat() {
+    const version = ++renderVersion;
+    button.disabled = true;
+    const overview = format.value === 'sheet';
+    const pageSize = overview ? 48 : printPageSize;
+    const pages = [];
+    for (let start = 0; start < menu.dishes.length; start += pageSize) {
+      const items = menu.dishes.slice(start, start+pageSize);
+      const content = items.map(printItem).join('');
+      const dates = new Intl.DateTimeFormat(guestLanguage.locale,{timeZone:'UTC',month:'short',day:'numeric',year:'numeric'});
+      const priceNote=menu.day&&items.some(dish=>dish.id===menu.special?.id)
+        ? printText('Especial del día válido el {date}',{date:dates.format(new Date(menu.day+'T00:00:00Z'))})
+        : printText('Precios de muestra en USD');
+      pages.push(`<article class="page ${overview ? 'sheet' : 'large'} ${start===0?'opening-page':''}">
+        <header class="print-header">${menu.logo ? `<img src="${safe(menu.logo)}" alt="">` : ''}
+          <span>${safe(menu.name)}</span>
+        </header>
+        ${start===0 ? `<h1>${printText('El menú')}</h1>` : ''}
+        <div class="print-grid">${content}</div>
+        <footer class="print-footer"><span>${safe(printText(menu.location))}</span><span>${safe(priceNote)}</span><span>${pages.length+1} / ${Math.ceil(menu.dishes.length/pageSize)}</span></footer>
+      </article>`);
+    }
+    printMain.innerHTML = pages.join('');
+    await Promise.all([...printMain.querySelectorAll('img')].map(async img => {
+      try {
+        await img.decode();
+        if (!overview || !img.closest('.print-photo') || !img.isConnected) return;
+        const scale = Math.min(1, 200 / Math.max(img.naturalWidth, img.naturalHeight));
+        if (scale === 1) return;
+        const thumb = document.createElement('canvas');
+        thumb.width = Math.max(1, Math.round(img.naturalWidth * scale));
+        thumb.height = Math.max(1, Math.round(img.naturalHeight * scale));
+        const ctx = thumb.getContext('2d');
+        ctx.fillStyle = '#fffdf8';
+        ctx.fillRect(0, 0, thumb.width, thumb.height);
+        ctx.drawImage(img, 0, 0, thumb.width, thumb.height);
+        img.src = thumb.toDataURL('image/jpeg', 0.88);
+        await img.decode();
+      } catch { /* Remote photos can still print at their original size. */ }
+    }));
+    if (version === renderVersion) button.disabled = false;
+  }
+  renderFormat();
+  format.onchange=renderFormat;
+  format.disabled=false;
   button.onclick=()=>window.print();
 }
 async function loadPrintMenu() {
