@@ -373,7 +373,8 @@ async function menu() {
     app.querySelector('.footer-location').after(gallery);
   }
   const ownerLink=document.createElement('a');ownerLink.href='./owner/';ownerLink.textContent=gt('Panel del dueño');
-  app.querySelector('.store-footer').append(ownerLink);
+  const businessLink=document.createElement('a');businessLink.href='https://taco-de-paso-menu-owner.zanystarling6.chatgpt.site/studio/';businessLink.textContent=gt('Mi negocio');
+  app.querySelector('.store-footer').append(ownerLink,businessLink);
   for (const link of app.querySelectorAll('a[href*="menu-a4.pdf"]')) {
     link.href = guestLanguage.link('./print-live.html' + (config.preview ? '?preview=1' : ''));
   }

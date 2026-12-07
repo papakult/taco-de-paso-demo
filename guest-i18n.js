@@ -66,6 +66,7 @@ const guestLanguage = (() => {
     'Llamar':['Call','Позвонить'],
     'Escribir por WhatsApp':['Message on WhatsApp','Написать в WhatsApp'],
     'Volver arriba':['Back to top','Наверх','返回顶部','맨 위로'],
+    'Mi negocio':['My business','Моя точка','我的店铺','내 매장'],
     'Panel del dueño':['Owner dashboard','Кабинет владельца','店主管理面板','점주 대시보드'],
     'Vista previa':['Preview','Предпросмотр','预览','미리보기'],
     'Vista previa del editor · Cambios de este navegador':['Editor preview · Changes from this browser','Предпросмотр · Правки из этого браузера','编辑预览 · 此浏览器中的更改','편집 미리보기 · 이 브라우저에서 변경됨'],
