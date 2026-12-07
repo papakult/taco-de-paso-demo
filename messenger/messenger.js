@@ -235,8 +235,15 @@ document.addEventListener('click',async e=>{
  }
  document.body.append(dlg);dlg.showModal();let parent=null,older=false,items=[],busy=false,fingerprint='',key='',paging=false;
  const el=sel=>dlg.querySelector(sel),status=el('[role=status]');
+ function tastingAction(p){
+  if(user.owner)return '';
+  if(p.my_state==='visited'||p.my_state==='declined')return '<strong>'+tr(p.my_state)+'</strong>';
+  if(p.expires<=Date.now()/1000)return '<strong>'+tr('expired')+'</strong>';
+  const label=p.my_state==='accepted'?tr('accepted')+' · '+({ru:'Показать код',en:'Show code',es:'Ver código'})[lang]:tr('accept');
+  return '<button type="button" data-claim="'+p.id+'">'+label+'</button>';
+ }
  function draw(){
- el('[data-posts]').innerHTML=items.length?items.map(p=>'<article id="feed-post-'+p.id+'"><b>'+esc(p.name)+'</b> <time>'+esc(new Date(p.created*1000).toLocaleString())+'</time>'+(p.parent?'<small>'+channelLabels[9]+' #'+p.parent+'</small>':'')+'<p>'+esc(p.body)+'</p>'+(p.title?'<div class="public-tasting"><img alt="" src="'+esc(p.photo)+'"><b>'+esc(p.title)+'</b><p>'+esc(p.location)+' · '+esc(datetime(p.starts,p.zone))+' ('+esc(p.zone)+')</p>'+(!user.owner&&p.expires>Date.now()/1000?'<button type="button" data-claim="'+p.id+'">'+tr('accept')+'</button>':'')+'</div>':'')+(!el('form').hidden?'<button type="button" data-parent="'+p.id+'">'+channelLabels[3]+'</button>':'')+'</article>').join(''):'<p>'+channelLabels[6]+'</p>';
+ el('[data-posts]').innerHTML=items.length?items.map(p=>'<article id="feed-post-'+p.id+'"><b>'+esc(p.name)+'</b> <time>'+esc(new Date(p.created*1000).toLocaleString())+'</time>'+(p.parent?'<small>'+channelLabels[9]+' #'+p.parent+'</small>':'')+'<p>'+esc(p.body)+'</p>'+(p.title?'<div class="public-tasting"><img alt="" src="'+esc(p.photo)+'"><b>'+esc(p.title)+'</b><p>'+esc(p.location)+' · '+esc(datetime(p.starts,p.zone))+' ('+esc(p.zone)+')</p>'+tastingAction(p)+'</div>':'')+(!el('form').hidden?'<button type="button" data-parent="'+p.id+'">'+channelLabels[3]+'</button>':'')+'</article>').join(''):'<p>'+channelLabels[6]+'</p>';
  }
  async function load(previous=false){
  if(paging||!dlg.open)return;paging=true;
@@ -258,9 +265,9 @@ document.addEventListener('click',async e=>{
  if(ev.target.closest('[data-cancel]')){parent=null;el('[data-reply]').textContent=''}
  };
  el('form').onsubmit=async ev=>{
- ev.preventDefault();if(busy)return;const body=el('textarea').value.trim();if(!body)return;const sig=JSON.stringify([parent,body]);if(sig!==fingerprint){key=crypto.randomUUID();fingerprint=sig}
+ ev.preventDefault();if(busy)return;const body=el('textarea').value.trim();if(!body)return;const submittedText=el('textarea').value,submittedParent=parent;const sig=JSON.stringify([parent,body]);if(sig!==fingerprint){key=crypto.randomUUID();fingerprint=sig}
  busy=true;el('form button:last-child').disabled=true;
- try{await api('/community',{channel,body,parent,client_id:key});el('textarea').value='';parent=null;fingerprint='';el('[data-reply]').textContent='';await load()}catch(err){status.textContent=err.message}finally{busy=false;el('form button:last-child').disabled=false}
+ try{await api('/community',{channel,body,parent,client_id:key});if(el('textarea').value===submittedText&&parent===submittedParent){el('textarea').value='';parent=null;el('[data-reply]').textContent=''}fingerprint='';await load()}catch(err){status.textContent=err.message}finally{busy=false;el('form button:last-child').disabled=false}
  };
  const timer=setInterval(()=>{if(!document.hidden&&user?.id===me)load();else if(user?.id!==me)dlg.close()},8000);
  dlg.onclose=()=>{clearInterval(timer);dlg.remove();refreshCommunity()};

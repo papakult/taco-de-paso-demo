@@ -49,6 +49,10 @@
 .catalog-row h3 { overflow-wrap: anywhere; }
 .catalog-row select { min-width: 0; max-width: 100%; }
 .report-fields { max-width: 36rem; margin-inline: auto; justify-content: center; }
+@media screen and (max-width:560px) {
+  .report-fields { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; }
+  .report-fields label { min-width:0; }
+}
 #totals > p, #totals > h2, .metrics { text-align: center; }
 @media(max-width: 450px) { .actions > .primary { flex-grow: 0; } }
 .demo-banner p { margin: 0; }
@@ -274,4 +278,10 @@
   .bar #panel-title { grid-area:2 / 1; align-self:start; }
   .bar .owner-chat { grid-area:1 / 2; justify-self:end; }
   .bar .language-picker, .bar > #language { grid-area:2 / 2; justify-self:end; }
+}
+
+@media(max-width:560px){
+ .price-sheet .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));align-items:stretch;gap:.55rem}
+ .price-sheet .tools>*{min-width:0;max-width:100%;text-align:center;justify-content:center;white-space:normal;overflow-wrap:anywhere;border-radius:.8rem}
+ .price-sheet{border-radius:.95rem}.bar .panel-brand{flex-wrap:wrap}
 }

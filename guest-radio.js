@@ -13,57 +13,59 @@ function setupGuestRadio(app) {
   const player = app.querySelector('#guest-radio-stream');
   const status = app.querySelector('#guest-radio-status');
   const stationName = app.querySelector('#guest-radio-name');
-  let stationIndex = 0;
-  let generation = 0;
-  let requested = false;
-
-  function stop() {
-    generation++;
-    requested = false;
-    button.setAttribute('aria-pressed','false');
-    player.pause();
-    player.removeAttribute('src');
-    player.load();
+  const tools = button.closest('.guest-radio-tools');
+  const lang = guestLanguage.code;
+  const labels = ({
+    en:['Music','Live radio','On demand','Live','Seek','History of the US'],
+    ru:['Музыка','Радиоэфир','Записи','В эфире','Перемотка','История США'],
+    zh:['音乐','电台','点播','直播','进度','美国历史'],
+    ko:['음악','라디오','다시 듣기','생방송','재생 위치','미국 역사']
+  })[lang] || ['Música','Radio en vivo','A la carta','EN VIVO','Avance','Historia de EE. UU.'];
+  const library = [
+    ['Patio al sol','./assets/music/patio-1.mp3','./assets/asada.jpg'],
+    ['Después del cierre','./assets/music/patio-2.mp3','./assets/birria.jpg']
+  ];
+  const details = document.createElement('details');
+  details.className = 'music-library';
+  details.innerHTML = `<summary>${labels[0]}</summary><div class="music-options"><button type="button" data-mode="live">${labels[1]}</button><strong>${labels[2]}</strong>${library.map(([title,,art],i)=>`<button type="button" data-track="${i}"><img src="${art}" alt="">${title} · Demo</button>`).join('')}<label hidden>${labels[4]} <input type="range" min="0" max="100" value="0" step=".1"></label></div>`;
+  tools.append(details);
+  const seek = details.querySelector('input');
+  const live = document.createElement('small');
+  live.textContent=labels[3]; live.hidden=true; stationName.after(live);
+  let station=0,track=0,mode='live',requested=false,generation=0;
+  function updateLabel(){
+    stationName.textContent=mode==='live'?guestStations[station][0]:library[track][0];
+    seek.parentElement.hidden=mode==='live';
+    tools.querySelectorAll('[data-mode],[data-track]').forEach(b=>b.setAttribute('aria-pressed',String(mode==='live'?b.hasAttribute('data-mode'):b.dataset.track===String(track))));
   }
-
-  function unavailable() {
-    stop();
-    status.textContent = guestLanguage.tr('La radio no está disponible. Toca para volver a intentar.');
-    status.hidden = false;
+  function stop(reset=false){
+    ++generation;requested=false;live.hidden=true;button.setAttribute('aria-pressed','false');player.pause();
+    if(reset||mode==='live'){player.removeAttribute('src');player.load();seek.value=0}
   }
-
-  async function play() {
-    const current = ++generation;
-    requested = true;
+  function fail(){stop(true);status.hidden=false;status.textContent=guestLanguage.tr('La radio no está disponible. Toca para volver a intentar.')}
+  async function play(){
+    status.hidden=true;const id=++generation;requested=true;
+    const src = mode==='live'?guestStations[station][1]:library[track][1];
+    if(player.getAttribute('src')!==src)player.src=src;
     button.setAttribute('aria-pressed','true');
-    player.src = guestStations[stationIndex][1];
-    try {
-      await player.play();
-    } catch {
-      if (current === generation) unavailable();
-    }
+    try{await player.play()}catch{if(id===generation)fail()}
   }
-
-  function changeStation(step) {
-    const resume = requested;
-    if (resume) stop();
-    stationIndex = (stationIndex + step + guestStations.length) % guestStations.length;
-    stationName.textContent = guestStations[stationIndex][0];
-    status.hidden = true;
-    if (resume) play();
-  }
-
-  stationName.textContent = guestStations[stationIndex][0];
-  app.querySelector('#guest-radio-prev').addEventListener('click',()=>changeStation(-1));
-  app.querySelector('#guest-radio-next').addEventListener('click',()=>changeStation(1));
-  player.addEventListener('error',()=>{if(requested && player.error) unavailable()});
-  player.addEventListener('ended',()=>{if(requested) unavailable()});
-  button.addEventListener('click',()=>{
-    status.hidden = true;
-    if (requested) stop();
-    else play();
+  function select(next,i,resume){stop(true);mode=next;if(next==='live')station=i;else track=i;status.hidden=true;updateLabel();if(resume)play()}
+  function step(n){const list=mode==='live'?guestStations:library;select(mode,((mode==='live'?station:track)+n+list.length)%list.length,requested)}
+  details.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.mode)select('live',station,true);else select('record',Number(b.dataset.track),true);
   });
-  window.addEventListener('pagehide',()=>{if(requested) stop()});
+  seek.oninput=()=>{if(mode==='record'&&Number.isFinite(player.duration))player.currentTime=player.duration*Number(seek.value)/100};
+  player.ontimeupdate=()=>{if(mode==='record'&&player.duration)seek.value=100*player.currentTime/player.duration};
+  player.onplaying=()=>{live.hidden=mode!=='live'||!requested};
+  player.onwaiting=player.onpause=()=>{live.hidden=true};
+  player.onerror=()=>{if(requested&&player.error)fail()};
+  player.onended=()=>{if(mode==='record')stop(true);else if(requested)fail()};
+  button.onclick=()=>requested?stop():play();
+  app.querySelector('#guest-radio-prev').onclick=()=>step(-1);
+  app.querySelector('#guest-radio-next').onclick=()=>step(1);
+  window.addEventListener('pagehide',()=>stop(true));updateLabel();
 }
 
 // Keep the guest menu document and its audio alive while showing related pages.

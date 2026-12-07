@@ -667,3 +667,22 @@ body:has(.guest-view[open]) { overflow: hidden; }
 .nutrition-panel .nutrition-actions { flex:none; padding-top:.45rem; border-top:1px solid #b9b19e; }
 .fixed-cart:has(#count[data-empty]) { position:static; transform:none; display:grid; justify-items:center; padding:.75rem; background:var(--sand,#faf4e9); }
 .menu-night .fixed-cart:has(#count[data-empty]) { background:#20362d; }
+
+.guest-radio-tools{position:relative}
+.music-library{position:relative;font:600 .82rem/1.35 system-ui;color:inherit}
+.music-library summary{cursor:pointer;padding:.35rem .6rem}
+.music-options{position:absolute;left:50%;transform:translateX(-50%);z-index:24;top:100%;width:min(15rem,80vw);padding:.7rem;background:#fff9ed;color:#302839;border:1px solid #ba9a68;border-radius:14px;box-shadow:0 5px 18px #15112240;text-align:left}
+.music-options strong,.music-options label{display:block;padding:.4rem}
+.music-options [hidden]{display:none}
+.music-options button{display:flex;align-items:center;gap:.6rem;width:100%;padding:.4rem;border:0;border-radius:8px;background:transparent;color:inherit;text-align:left;cursor:pointer}
+.music-options button[aria-pressed=true]{background:#f6dfb3}
+.music-options img{width:40px;height:40px;border-radius:8px;object-fit:cover}
+.music-options input{width:100%}
+.guest-radio-tools>small:not([hidden]){color:inherit;font-size:.7rem}
+@media(max-width:560px){.nutrition-panel{max-height:90dvh;overflow-y:auto;overscroll-behavior:contain}.nutrition-panel .dialog-dismiss{position:sticky;top:0;z-index:3;display:flex;justify-content:flex-end;pointer-events:none}.dialog-dismiss button{pointer-events:auto}.store .dish-card{min-width:0;overflow-wrap:anywhere}.guest-view-bar .music-options{left:auto;right:0;transform:none}}
+.tv-category{text-transform:uppercase;font-weight:700;letter-spacing:.07em}
+.tv-sections{min-height:0;display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:1.1cqw;padding:.8cqw 2.3cqw;align-items:stretch}.tv-section{min-width:0;padding:.5cqw 1cqw;background:#fffcf4;color:#173a2d;border-radius:.8cqw}.tv-section:nth-child(even){background:#e4ecd9}.tv-section-photo{display:block;height:8.4cqw;width:100%;object-fit:contain}.tv-section .tv-category{margin:.25cqw 0 .5cqw;font-size:1.5cqw;line-height:1.2;color:#385a37}.tv-line{padding:.65cqw 0;display:flex;align-items:baseline;justify-content:space-between;gap:.5cqw;border-top:1px solid #b4c5ac;font-size:1.65cqw;line-height:1.12;font-weight:650;overflow-wrap:anywhere}.tv-line small{font-size:1.05cqw;font-weight:550}.tv-line b{font-variant-numeric:tabular-nums;color:#81351e;white-space:nowrap}.tv-night .tv-section{background:#1b332b;color:white}.tv-night .tv-category,.tv-night .tv-line b{color:#ffd386}
+.tv-section-photo{height:11.5cqw}.tv-section .tv-category{font-size:1.7cqw}.tv-line{font-size:1.95cqw;line-height:1.12;padding:.78cqw 0}.tv-line b{font-size:2.1cqw}.tv-line small{font-size:1.2cqw}
+.store-top-radio:has(.music-library[open]) .guest-radio-tools{display:flex;flex-direction:column;align-items:center}
+.music-library[open]>.music-options{position:static;transform:none;width:min(16rem,80vw);max-height:45dvh;overflow-y:auto;margin:.25rem auto}
+.guest-view-bar:has(.music-library[open]){align-items:flex-start;max-height:55dvh;overflow:auto}
