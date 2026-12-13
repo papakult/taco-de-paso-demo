@@ -24,6 +24,7 @@ async function readLiveMenu(){
   if(doc.listing!==pointId||!Array.isArray(doc.dishes)||!doc.dishes.length)throw Error('Missing menu');
   for(const d of doc.dishes)if(d.photo)d.photo=new URL(d.photo,ownerURL+'/studio/').href;
   if(doc.truck){
+   await import('./truck-images.js?v=truck14');
    doc.hero=truckImage(doc.truck,doc.name);doc.logo=truckImage(doc.truck,doc.name,false);
   }
   return doc;
