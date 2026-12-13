@@ -25,9 +25,10 @@ async function readLiveMenu(){
   for(const d of doc.dishes)if(d.photo)d.photo=new URL(d.photo,ownerURL+'/studio/').href;
   if(doc.truck){
    await import('./truck-images.js?v=truck14');
-   doc.hero=truckImage(doc.truck,doc.name);doc.logo=truckImage(doc.truck,doc.name,false);
+   doc.hero=truckImage(doc.truck,doc.name);doc.logo=doc.logo||truckImage(doc.truck,doc.name,false);
   }
-  return doc;
+  if(doc.hero&&doc.locationPhotos?.length)doc.locationPhotos=[doc.hero,...doc.locationPhotos];
+  return drinksLast(doc);
  }
  const base=await fetch('./sample.json?v=macro13',{cache:'no-store'});
  if(!base.ok)throw Error('No se pudo abrir el menú.');

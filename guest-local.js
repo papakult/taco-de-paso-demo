@@ -32,7 +32,7 @@ function mountGuestLocal(config) {
   const badge=document.querySelector('.holiday-label');
   const clock=panel.querySelector('time');
   const weather=panel.querySelector('.local-weather');
-  const zone=localContext.station(config.weatherStation)[1];
+  const zone=config.point?.zone||localContext.station(config.weatherStation)[1];
   const params=new URLSearchParams(location.search);
   const example=params.has('preview')&&params.get('holiday');
   const labels={independence:'Día de la Independencia',thanksgiving:'Día de Acción de Gracias'};
@@ -40,6 +40,7 @@ function mountGuestLocal(config) {
     ? (localContext.hasOrnamentTheme(config.ornamentTheme)?config.ornamentTheme:localContext.defaults.ornamentTheme)
     : 'none';
   store.dataset.ornament=ornamentTheme;
+  if(ornamentTheme==='photo'&&config.pattern)store.style.setProperty('--place-pattern','url("'+config.pattern+'")');
   let currentMandala;
   let observation;
   function decorate() {

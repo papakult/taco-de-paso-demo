@@ -99,7 +99,7 @@ function setupTheme(defaultTheme) {
 
 function cover(config) {
   const uploaded = config.locationPhotos?.length ? config.locationPhotos : [config.hero, ...(config.heroGallery || [])];
-  const locationPhotos = [...new Set(uploaded.slice(0, config.locationPhotos?.length ? 10 : 5).filter(Boolean))];
+  const locationPhotos = [...new Set(uploaded.slice(0, config.locationPhotos?.length ? (config.truck ? 11 : 10) : 5).filter(Boolean))];
   const dishes = config.dishes.filter(dish => dish.photo).slice(0, 5);
   const slides = [];
   for (let i = 0; i < Math.max(locationPhotos.length, dishes.length); i++) {
@@ -323,7 +323,7 @@ function storeContact(phone) {
       <a class="contact-icon" href="tel:+${international}" aria-label="${gt('Llamar')}" title="${gt('Llamar')}">${icon('phone')}</a>
       <div class="contact-copy">
         <h2 id="phone-orders-title">${gt('Órdenes por teléfono')}</h2>
-        <p class="order-phone">${escape(phone)}</p><p>${gt('Servicio de taquizas')}</p>
+        <p class="order-phone">${escape(phone)}</p>${pointId?'':'<p>'+gt('Servicio de taquizas')+'</p>'}
       </div>
       <a class="contact-icon" href="https://wa.me/${international}" target="_blank" rel="noopener" aria-label="${gt('Escribir por WhatsApp')}" title="${gt('Escribir por WhatsApp')}">${icon('message-circle', 2)}</a>
     </div>
@@ -403,11 +403,13 @@ async function menu() {
   setupTheme(config.theme);
   setupCover();
   if(config.listing){
-    app.querySelector('.guest-local').remove();
+
     app.querySelector('.store').classList.add('point-store');
     if(config.truck)app.querySelector('.store').classList.add('branded-truck');
-    if(!config.hero&&!config.dishes.some(d=>d.photo))app.querySelector('.store-hero').classList.add('text-only');
-  }else mountGuestLocal(config);
+    if(!config.hero&&!config.locationPhotos?.length&&!config.dishes.some(d=>d.photo))app.querySelector('.store-hero').classList.add('text-only');
+  }
+  mountGuestLocal(config);
+  mountHistory(app,config.point?.day);
   mountPickup(config);
   setupGuestRadio(app);
   if(config.locationPhotos?.length){
@@ -418,7 +420,7 @@ async function menu() {
   const ownerLink=document.createElement('a');ownerLink.href='./owner/';ownerLink.textContent=gt('Panel del dueño');
   const businessLink=document.createElement('a');businessLink.href='https://taco-de-paso-menu-owner.zanystarling6.chatgpt.site/studio/';businessLink.textContent=gt('Mi negocio');
   if(!config.listing)app.querySelector('.store-footer').append(ownerLink);
-  businessLink.href=ownerURL+'/studio/?lang='+guestLanguage.code;
+  businessLink.href=ownerURL+'/studio/?lang='+guestLanguage.code+(config.listing&&!config.point?.sample?'&manage='+config.listing:'');
   app.querySelector('.store-footer').append(businessLink);
   for (const link of app.querySelectorAll('a[href*="menu-a4.pdf"]')) {
     link.href = guestLanguage.link('./print-live.html' + (config.preview ? '?preview=1' : ''));

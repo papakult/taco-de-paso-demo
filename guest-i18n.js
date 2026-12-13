@@ -144,7 +144,7 @@ const guestLanguage = (() => {
   const link=source=>{
     const target=new URL(source,location.href);
     const listing=new URLSearchParams(location.search).get('listing');
-    if(listing!==null && !target.pathname.includes('/messenger/'))target.searchParams.set('listing',listing);
+    if(listing!==null)target.searchParams.set('listing',listing);
     target.searchParams.set('lang',code);
     return target.href;
   };
