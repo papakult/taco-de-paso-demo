@@ -502,24 +502,27 @@ async function menu() {
     if (dishId) {
       const dish = config.dishes.find(item => item.id === dishId);
       const info = dish.nutrition;
-      const drink = categoryOf(dish) === 'bebidas';
+      const drink = categoryOf(dish) === 'bebidas'||dish.category==='Bebidas';
       const nutrients = info ? [[gt('Proteína'), info.protein], [gt('Grasa'), info.fat], [gt('Carbohidratos'), info.carbs]] : [];
       const ingredients = Array.isArray(dish.ingredients) ? dish.ingredients : [];
       const portion = info ? escape(guestDishes.portion(info.portion))
         .replace(/\([^()]+\)$/, weight => `<span class="portion-weight">${weight}</span>`) : '';
       detailsContent.innerHTML = `<h2 id="nutrition-title">${escape(dish.name)}</h2>
-        ${drink||config.listing ? '' : `<h3>${gt('Ingredientes')}</h3><p class="ingredients">${ingredients.length ? ingredients.map(escape).join(' · ') : gt('Ingredientes por confirmar.')}</p>`}
-        ${config.listing&&dish.description?`<p>${escape(dish.description)}</p>`:''}
-        ${!drink&&ingredients.length?`<fieldset class="ingredient-options"><legend>${gt('¿Lo quieres sin algo?')}</legend><p>${gt('Marca lo que quieres quitar.')}</p>${ingredients.map((label,index)=>`<label><input type="checkbox" data-omit value="${escape(dish.originalIngredients[index])}"> ${escape(label)}</label>`).join('')}</fieldset>`:''}
-        ${drink && !info && dish.description ? `<p class="ingredients">${escape(dish.description)}</p>` : ''}
+        ${!ingredients.length&&(drink||config.listing) ? '' : `<h3>${gt('Ingredientes')}</h3><p class="ingredients">${ingredients.length ? ingredients.map(escape).join(' · ') : gt('Ingredientes por confirmar.')}</p>`}
+        ${config.listing&&dish.description&&!ingredients.length?`<p class="recipe-description">${escape(dish.description)}</p>`:''}
+        ${!config.listing&&!drink&&ingredients.length?`<fieldset class="ingredient-options"><legend>${gt('¿Lo quieres sin algo?')}</legend><p>${gt('Marca lo que quieres quitar.')}</p>${ingredients.map((label,index)=>`<label><input type="checkbox" data-omit value="${escape(dish.originalIngredients[index])}"> ${escape(label)}</label>`).join('')}</fieldset>`:''}
+        ${!config.listing && drink && !info && dish.description ? `<p class="ingredients">${escape(dish.description)}</p>` : ''}
         ${info ? `<div class="energy"><strong>${escape(info.kcal)} <small>${gt('kcal')}</small></strong><p class="portion">${gt('Por porción')} · ${portion}</p></div>` : ''}
-        ${nutrients.length ? `<dl>${nutrients.map(([label, grams]) => `<div><dt>${label}</dt><dd>${escape(grams)} ${gt("g")}</dd></div>`).join('')}</dl>` : ''}
+        ${nutrients.length ? `<dl class="nutrition-facts">${nutrients.map(([label, grams]) => `<div><dt>${label}</dt><dd>${escape(grams)} ${gt("g")}</dd></div>`).join('')}</dl>` : ''}
         ${info ? `<p class="nutrition-note">${gt('Valores para la receta original.')} ${gt('Estimación de muestra. La receta y el tamaño de la porción pueden variar.')}</p>` : ''}`;
+      const options=detailsContent.querySelector('.ingredient-options');
+      if(options)detailsContent.append(options);
+      detailsContent.scrollTop=0;
       detailsAdd.dataset.dish = dish.id;
       detailsAdd.disabled=dish.stock===0;
       detailsAdd.textContent=gt(dish.stock===0?'Agotado':'Agregar al carrito');
       detailsAdd.setAttribute('aria-label', gt('Agregar al carrito: {name}', {name:dish.name}));
-      details.showModal();
+      details.showModal();detailsContent.scrollTop=0;
       return;
     }
     if (button.dataset.filter) {

@@ -691,8 +691,11 @@ body:has(.guest-view[open]) { overflow: hidden; }
 /* Shared baselines within the row, including wrapped names and long translations. */
 .store:not(.compact) .menu-grid .dish { border-radius:1rem; padding: .35rem clamp(.45rem,1.4vw,1rem) .85rem; min-width:0; }
 .store .menu-grid button.nutrition-trigger, .store .menu-grid .dish-photo { border-radius:.88rem }
-.store:not(.compact) .dish-content, .store:not(.compact) .dish .dish-topline { text-align:start; justify-items:start; justify-content:start }
-.store:not(.compact) .dish-content p { margin-inline:0; overflow-wrap:anywhere }
+.store:not(.compact) .dish-content, .store:not(.compact) .dish .dish-topline { text-align:center; justify-items:center; justify-content:center }
+.store:not(.compact) .dish-content p { margin-inline:auto; overflow-wrap:anywhere; text-wrap:balance }
+.store:not(.compact) .menu-grid .dish :is(.dish-number,.dish-picture,.dish-topline h3,.dish-price,.dish-content p,.dish-foot) { justify-self:center; text-align:center; max-width:100% }
+.store:not(.compact) .menu-grid .dish :is(.dish-topline h3,.dish-price) { text-wrap:balance; align-self:center }
+.store:not(.compact) .menu-grid .dish-foot { justify-content:center }
 .store .menu-grid .dish-foot button {width:100%; min-height:44px; border-radius:.85rem; white-space:normal; overflow-wrap:anywhere}
 .store .dish .nutrition-trigger span {max-width:100%;white-space:normal;overflow-wrap:anywhere}
 @supports (grid-template-rows:subgrid) {
@@ -720,3 +723,28 @@ body:has(.guest-view[open]) { overflow: hidden; }
 .branded-truck .store-top .tenant-logo,.branded-truck .footer-location .tenant-logo{width:4.8rem;height:2.9rem}
 .branded-truck .cover-slide:first-child .hero-photo{object-fit:contain;background:#f2deed}
 .tv-tenant .tenant-logo[src^="data:image/svg"]{width:17cqw;height:8cqw;object-fit:contain}
+
+#cart .cart-line { display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:.5rem;padding:.75rem 0 }
+#cart .cart-line .quant {display:flex;align-items:center;justify-content:center;gap:.35rem;margin-inline:auto}
+#cart .cart-line .quant button {min-width:44px;min-height:44px;display:grid;place-items:center;line-height:1}
+#cart .cart-line .quant span {display:grid;place-items:center;min-width:2rem}
+#cart .cart-total,#cart .order-receipt li {display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:.4rem .7rem;text-align:center;overflow-wrap:anywhere}
+#cart .order-receipt li span {min-width:0}
+#cart-status, #cart-content>p {text-align:center}
+#nutrition-detail :is(.ingredients,.portion,.nutrition-note,.recipe-description,#nutrition-title,h3) {text-align:center;text-wrap:balance;overflow-wrap:anywhere}
+#nutrition-detail .recipe-description {margin:.5rem auto .85rem;max-width:42ch}
+#nutrition-detail > .energy {max-width:100%;margin-inline:auto}
+#nutrition-detail .nutrition-facts {width:min(100%,28rem);margin:.8rem auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.2rem;border-block:1px solid #8c957955;padding-block:.7rem}
+#nutrition-detail .nutrition-facts > div {display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto;align-items:center;justify-items:center;text-align:center;min-width:0;gap:.25rem;padding:0;border:0}
+#nutrition-detail .nutrition-facts > div+div {border-inline-start:1px solid #8c957955}
+#nutrition-detail .nutrition-facts dt {font-size:clamp(.8rem,3.6vw,1rem);line-height:1.24;overflow-wrap:anywhere}
+#nutrition-detail .nutrition-facts dd {font-size:1.12rem;line-height:1.25;margin:0;font-weight:750;white-space:nowrap}
+@media(max-width:355px){#nutrition-detail .nutrition-facts dt{font-size:.74rem}#nutrition-detail .nutrition-facts dd{font-size:1rem}}
+@media (max-width:820px) {
+  .store:not(.compact) .menu-grid .dish:nth-child(odd of .dish:not([hidden])):not(:has(~ .dish:not([hidden]))) {
+    grid-column:1/-1;justify-self:center;width:calc((100% - clamp(.7rem,2.4vw,1.9rem))/2)
+  }
+}
+@media (min-width:821px) {
+  .store:not(.compact) .menu-grid .dish:nth-child(3n+1 of .dish:not([hidden])):not(:has(~ .dish:not([hidden]))) {grid-column:2}
+}

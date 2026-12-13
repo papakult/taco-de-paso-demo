@@ -35,11 +35,19 @@ burrito|Carne Asada Burrito|Grilled beef, rice and beans in a flour tortilla.|Г
 elote|Esquites|Corn in a cup with cotija, chile, mayonnaise and lime.|Кукуруза в стакане с сыром котиха, чили, майонезом и лаймом.|杯装玉米配科蒂哈芝士、辣椒、蛋黄酱和青柠。|컵에 담은 옥수수에 코티하 치즈, 칠리, 마요네즈, 라임을 넣었습니다.
 horchata|House Horchata|Chilled horchata with cinnamon. 473 mL.|Охлаждённая орчата с корицей. 473 мл.|冰欧洽塔饮料，加入肉桂。473 毫升。|계피를 넣은 차가운 오르차타입니다. 473mL.
 jamaica|Hibiscus Agua fresca|Chilled hibiscus drink served over ice.|Напиток из гибискуса со льдом.|冰镇洛神花饮料，加冰供应。|히비스커스 음료에 얼음을 넣어 제공합니다.
-ej-champurrado-chocolate|Hot Chocolate Champurrado|Hot chocolate-flavored drink. 473 mL.|Горячий напиток со вкусом шоколада. 473 мл.||
-ej-champurrado-vainilla|Hot Vanilla Champurrado|Hot vanilla-flavored drink. 473 mL.|Горячий напиток со вкусом ванили. 473 мл.||`.trim().split('\n').map(x=>x.split('|'));
+ej-champurrado-chocolate|Hot Chocolate Champurrado|Hot chocolate-flavored drink. 473 mL.|Горячий напиток со вкусом шоколада. 473 мл.|热巧克力玉米饮，473 毫升。|따뜻한 초콜릿 옥수수 음료. 473mL.
+ej-champurrado-vainilla|Hot Vanilla Champurrado|Hot vanilla-flavored drink. 473 mL.|Горячий напиток со вкусом ванили. 473 мл.|热香草玉米饮，473 毫升。|따뜻한 바닐라 옥수수 음료. 473mL.`.trim().split('\n').map(x=>x.split('|'));
   const index=['en','ru','zh','ko'].indexOf(guestLanguage.code);
   const translations=new Map(rows.map(([id,en,...descriptions])=>[id,{en,description:descriptions[index]}]));
   const ingredientWords=`
+Agua|Water|Вода|水|물
+Leche|Milk|Молоко|牛奶|우유
+Azúcar|Sugar|Сахар|糖|설탕
+Chocolate|Chocolate|Шоколад|巧克力|초콜릿
+Vainilla|Vanilla|Ваниль|香草|바닐라
+Canela|Cinnamon|Корица|肉桂|계피
+Flor de jamaica|Hibiscus|Гибискус|洛神花|히비스커스
+Hielo|Ice|Лёд|冰|얼음
 Pan con ajonjolí|Sesame bun|Булочка с кунжутом|芝麻面包|참깨 번
 Carne|Meat|Мясо|肉|고기
 Aguacate|Avocado|Авокадо|牛油果|아보카도
@@ -119,14 +127,15 @@ Limón|Lime|Лайм|青柠|라임`.trim().split('\n').map(line=>line.split('|')
 Эскитес|杯装玉米|에스키테스
 Домашняя орчата|自制欧洽塔|수제 오르차타
 Напиток из гибискуса|洛神花饮|히비스커스 음료
-Шоколадный чампуррадо||
-Ванильный чампуррадо||`.split('\n').map(line=>line.split('|'));
+Шоколадный чампуррадо|巧克力玉米饮|초콜릿 참푸라도
+Ванильный чампуррадо|香草玉米饮|바닐라 참푸라도`.split('\n').map(line=>line.split('|'));
   const names = new Map(rows.map(([id,en],i)=>[id,[en,...localNames[i]]]));
   function translate(dish) {
     if(index<0)return dish;
-    const row=translations.get(dish.id);
+    const id=dish.recipeId||dish.id;
+    const row=translations.get(id);
     if(!row)return dish;
-    return {...dish,name:names.get(dish.id)[index],description:row.description,ingredients:dish.ingredients?.map(value=>ingredients.get(value)??value)};
+    return {...dish,name:names.get(id)[index]||dish.name,description:row.description||dish.description,ingredients:dish.ingredients?.map(value=>ingredients.get(value)??value)};
   }
   translate.portion = value => {
     if(!value)return value;

@@ -50,7 +50,7 @@ async function showPrintMenu() {
     button.disabled = true;
     const overview = format.value === 'sheet';
     const long=menu.dishes.some(d=>d.name.length>45);
-    const pageSize = menu.listing?(overview?(long?16:32):(long?4:8)):(overview ? 48 : 8);
+    const pageSize = menu.listing?(overview?(long?16:32):(long?4:8)):(overview ? (long?16:36) : (long?4:8));
     const pages = [];
     for (let start = 0; start < menu.dishes.length; start += pageSize) {
       const items = menu.dishes.slice(start, start+pageSize);
@@ -59,7 +59,7 @@ async function showPrintMenu() {
       const priceNote=menu.day&&items.some(dish=>dish.id===menu.special?.id)
         ? printText('Especial del día válido el {date}',{date:dates.format(new Date(menu.day+'T00:00:00Z'))})
         : menu.listing?'USD':printText('Precios de muestra en USD');
-      pages.push(`<article class="page ${overview ? 'sheet' : 'large'} ${start===0?'opening-page':''}">
+      pages.push(`<article class="page ${menu.dishes.length<=3?'short-menu':''} ${overview ? 'sheet' : 'large'} ${start===0?'opening-page':''}">
         <header class="print-header">${menu.logo ? `<img src="${safe(menu.logo)}" alt="">` : ''}
           <span>${menu.point?.number?'#'+menu.point.number+' · ':''}${safe(menu.name)}</span>${qr?`<img class="print-qr" src="${qr}" alt="QR">`:''}
         </header>
@@ -73,7 +73,7 @@ async function showPrintMenu() {
       try {
         await img.decode();
         if (!img.closest('.print-photo') || !img.isConnected) return;
-        const scale = Math.min(1, (overview ? 200 : 640) / Math.max(img.naturalWidth, img.naturalHeight));
+        const scale = Math.min(1, (overview && menu.dishes.length>3 ? 260 : 640) / Math.max(img.naturalWidth, img.naturalHeight));
         if (scale === 1) return;
         const thumb = document.createElement('canvas');
         thumb.width = Math.max(1, Math.round(img.naturalWidth * scale));
@@ -115,7 +115,7 @@ async function loadPrintMenu() {
     retry.textContent=printText('Volver a intentar');
     retry.addEventListener('click',loadPrintMenu);
     printMain.replaceChildren(message,retry);
-    if(!preview){
+    if(!preview&&pointId===null){
       baseline.hidden=false;
       const note=document.createElement('p');
       note.className='base-pdf-note';
