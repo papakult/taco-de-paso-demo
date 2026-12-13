@@ -50,7 +50,7 @@ async function showPrintMenu() {
     button.disabled = true;
     const overview = format.value === 'sheet';
     const long=menu.dishes.some(d=>d.name.length>45);
-    const pageSize = menu.listing?(overview?(long?16:32):(long?4:8)):(overview ? (long?16:36) : (long?4:8));
+    const pageSize = menu.listing&&!menu.point?.sample?(overview?(long?16:32):(long?4:8)):(overview ? (long?16:36) : (long?4:8));
     const pages = [];
     for (let start = 0; start < menu.dishes.length; start += pageSize) {
       const items = menu.dishes.slice(start, start+pageSize);
