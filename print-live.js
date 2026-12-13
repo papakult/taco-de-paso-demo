@@ -18,7 +18,7 @@ const safe = value => String(value ?? '').replace(/[&<>"']/g, char => ({
 function printItem(dish) {
   return `<section class="print-item">
     <p class="print-number">${dish.displayNumber ? '№ '+safe(dish.displayNumber) : ''}</p>
-    <h2>${safe(dish.name)}</h2>
+    <h2>${safe(dish.name)}${dish.stock===0?' · '+printText('Agotado'):''}</h2>
     <b class="print-price">${usd.format(dish.price/100)}</b>
     <div class="print-photo">${dish.photo ? `<img src="${safe(dish.photo)}" alt="">` : ''}</div>
     <p class="print-description">${safe(dish.description)}</p>
@@ -36,7 +36,8 @@ format.add(new Option(formatLabels[1],'sheet'));
 format.add(new Option(formatLabels[2],'large'));
 
 async function showPrintMenu() {
-  const menu = await readLiveMenu();
+  let menu = await readLiveMenu();
+  const qr=menu.listing?await pointQR():null;
   document.title=menu.name+' | '+printText('Menú para imprimir');
   returnMenu.href=guestLanguage.link('./'+(menu.preview?'?preview=1':''));
   menu.dishes=menu.dishes.map(guestDishes);
@@ -48,7 +49,8 @@ async function showPrintMenu() {
     const version = ++renderVersion;
     button.disabled = true;
     const overview = format.value === 'sheet';
-    const pageSize = overview ? 48 : 8;
+    const long=menu.dishes.some(d=>d.name.length>45);
+    const pageSize = menu.listing?(overview?(long?16:32):(long?4:8)):(overview ? 48 : 8);
     const pages = [];
     for (let start = 0; start < menu.dishes.length; start += pageSize) {
       const items = menu.dishes.slice(start, start+pageSize);
@@ -56,10 +58,10 @@ async function showPrintMenu() {
       const dates = new Intl.DateTimeFormat(guestLanguage.locale,{timeZone:'UTC',month:'short',day:'numeric',year:'numeric'});
       const priceNote=menu.day&&items.some(dish=>dish.id===menu.special?.id)
         ? printText('Especial del día válido el {date}',{date:dates.format(new Date(menu.day+'T00:00:00Z'))})
-        : printText('Precios de muestra en USD');
+        : menu.listing?'USD':printText('Precios de muestra en USD');
       pages.push(`<article class="page ${overview ? 'sheet' : 'large'} ${start===0?'opening-page':''}">
         <header class="print-header">${menu.logo ? `<img src="${safe(menu.logo)}" alt="">` : ''}
-          <span>${safe(menu.name)}</span>
+          <span>${safe(menu.name)}</span>${qr?`<img class="print-qr" src="${qr}" alt="QR">`:''}
         </header>
         ${start===0 ? `<h1>${printText('El menú')}</h1>` : ''}
         <div class="print-grid">${content}</div>
@@ -89,7 +91,16 @@ async function showPrintMenu() {
   renderFormat();
   format.onchange=renderFormat;
   format.disabled=false;
-  button.onclick=()=>window.print();
+  button.onclick=async()=>{
+    if(!menu.listing)return window.print();
+    button.disabled=true;
+    try{
+      const fresh=await readLiveMenu();
+      if(fresh.revision!==menu.revision){menu=fresh;menu.dishes=menu.dishes.map(guestDishes);document.title=menu.name+' | '+printText('Menú para imprimir');await renderFormat()}
+      window.print();
+    }catch{button.textContent=printText('No se pudo cargar el menú. Recarga la página.')}
+    finally{button.disabled=false}
+  };
 }
 async function loadPrintMenu() {
   baseline.hidden=true;

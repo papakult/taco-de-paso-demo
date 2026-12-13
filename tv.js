@@ -17,7 +17,7 @@ let pages = 1;
 let refreshed = '';
 const esc=value=>String(value??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 document.querySelector('#tv-stage').setAttribute('aria-label',tvText('Menú en formato 16:9'));
-const qrSrc='./qr.svg?v=14';
+let qrSrc='';
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 
 // Each board has up to three distinct sections. Long sections continue on later boards.
@@ -47,9 +47,9 @@ function update() {
   frame.innerHTML = `<header class="tv-heading"><div class="tv-tenant">${config.logo ? `<img class="tenant-logo" src="${esc(config.logo)}" alt="">` : ''}<div><p>${esc(tvText(config.location))}</p><h1>${esc(config.name)}</h1></div></div><div class="tv-menu-title">${tvText('Menú')}</div></header>
     <div class="tv-sections" style="--columns:${sections.length}">${sections.map(section=>`<section class="tv-section">
         ${section.items[0].photo?`<img class="tv-section-photo" src="${esc(section.items[0].photo)}" alt="">`:''}
-        <h2 class="tv-category">${esc(sectionLabel(section.name))}</h2>
-        ${section.items.map(dish=>`<div class="tv-line"><span><small>${dish.displayNumber?'#'+esc(dish.displayNumber):''}</small> ${esc(dish.name)}</span><b>${usd.format(dish.price/100)}</b></div>`).join('')}</section>`).join('')}</div>
-    <footer class="tv-footer"><div><b>${tvText('Escanea para ver el menú')}</b><small>${tvText('Menú de muestra · Precios en USD')}</small></div><img src="${qrSrc}" alt="${tvText('Código QR del menú')}"></footer>`;
+        <h2 class="tv-category">${esc(config.listing?section.name:sectionLabel(section.name))}</h2>
+        ${section.items.map(dish=>`<div class="tv-line"><span><small>${dish.displayNumber?'#'+esc(dish.displayNumber):''}</small> ${esc(dish.name)}${dish.stock===0?' · '+tvText('Agotado'):''}</span><b>${usd.format(dish.price/100)}</b></div>`).join('')}</section>`).join('')}</div>
+    <footer class="tv-footer"><div><b>${tvText('Escanea para ver el menú')}</b><small>${config.listing?'USD':tvText('Menú de muestra · Precios en USD')}</small></div><img src="${qrSrc}" alt="${tvText('Código QR del menú')}"></footer>`;
   track.hidden = pages < 2;
   pageText.textContent = tvText('Página {n} de {total}',{n:index+1,total:pages});
 }
@@ -57,6 +57,7 @@ function update() {
 async function refresh() {
   try {
     const next=await readLiveMenu();
+    qrSrc ||= await pointQR();
     status.textContent=tvText(next.syncNotice||'');
     document.title=next.name+' | '+tvText('Menú para TV');
     returnLink.href=guestLanguage.link('./'+(next.preview?'?preview=1':''));
@@ -69,6 +70,7 @@ async function refresh() {
     index = Math.min(index,pages-1);
     update();
   } catch {
+    if(config)status.textContent=tvText('No se pudo cargar el menú. Recarga la página.');
     if (!config) frame.textContent = tvText('No se pudo cargar el menú. Recarga la página.');
   }
 }

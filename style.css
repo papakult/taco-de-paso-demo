@@ -711,3 +711,9 @@ body:has(.guest-view[open]) { overflow: hidden; }
 .store .music-library summary {font-size:.94rem;min-height:44px;align-content:center}
 .store .music-options button {min-height:44px}
 .store .cover-track, .store .cover-track img {border-radius:1rem}
+
+.point-store .store-hero.text-only{display:block}.point-store .text-only .photo-placeholder{display:none}
+.point-store :is(h1,h2,h3,.tenant-name,.dish-content,.footer-location,.filter-row button){overflow-wrap:anywhere}
+.point-store [data-add]:disabled{opacity:.64}
+.refresh-point{position:fixed;z-index:80;top:1rem;left:50%;transform:translateX(-50%);border-radius:2rem;padding:.8rem 1rem;background:#ffcf63;color:#152819}
+.tv-tenant h1,.tv-category,.tv-line span{overflow-wrap:anywhere}

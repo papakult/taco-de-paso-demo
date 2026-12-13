@@ -73,3 +73,6 @@ body { background: #e2ddd0; color: #172e24; font-family: var(--menu-font); }
   .large .print-item {min-height:0;grid-template-rows:5mm minmax(8mm,auto) 5mm 23mm auto}
   .large .print-grid {gap:2mm 5mm}
 }
+.page .print-header .print-qr{height:22mm;width:22mm;flex:none;image-rendering:pixelated}
+.page:has(.print-qr) :is(.print-header span,.print-footer span,h2){overflow-wrap:anywhere}
+.page:has(.print-qr) .print-description{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}

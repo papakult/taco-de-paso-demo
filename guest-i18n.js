@@ -2,6 +2,9 @@ const guestLanguage = (() => {
   const names={es:'Español',en:'English',ru:'Русский'};
   const locales={es:'es-US',en:'en-US',ru:'ru-RU'};
   const strings = {
+    'Agotado':['Sold out','Нет в наличии'],
+    'Este menú no está disponible.':['This menu is unavailable.','Меню этой точки недоступно.'],
+    'Ver precios actualizados':['See updated prices','Показать новые цены'],
     'Valores para la receta original.':['Values for the standard recipe.','Значения для исходного состава.'],
     "¿Lo quieres sin algo?":["Want to leave anything out?", "Убрать что-нибудь?"],
     "Marca lo que quieres quitar.":["Check the ingredients to leave out.", "Отметьте ингредиенты, которые нужно убрать."],
@@ -136,6 +139,8 @@ const guestLanguage = (() => {
   const tr=(message,params={})=>(strings[message]?.[index]??message).replace(/\{(\w+)\}/g,(token,key)=>Object.hasOwn(params,key)?String(params[key]):token);
   const link=source=>{
     const target=new URL(source,location.href);
+    const listing=new URLSearchParams(location.search).get('listing');
+    if(listing!==null && !target.pathname.includes('/messenger/'))target.searchParams.set('listing',listing);
     target.searchParams.set('lang',code);
     return target.href;
   };

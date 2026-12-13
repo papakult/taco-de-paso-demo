@@ -6,7 +6,25 @@ function drinksLast(menu){
  for(const dish of menu.dishes)(dish.category==='bebidas' ? drinks : food).push(dish);
  return {...menu,dishes:[...food,...drinks]};
 }
+const pointId = new URLSearchParams(location.search).get('listing');
+async function pointQR(){
+ if(pointId===null)return './qr.svg?v=14';
+ const {qrcode}=await import('./owner/qr-generator.js?v=1');
+ const code=qrcode(0,'M'),url=new URL('./',location.href);
+ url.searchParams.set('listing',pointId);
+ code.addData(url.href);code.make();
+ return code.createDataURL(5,20);
+}
 async function readLiveMenu(){
+ if(pointId!==null){
+  if(!/^[a-f0-9-]{36}$/.test(pointId))throw Error('Invalid listing');
+  const res=await fetch(ownerURL+'/api/menu?listing='+pointId,{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(9000)});
+  if(!res.ok)throw Error('Missing menu');
+  const doc=await res.json();
+  if(doc.listing!==pointId||!Array.isArray(doc.dishes)||!doc.dishes.length)throw Error('Missing menu');
+  for(const d of doc.dishes)if(d.photo)d.photo=new URL(d.photo,ownerURL+'/studio/').href;
+  return doc;
+ }
  const base=await fetch('./sample.json?v=21',{cache:'no-store'});
  if(!base.ok)throw Error('No se pudo abrir el menú.');
  const menu=await base.json();
