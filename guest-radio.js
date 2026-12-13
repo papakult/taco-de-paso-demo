@@ -21,6 +21,22 @@ function setupGuestRadio(app) {
     zh:['音乐','电台','点播','直播','进度','美国历史'],
     ko:['음악','라디오','다시 듣기','생방송','재생 위치','미국 역사']
   })[lang] || ['Música','Radio en vivo','A la carta','EN VIVO','Avance','Historia de EE. UU.'];
+  const [music,prev,next]=({
+    ru:['Эфир и записи','Предыдущая запись','Следующая запись'],
+    en:['Live & recordings','Previous recording','Next recording'],
+    es:['Radio y grabaciones','Grabación anterior','Siguiente grabación'],
+    zh:['直播与录音','上一段录音','下一段录音'],ko:['생방송 및 녹음','이전 녹음','다음 녹음']
+  })[lang] || ['Radio y grabaciones','Grabación anterior','Siguiente grabación'];
+  labels[0]=music;
+  if(lang==='es') labels[2]='Grabaciones';
+  const arrows=[...tools.querySelectorAll('.guest-radio-step')];
+  const stationLabels=arrows.map(b=>b.getAttribute('aria-label'));
+  for(const b of app.querySelectorAll('.guest-radio-step,button[data-cover]')){
+    const two=b.classList.contains('guest-radio-step');
+    const forward=b.id==='guest-radio-next'||b.dataset.cover==='1';
+    const path=two?'M11 6l-6 6 6 6 M19 6l-6 6 6 6':'M15 6l-6 6 6 6';
+    b.innerHTML='<svg class="step-mark" aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'" transform="'+(forward?'rotate(180 12 12)':'rotate(0)')+'"/></svg>';
+  }
   const library = [
     ['Patio al sol','./assets/music/patio-1.mp3','./assets/asada.jpg'],
     ['Después del cierre','./assets/music/patio-2.mp3','./assets/birria.jpg']
@@ -34,6 +50,8 @@ function setupGuestRadio(app) {
   live.textContent=labels[3]; live.hidden=true; stationName.after(live);
   let station=0,track=0,mode='live',requested=false,generation=0;
   function updateLabel(){
+    arrows.forEach((b,i)=>{b.title=mode==='live'?stationLabels[i]:[prev,next][i];b.setAttribute('aria-label',b.title)});
+    button.setAttribute('aria-label',mode==='live'?labels[1]:labels[2]);
     stationName.textContent=mode==='live'?guestStations[station][0]:library[track][0];
     seek.parentElement.hidden=mode==='live';
     tools.querySelectorAll('[data-mode],[data-track]').forEach(b=>b.setAttribute('aria-pressed',String(mode==='live'?b.hasAttribute('data-mode'):b.dataset.track===String(track))));

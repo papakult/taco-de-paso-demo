@@ -686,3 +686,28 @@ body:has(.guest-view[open]) { overflow: hidden; }
 .store-top-radio:has(.music-library[open]) .guest-radio-tools{display:flex;flex-direction:column;align-items:center}
 .music-library[open]>.music-options{position:static;transform:none;width:min(16rem,80vw);max-height:45dvh;overflow-y:auto;margin:.25rem auto}
 .guest-view-bar:has(.music-library[open]){align-items:flex-start;max-height:55dvh;overflow:auto}
+
+
+/* Shared baselines within the row, including wrapped names and long translations. */
+.store:not(.compact) .menu-grid .dish { border-radius:1rem; padding: .35rem clamp(.45rem,1.4vw,1rem) .85rem; min-width:0; }
+.store .menu-grid button.nutrition-trigger, .store .menu-grid .dish-photo { border-radius:.88rem }
+.store:not(.compact) .dish-content, .store:not(.compact) .dish .dish-topline { text-align:start; justify-items:start; justify-content:start }
+.store:not(.compact) .dish-content p { margin-inline:0; overflow-wrap:anywhere }
+.store .menu-grid .dish-foot button {width:100%; min-height:44px; border-radius:.85rem; white-space:normal; overflow-wrap:anywhere}
+.store .dish .nutrition-trigger span {max-width:100%;white-space:normal;overflow-wrap:anywhere}
+@supports (grid-template-rows:subgrid) {
+ .store:not(.compact) .menu-grid .dish:not([hidden]) { display:grid; grid-template-columns:minmax(0,1fr);grid-row:span 6;grid-template-rows:subgrid;row-gap:.35rem;align-items:start }
+ .store:not(.compact) .menu-grid .dish-content, .store:not(.compact) .menu-grid .dish .dish-topline { display:contents }
+ .store .menu-grid .dish-number {grid-row:1}
+ .store .menu-grid .dish-picture {grid-row:2}
+ .store .menu-grid .dish-topline h3 {grid-row:3;margin:0;line-height:1.15}
+ .store .menu-grid .dish-price {grid-row:4;white-space:normal;overflow-wrap:anywhere}
+ .store .menu-grid .dish-content p {grid-row:5;margin:0 0 .5rem}
+ .store .menu-grid .dish-foot {grid-row:6;align-self:end;width:100%}
+}
+.store .cover-controls button[data-cover], .store .guest-radio-controls .guest-radio-step { display:grid;place-items:center; padding:0; width:44px; height:44px; flex:none }
+.store .step-mark { display:block;width:22px;height:22px;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;fill:none }
+.store .guest-radio-step .step-mark {width:19px;height:19px}
+.store .music-library summary {font-size:.94rem;min-height:44px;align-content:center}
+.store .music-options button {min-height:44px}
+.store .cover-track, .store .cover-track img {border-radius:1rem}
