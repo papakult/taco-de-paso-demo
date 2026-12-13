@@ -2,6 +2,12 @@ const guestLanguage = (() => {
   const names={es:'Español',en:'English',ru:'Русский'};
   const locales={es:'es-US',en:'en-US',ru:'ru-RU'};
   const strings = {
+    'Hamburguesas y sándwiches':['Burgers & sandwiches','Бургеры и сэндвичи'],
+    'Parrilla':['From the grill','Гриль'],
+    'Bowls y platos':['Bowls & plates','Боулы и блюда'],
+    'Para compartir':['Sides & snacks','Закуски'],
+    'Postre y bebidas':['Dessert & drinks','Десерт и напитки'],
+    'Fotos y precios de muestra. Valores nutricionales aproximados.':['Sample photos and prices. Nutrition is estimated.','Фото и цены для примера. Калории и БЖУ приблизительные.'],
     'Tu porción':['Your serving','Ваша порция'],
     'Valores con tus cambios.':['Adjusted for your choices.','С учётом вашего выбора.'],
     'Faltan datos para calcular tu porción.':['Not enough data to calculate your serving.','Не хватает данных для расчёта вашей порции.'],

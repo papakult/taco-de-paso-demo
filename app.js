@@ -336,6 +336,7 @@ function storefront(config, compact = false) {
   const categoryTitle=c=>{
     if(!config.listing)return gt(categoryNames[c]||'Otros');
     const key=c.slice(6);
+    if(guestDishes.isCosta(config))return escape(guestDishes.costaCategory(key));
     if(config.point?.sample&&Object.hasOwn(categoryNames,key))return gt(categoryNames[key]);
     return escape(key||gt('Menú'));
   };
@@ -361,7 +362,7 @@ function storefront(config, compact = false) {
     </section>` : ''}
     <section class="dish-area" id="${mainId}">
       <h${compact ? '4' : '2'}>${gt('El menú')}</h${compact ? '4' : '2'}>
-      ${config.dishes.some(d => d.displayNumber) ? `<p class="catalog-note">${gt('Fotos ilustrativas.')}</p>` : ''}
+      ${config.dishes.some(d => d.displayNumber) ? `<p class="catalog-note">${gt(guestDishes.isCosta(config)?'Fotos y precios de muestra. Valores nutricionales aproximados.':'Fotos ilustrativas.')}</p>` : ''}
       ${compact ? '' : `<label class="category-picker"><span>${gt('Categoría')}</span><select id="category-picker"><option value="all">${gt('Todo')}</option>${categories.map(c=>`<option value="${escape(c)}">${categoryTitle(c)}</option>`).join('')}</select></label><div class="filter-row" aria-label="${gt('Filtrar el menú')}"><button type="button" data-filter="all" aria-pressed="true">${gt('Todo')}</button>${categories.map(c=>`<button type="button" data-filter="${escape(c)}" aria-pressed="false">${categoryTitle(c)}</button>`).join('')}</div>`}
       <div class="grid menu-grid">${config.dishes.map(dish => `<article class="dish" data-category="${escape(categoryOf(dish))}">
         ${dish.displayNumber ? `<span class="dish-number">№ ${escape(dish.displayNumber)}</span>` : ''}

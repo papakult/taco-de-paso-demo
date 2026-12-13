@@ -21,10 +21,12 @@ let qrSrc='';
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 
 // Each board has up to three distinct sections. Long sections continue on later boards.
-function boardPages(dishes){
+function boardPages(dishes,costa){
   const groups=new Map();
   for(const dish of dishes){
-    const name=dish.category||'Menú';
+    // Give dessert and drinks a shared column so all four boards have nine items.
+    const sweet=costa&&(dish.recipeId==='cg-churros'||dish.category==='bebidas');
+    const name=sweet?'sweet':dish.category||'Menú';
     if(!groups.has(name))groups.set(name,[]);
     groups.get(name).push(dish);
   }
@@ -38,6 +40,7 @@ function boardPages(dishes){
 }
 
 function sectionLabel(category) {
+  if(guestDishes.isCosta(config))return guestDishes.costaCategory(category);
   const labels={quesadillas:['Quesadillas','Quesadillas','Кесадильи'],bebidas:['Bebidas','Drinks','Напитки'],platos:['Platos','Plates','Горячие блюда'],antojitos:['Antojitos','Snacks','Закуски'],otros:['Otros','More','Другое'],postres:['Postres','Desserts','Десерты'],tortas:['Tortas','Tortas','Тортас'],burritos:['Burritos','Burritos','Буррито'],tacos:['Tacos','Tacos','Тако']};
   return labels[category]?.[{es:0,en:1,ru:2}[guestLanguage.code]]||tvText(category);
 }
@@ -45,11 +48,11 @@ function update() {
   const sections = config.boards[index];
   frame.className = 'tv-stage ' + (config.theme === 'night' ? 'tv-night' : 'tv-day');
   frame.innerHTML = `<header class="tv-heading"><div class="tv-tenant">${config.logo ? `<img class="tenant-logo" src="${esc(config.logo)}" alt="">` : ''}<div><p>${config.point?.number?'#'+config.point.number+' · ':''}${esc(tvText(config.location))}</p><h1>${esc(config.name)}</h1></div></div><div class="tv-menu-title">${tvText('Menú')}</div></header>
-    <div class="tv-sections" style="--columns:${sections.length}">${sections.map(section=>`<section class="tv-section">
+    <div class="tv-sections${guestDishes.isCosta(config)?' costa-board':''}" style="--columns:${sections.length}">${sections.map(section=>`<section class="tv-section">
         ${section.items[0].photo?`<img class="tv-section-photo" src="${esc(section.items[0].photo)}" alt="">`:''}
         <h2 class="tv-category">${esc(config.listing&&!config.point?.sample?section.name:sectionLabel(section.name))}</h2>
         ${section.items.map(dish=>`<div class="tv-line"><span><small>${dish.displayNumber?'#'+esc(dish.displayNumber):''}</small> ${esc(dish.name)}${dish.stock===0?' · '+tvText('Agotado'):''}</span><b>${usd.format(dish.price/100)}</b></div>`).join('')}</section>`).join('')}</div>
-    <footer class="tv-footer"><div><b>${tvText('Escanea para ver el menú')}</b><small>${config.listing?'USD':tvText('Menú de muestra · Precios en USD')}</small></div><img src="${qrSrc}" alt="${tvText('Código QR del menú')}"></footer>`;
+    <footer class="tv-footer"><div><b>${tvText('Escanea para ver el menú')}</b><small>${config.listing&&!guestDishes.isCosta(config)?'USD':tvText('Menú de muestra · Precios en USD')}</small></div><img src="${qrSrc}" alt="${tvText('Código QR del menú')}"></footer>`;
   track.hidden = pages < 2;
   pageText.textContent = tvText('Página {n} de {total}',{n:index+1,total:pages});
 }
@@ -64,7 +67,7 @@ async function refresh() {
     if(!Array.isArray(next.dishes) || !next.dishes.length) throw new Error();
     const snapshot=next.revision+'|'+next.dishes.map(d=>d.stock===0?1:0).join('')+'|'+(next.syncNotice?'cached':'live');
     if(snapshot===refreshed) return;
-    config = {...next,boards:boardPages(next.dishes.map(guestDishes))};
+    config = {...next,boards:boardPages(next.dishes.map(guestDishes),guestDishes.isCosta(next))};
     refreshed = snapshot;
     pages = config.boards.length;
     index = Math.min(index,pages-1);

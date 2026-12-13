@@ -779,3 +779,10 @@ body:has(.guest-view[open]) { overflow: hidden; }
 .history-card{min-width:0;width:min(100%,34rem);font-size:.88rem}
 .history-card button{font-size:.85rem;background:#ffffff20;border:1px solid currentColor;color:inherit}
 .history-card summary{padding-block:6px}
+
+/* Align headings and prices across the three columns when dish names wrap. */
+@supports (grid-template-rows:subgrid) {
+  .tv-sections.costa-board { grid-template-rows:auto auto repeat(3,1fr); row-gap:0 }
+  .costa-board .tv-section { display:grid; grid-row:span 5; grid-template-rows:subgrid; grid-template-columns:minmax(0,1fr) }
+  .costa-board .tv-category { align-self:center }
+}

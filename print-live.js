@@ -58,7 +58,7 @@ async function showPrintMenu() {
       const dates = new Intl.DateTimeFormat(guestLanguage.locale,{timeZone:'UTC',month:'short',day:'numeric',year:'numeric'});
       const priceNote=menu.day&&items.some(dish=>dish.id===menu.special?.id)
         ? printText('Especial del día válido el {date}',{date:dates.format(new Date(menu.day+'T00:00:00Z'))})
-        : menu.listing?'USD':printText('Precios de muestra en USD');
+        : menu.listing&&!guestDishes.isCosta(menu)?'USD':printText('Precios de muestra en USD');
       pages.push(`<article class="page ${menu.dishes.length<=3?'short-menu':''} ${overview ? 'sheet' : 'large'} ${start===0?'opening-page':''}">
         <header class="print-header">${menu.logo ? `<img src="${safe(menu.logo)}" alt="">` : ''}
           <span>${menu.point?.number?'#'+menu.point.number+' · ':''}${safe(menu.name)}</span>${qr?`<img class="print-qr" src="${qr}" alt="QR">`:''}

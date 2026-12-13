@@ -1,6 +1,39 @@
 /* Built-in menu translations. Owner-entered descriptions are retained verbatim. */
 const guestDishes = (() => {
   const rows = `
+cg-fish|Fish tacos|Crispy fish, red cabbage, crema and lime.|Рыба в кляре, красная капуста, сметана и лайм.|玉米饼、酥炸鱼、紫甘蓝、酸奶油、青柠|옥수수 토르티야, 생선튀김, 적양배추, 사워크림, 라임
+cg-prawn|Shrimp tacos|Grilled shrimp, avocado and mango salsa.|Креветки на гриле с авокадо и сальсой из манго.|玉米饼、虾仁、牛油果、芒果莎莎酱|옥수수 토르티야, 새우, 아보카도, 망고 살사
+cg-smoke|Brisket tacos|Smoked brisket with pickled onion and cilantro.|Копченая говяжья грудинка, маринованный лук и кинза.|玉米饼、烟熏牛胸肉、腌洋葱、香菜|옥수수 토르티야, 훈제 소 양지, 양파 피클, 고수
+cg-mushroom|Portobello tacos|Grilled portobello with peppers and cotija.|Портобелло на гриле, сладкий перец и сыр котиха.|玉米饼、大褐菇、彩椒、科蒂哈芝士|옥수수 토르티야, 포토벨로 버섯, 피망, 코티하 치즈
+cg-bbq|Pulled pork tacos|Slow-cooked pork, slaw and BBQ sauce.|Томленая свинина с коул слоу и соусом барбекю.|玉米饼、手撕猪肉、凉拌卷心菜、烧烤酱|옥수수 토르티야, 풀드 포크, 코울슬로, 바비큐 소스
+cg-double|Costa double|Two beef patties, cheddar, lettuce, tomato and pickles on brioche.|Две говяжьи котлеты, чеддер, салат, помидор и огурчики в бриоши.|布里欧修面包、牛肉、切达芝士、生菜、番茄、酸黄瓜|브리오슈 번, 소고기, 체더 치즈, 양상추, 토마토, 피클
+cg-pork-roll|BBQ pork sandwich|Pulled pork, slaw and BBQ sauce on toasted brioche.|Томленая свинина с коул слоу и соусом барбекю в бриоши.|布里欧修面包、手撕猪肉、凉拌卷心菜、烧烤酱|브리오슈 번, 풀드 포크, 코울슬로, 바비큐 소스
+cg-crisp|Crispy chicken|Crispy chicken on brioche with pickles and chipotle mayo.|Хрустящее куриное филе, огурчики и майонез с чипотле.|布里欧修面包、脆皮鸡、酸黄瓜、烟熏辣椒蛋黄酱|브리오슈 번, 크리스피 치킨, 피클, 치폴레 마요
+cg-mahi|Mahi sandwich|Grilled mahi-mahi, lettuce, tomato and tartar sauce.|Филе махи-махи на гриле с салатом, помидором и тартаром.|布里欧修面包、鲯鳅鱼、生菜、番茄、塔塔酱|브리오슈 번, 만새기, 양상추, 토마토, 타르타르소스
+cg-portobello|Portobello burger|Grilled portobello, avocado, lettuce and tomato.|Портобелло на гриле с авокадо, салатом и помидором.|布里欧修面包、大褐菇、牛油果、生菜、番茄|브리오슈 번, 포토벨로 버섯, 아보카도, 양상추, 토마토
+cg-sub|Brisket sandwich|Smoked brisket and grilled onions on a toasted roll.|Копченая грудинка и жареный лук в поджаренной булочке.|烤面包、烟熏牛胸肉、洋葱|토스트, 훈제 소 양지, 양파
+cg-ribs|BBQ ribs|BBQ pork ribs with slaw and fries.|Свиные ребрышки барбекю с коул слоу и картофелем фри.|猪肋排、烧烤酱、凉拌卷心菜、薯条|돼지갈비, 바비큐 소스, 코울슬로, 감자튀김
+cg-brisket|Smoked brisket|Sliced brisket with beans, pickles and toast.|Ломтики говяжьей грудинки с фасолью, огурчиками и тостом.|烟熏牛胸肉、豆子、酸黄瓜、烤面包|훈제 소 양지, 콩, 피클, 토스트
+cg-chicken|Chicken skewers|Two chicken skewers with peppers, onion and rice.|Два куриных шашлычка с перцем, луком и рисом.|鸡肉、彩椒、洋葱、米饭|닭고기, 피망, 양파, 밥
+cg-salmon|Grilled salmon|Grilled salmon with roasted potatoes and asparagus.|Лосось на гриле с печеным картофелем и спаржей.|三文鱼、烤土豆、芦笋|연어, 구운 감자, 아스파라거스
+cg-garlic|Garlic shrimp|Grilled shrimp with garlic butter, lime and rice.|Креветки с чесночным маслом, лаймом и рисом.|虾仁、蒜香黄油、青柠、米饭|새우, 마늘 버터, 라임, 밥
+cg-steak|Chimichurri steak|Grilled steak with chimichurri and zucchini.|Говяжий стейк с соусом чимичурри и кабачком на гриле.|烤牛肉、阿根廷青酱、西葫芦|구운 소고기, 치미추리, 주키니
+cg-chicken-bowl|Chicken bowl|Grilled chicken over rice with black beans and salsa.|Курица на гриле с рисом, черной фасолью и сальсой.|鸡肉、米饭、豆子、莎莎酱|닭고기, 밥, 콩, 살사
+cg-shrimp-bowl|Shrimp bowl|Shrimp over rice with mango, cucumber and avocado.|Креветки на рисе с манго, огурцом и авокадо.|虾仁、米饭、芒果、黄瓜、牛油果|새우, 밥, 망고, 오이, 아보카도
+cg-steak-bowl|Steak bowl|Sliced steak over rice with roasted corn and peppers.|Ломтики стейка с рисом, кукурузой и сладким перцем.|烤牛肉、米饭、玉米、彩椒|구운 소고기, 밥, 옥수수, 피망
+cg-veggie|Cauliflower bowl|Roasted cauliflower, brown rice, black beans and avocado.|Запеченная цветная капуста, бурый рис, черная фасоль и авокадо.|花椰菜、糙米、豆子、牛油果|콜리플라워, 현미밥, 콩, 아보카도
+cg-caesar|Chicken Caesar|Romaine, grilled chicken, Parmesan, croutons and Caesar dressing.|Салат романо с курицей, пармезаном, гренками и соусом цезарь.|鸡肉、生菜、帕玛森芝士、面包丁、凯撒酱|닭고기, 양상추, 파르메산, 크루통, 시저 드레싱
+cg-fish-fries|Fish and chips|Crispy fish with fries, tartar sauce and lemon.|Рыба в кляре с картофелем фри, соусом тартар и лимоном.|酥炸鱼、薯条、塔塔酱、柠檬|생선튀김, 감자튀김, 타르타르소스, 레몬
+cg-fries|Chipotle fries|Golden fries with chipotle mayo on the side.|Картофель фри с майонезом чипотле в отдельном соуснике.|薯条、烟熏辣椒蛋黄酱|감자튀김, 치폴레 마요
+cg-loaded|Brisket fries|Fries with smoked brisket, cheddar, scallions and BBQ sauce.|Картофель фри с грудинкой, чеддером, зеленым луком и барбекю.|薯条、烟熏牛胸肉、切达芝士、香葱、烧烤酱|감자튀김, 훈제 소 양지, 체더 치즈, 쪽파, 바비큐 소스
+cg-rings|Onion rings|Crunchy onion rings with ranch on the side.|Луковые кольца в хрустящей панировке с соусом ранч.|洋葱圈、牧场酱|어니언 링, 랜치 드레싱
+cg-wings|Buffalo wings|Buffalo wings with celery and ranch dip.|Куриные крылышки в соусе баффало с сельдереем и соусом ранч.|鸡翅、水牛城辣酱、芹菜、牧场酱|닭날개, 버팔로 소스, 셀러리, 랜치 드레싱
+cg-nachos|Pork nachos|Tortilla chips with pulled pork, cheddar, jalapeños and pico de gallo.|Кукурузные чипсы с томленой свининой, чеддером, халапеньо и пико-де-гайо.|玉米片、手撕猪肉、切达芝士、墨西哥辣椒、番茄莎莎酱|토르티야 칩, 풀드 포크, 체더 치즈, 할라피뇨, 피코 데 가요
+cg-churros|Churros|Cinnamon sugar churros with chocolate dip.|Чуррос с сахаром и корицей. Шоколад подаем отдельно.|西班牙油条、糖、肉桂、巧克力|추로스, 설탕, 계피, 초콜릿
+cg-lemonade|Lemonade|House lemonade over ice with a slice of lemon.|Домашний лимонад со льдом и долькой лимона.|水、柠檬、糖、冰|물, 레몬, 설탕, 얼음
+cg-melon|Watermelon drink|Fresh watermelon agua fresca over ice.|Прохладный напиток из мякоти арбуза со льдом.|西瓜、水、冰|수박, 물, 얼음
+cg-tea|Iced tea|Unsweetened iced black tea with lemon.|Черный чай со льдом и лимоном, без сахара.|红茶、水、冰、柠檬|홍차, 물, 얼음, 레몬
+cg-mango|Mango smoothie|Mango blended with plain yogurt, milk and ice.|Манго с натуральным йогуртом, молоком и льдом.|芒果、酸奶、牛奶、冰|망고, 요거트, 우유, 얼음
 ej-aguas|Agua fresca|Pineapple fruit drink served over ice.|Фруктовый напиток со льдом, здесь ананасовый.|菠萝果饮，加冰供应。|파인애플 과일 음료에 얼음을 넣어 제공합니다.
 ej-cemita|Cemita|Sesame bun with meat, avocado and cheese.|Булочка с кунжутом, мясом, авокадо и сыром.|芝麻面包夹肉、牛油果和芝士。|참깨 번에 고기, 아보카도, 치즈를 넣은 샌드위치입니다.
 ej-sopes|Sopes|Thick corn rounds with beans, meat, lettuce and fresh cheese.|Толстые кукурузные лепёшки с фасолью, мясом, салатом и свежим сыром.|厚玉米饼搭配豆子、肉、生菜和鲜芝士。|두꺼운 옥수수 반죽에 콩, 고기, 양상추, 프레시 치즈를 올렸습니다.
@@ -40,6 +73,52 @@ ej-champurrado-vainilla|Hot Vanilla Champurrado|Hot vanilla-flavored drink. 473 
   const index=['en','ru','zh','ko'].indexOf(guestLanguage.code);
   const translations=new Map(rows.map(([id,en,...descriptions])=>[id,{en,description:descriptions[index]}]));
   const ingredientWords=`
+Pescado crujiente|Crispy fish|Рыба в кляре|酥炸鱼|생선튀김
+Col morada|Red cabbage|Красная капуста|紫甘蓝|적양배추
+Crema|Crema|Сметана|酸奶油|사워크림
+Camarones|Shrimp|Креветки|虾仁|새우
+Salsa de mango|Mango salsa|Сальса из манго|芒果莎莎酱|망고 살사
+Brisket ahumado|Smoked brisket|Копченая грудинка|烟熏牛胸肉|훈제 소 양지
+Cebolla encurtida|Pickled onion|Маринованный лук|腌洋葱|양파 피클
+Portobello|Portobello|Грибы портобелло|大褐菇|포토벨로 버섯
+Cerdo deshebrado|Pulled pork|Томленая свинина|手撕猪肉|풀드 포크
+Ensalada de col|Coleslaw|Коул слоу|凉拌卷心菜|코울슬로
+Salsa BBQ|BBQ sauce|Соус барбекю|烧烤酱|바비큐 소스
+Pan brioche|Brioche bun|Булочка бриошь|布里欧修面包|브리오슈 번
+Cheddar|Cheddar|Чеддер|切达芝士|체더 치즈
+Pepinillos|Pickles|Маринованные огурцы|酸黄瓜|피클
+Pollo crujiente|Crispy chicken|Курица в панировке|脆皮鸡|크리스피 치킨
+Mayo de chipotle|Chipotle mayo|Майонез с чипотле|烟熏辣椒蛋黄酱|치폴레 마요
+Dorado|Mahi-mahi|Махи-махи|鲯鳅鱼|만새기
+Salsa tártara|Tartar sauce|Соус тартар|塔塔酱|타르타르소스
+Pan tostado|Toasted bread|Поджаренный хлеб|烤面包|토스트
+Costillas de cerdo|Pork ribs|Свиные ребрышки|猪肋排|돼지갈비
+Salmón|Salmon|Лосось|三文鱼|연어
+Papas al horno|Roasted potatoes|Печеный картофель|烤土豆|구운 감자
+Espárragos|Asparagus|Спаржа|芦笋|아스파라거스
+Mantequilla de ajo|Garlic butter|Чесночное масло|蒜香黄油|마늘 버터
+Chimichurri|Chimichurri|Чимичурри|阿根廷青酱|치미추리
+Calabacita|Zucchini|Кабачок|西葫芦|주키니
+Mango|Mango|Манго|芒果|망고
+Pepino|Cucumber|Огурец|黄瓜|오이
+Coliflor|Cauliflower|Цветная капуста|花椰菜|콜리플라워
+Arroz integral|Brown rice|Бурый рис|糙米|현미밥
+Parmesano|Parmesan|Пармезан|帕玛森芝士|파르메산
+Crutones|Croutons|Гренки|面包丁|크루통
+Aderezo César|Caesar dressing|Соус цезарь|凯撒酱|시저 드레싱
+Limón amarillo|Lemon|Лимон|柠檬|레몬
+Cebollín|Scallions|Зеленый лук|香葱|쪽파
+Aros de cebolla|Onion rings|Луковые кольца|洋葱圈|어니언 링
+Aderezo ranch|Ranch|Соус ранч|牧场酱|랜치 드레싱
+Alitas de pollo|Chicken wings|Куриные крылья|鸡翅|닭날개
+Apio|Celery|Сельдерей|芹菜|셀러리
+Salsa búfalo|Buffalo sauce|Соус баффало|水牛城辣酱|버팔로 소스
+Jalapeños|Jalapeños|Халапеньо|墨西哥辣椒|할라피뇨
+Pico de gallo|Pico de gallo|Пико-де-гайо|番茄莎莎酱|피코 데 가요
+Churros|Churros|Чуррос|西班牙油条|추로스
+Sandía|Watermelon|Арбуз|西瓜|수박
+Té negro|Black tea|Черный чай|红茶|홍차
+Yogur|Yogurt|Йогурт|酸奶|요거트
 Agua|Water|Вода|水|물
 Leche|Milk|Молоко|牛奶|우유
 Azúcar|Sugar|Сахар|糖|설탕
@@ -93,7 +172,40 @@ Chile|Chile|Чили|辣椒|칠리
 Mayonesa|Mayonnaise|Майонез|蛋黄酱|마요네즈
 Limón|Lime|Лайм|青柠|라임`.trim().split('\n').map(line=>line.split('|'));
   const ingredients=new Map(ingredientWords.map(([es,...words])=>[es,words[index]]));
-  const localNames = `Фруктовый напиток|冰果饮|과일 음료
+  const localNames = `Тако с рыбой|炸鱼塔可|생선 타코
+Тако с креветками|鲜虾塔可|새우 타코
+Тако с грудинкой|牛胸肉塔可|브리스킷 타코
+Тако с грибами|蘑菇塔可|버섯 타코
+Тако со свининой|烤猪肉塔可|풀드 포크 타코
+Двойной Коста|双层牛肉堡|코스타 더블 버거
+Сэндвич барбекю|手撕猪肉堡|바비큐 포크 샌드위치
+Чикенбургер|脆鸡堡|크리스피 치킨버거
+Фишбургер|烤鱼堡|생선 버거
+Бургер портобелло|蘑菇堡|포토벨로 버거
+Сэндвич с грудинкой|牛胸肉三明治|브리스킷 샌드위치
+Ребрышки BBQ|烧烤猪肋排|바비큐 폭립
+Копченая грудинка|烟熏牛胸肉|훈제 브리스킷
+Шашлычки из курицы|烤鸡肉串|닭꼬치
+Лосось на гриле|烤三文鱼|연어구이
+Креветки с чесноком|蒜香虾|갈릭 새우
+Стейк чимичурри|青酱牛排|치미추리 스테이크
+Боул с курицей|鸡肉饭碗|치킨 라이스볼
+Боул с креветками|鲜虾饭碗|새우 라이스볼
+Боул со стейком|牛排饭碗|스테이크 라이스볼
+Овощной боул|花椰菜饭碗|콜리플라워 볼
+Цезарь с курицей|鸡肉凯撒沙拉|치킨 시저 샐러드
+Рыба с картофелем|炸鱼薯条|피시 앤 칩스
+Фри с чипотле|辣酱薯条|치폴레 감자튀김
+Фри с грудинкой|牛胸肉薯条|브리스킷 감자튀김
+Луковые кольца|洋葱圈|어니언 링
+Крылья баффало|辣鸡翅|버팔로 윙
+Начос со свининой|猪肉玉米片|포크 나초
+Чуррос|西班牙油条|추로스
+Лимонад|柠檬水|레모네이드
+Арбузный напиток|西瓜饮|수박 음료
+Холодный чай|冰红茶|아이스티
+Смузи из манго|芒果奶昔|망고 스무디
+Фруктовый напиток|冰果饮|과일 음료
 Семита|塞米塔面包|세미타
 Сопес|索佩斯厚玉米饼|소페스
 Биррия с гарниром|比里亚炖牛肉拼盘|소고기 비리아 플레이트
@@ -159,5 +271,8 @@ Limón|Lime|Лайм|青柠|라임`.trim().split('\n').map(line=>line.split('|')
     return value.replace(match,unit=>units[unit][index]);
   };
   translate.ingredient=value=>ingredients.get(value)??value;
+  const costaCategories={tacos:'Tacos',sandwiches:'Hamburguesas y sándwiches',parrilla:'Parrilla',bowls:'Bowls y platos',antojitos:'Para compartir',bebidas:'Bebidas',sweet:'Postre y bebidas'};
+  translate.isCosta=menu=>menu.point?.sample && menu.point.number==='12';
+  translate.costaCategory=key=>guestLanguage.tr(costaCategories[key]||key);
   return translate;
 })();
