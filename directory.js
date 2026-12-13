@@ -13,7 +13,11 @@ $('#language').value=lang;
 $('#language').onchange=e=>{params.set('lang',e.target.value);location.search=params.toString()};
 const q=$('#q'),near=$('#near'),kind=$('#kind'),notice=$('#notice'),list=$('#cards');
 q.placeholder=x('Nombre, zona o número','Name, area or number','Название, район, номер');
-q.setAttribute('aria-label',q.placeholder);q.value=params.get('q')||'';
+q.setAttribute('aria-label',q.placeholder);
+const wideHint=q.placeholder;
+function fitHint(){q.placeholder=q.clientWidth<226?x('Nombre o número','Name or number','Название или №'):wideHint}
+fitHint();window.addEventListener('resize',fitHint);
+q.value=params.get('q')||'';
 near.textContent=x('Cerca de mí','Near me','Рядом');
 kind.setAttribute('aria-label',x('Cocina','Cuisine','Кухня'));
 $('label span').textContent=x('Abierto ahora','Open now','Открыто сейчас');
