@@ -659,7 +659,7 @@ async function menu() {
       try{
         const fresh=await readLiveMenu();
         if(fresh.revision!==config.revision||fresh.point?.accepting!==config.point?.accepting||fresh.dishes.some((d,i)=>config.dishes[i]?.stock!==d.stock)){
-          if(!document.querySelector('dialog[open]')&&app.querySelector('audio')?.paused&&!getLines().length){location.reload();return}
+          if(!serviceAlerts.enabled()&&![...receipts.values()].some(t=>t.state<3)&&!document.querySelector('dialog[open]')&&app.querySelector('audio')?.paused&&!getLines().length){location.reload();return}
           if(!document.querySelector('.refresh-point')){
             const link=document.createElement('button');link.className='refresh-point';link.textContent=gt('Ver precios actualizados');link.onclick=()=>location.reload();app.prepend(link)
           }

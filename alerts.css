@@ -1,0 +1,16 @@
+.alert-options{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:6px auto;max-width:100%}
+.alert-options button[type=button]{font:600 14px/1.25 system-ui;color:#153b33;background:#fff6dc;min-height:40px;border:1px solid #af9b68;border-radius:18px;padding:7px 12px;cursor:pointer;width:auto}
+.alert-options button[aria-pressed=true]{background:#c9ffdf;color:#0d4933}
+[data-alert-count]{position:relative;overflow:visible!important}
+[data-alert-count]::after{content:attr(data-alert-count);position:absolute;top:-6px;right:-4px;z-index:4;min-width:20px;padding:1px 4px;box-sizing:border-box;background:#a72334;color:white;font:700 13px/18px system-ui;border-radius:22px;box-shadow:0 0 0 2px #fff}
+.service-notices{position:fixed;z-index:2147483646;inset:calc(env(safe-area-inset-top) + 12px) auto auto 50%;transform:translateX(-50%);width:min(92vw,410px);display:grid;gap:5px;pointer-events:none}
+.service-notices button[type=button]{pointer-events:auto;background:#162e2a;color:#fff6dc;font:700 16px/1.35 system-ui;padding:12px 14px;min-height:46px;border-radius:16px;border:2px solid #ffdb85;box-shadow:0 6px 28px #0003;cursor:pointer;width:100%}
+.ticket.step-4,.ticket.step-5,#kitchen .k-order.s4,#kitchen .k-order.s5{background:#f8eee7;color:#592417}
+.refusal{margin-top:10px}
+.refusal summary{padding:11px 0;color:#8e2c21;cursor:pointer;font-weight:bold}
+.refusal select{display:block;width:100%;max-width:100%;font:16px system-ui;min-height:46px;border-radius:9px;padding:6px;color:#452217;background:white;margin-bottom:10px}
+#kitchen .refusal button,.ticket .refusal button,.ticket button.cancel-ticket{background:#8e2c21;color:white;min-height:44px;margin:6px 0}
+.ticket .cancel-help{display:block;font-size:14px}
+
+#kitchen .service-notices{position:sticky;inset:0 auto auto;transform:none;width:100%;margin:0 auto;z-index:2}
+#kitchen .service-notices button[type=button]{font-size:14px;padding:8px;min-height:40px;margin:0}

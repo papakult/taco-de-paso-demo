@@ -13,6 +13,15 @@ function mountPickup(config){
   bar.append(info);
  }
  app.prepend(bar);if(pt)trackPickup(bar);
+ serviceAlerts.watch({
+  language:()=>guestLanguage.code,listing:pointId,endpoint:ownerURL+'/api/chat',token:()=>sessionStorage.getItem('naproboo-token'),
+  controls:bar,chat:'.guest-chat-link',
+  openChat:()=>{
+   if(history.state?.guestMenuView==='chat'){
+    document.querySelector('.guest-view iframe')?.contentDocument?.querySelector('.nav-item[data-tab=chats]')?.click();
+   }else document.querySelector('.guest-chat-link')?.click();
+  }
+ });
 }
 
 const receipts=new Map();
@@ -29,6 +38,7 @@ async function ticketRequest(action,data){
  }catch{throw Error(x('Sin conexión. Reintenta el mismo pedido.','Connection lost. Retry the same order.','Связь прервалась. Повторите тот же заказ.'))}
  if(!response.ok){
   const messages={
+   state:x('El estado cambió. Revisa el pedido.','Status changed. Check your order.','Статус изменился. Проверьте заказ.'),
    closed:x('No se aceptan pedidos.','Orders are closed.','Прием закрыт.'),
    changed:x('Cambió el menú. Actualiza.','Menu changed. Refresh.','Меню изменилось. Обновите страницу.'),
    stock:x('No hay suficientes porciones. Actualiza el menú.','Not enough portions left. Refresh.','Не хватает порций. Обновите меню.'),
@@ -57,28 +67,59 @@ function showPickup(t){
  const previous=receipts.get(t.request);
  if(previous&&previous.state>=t.state)return;
  receipts.set(t.request,t);
+ const focusTicket=()=>{
+  const panel=document.querySelector('.guest-view[open]');
+  if(panel)panel.close();
+  requestAnimationFrame(()=>{holder.scrollIntoView({block:'center'});holder.scrollTop=t.card.offsetTop-holder.offsetTop});
+ };
  const card=previous?.card||document.createElement('section');t.card=card;
- const steps=[x('Recibido','Received','Принят'),x('En preparación','Preparing','Готовится'),x('Listo para recoger','Ready for pickup','Можно забирать'),x('Entregado','Picked up','Выдан')];
+ const steps=[x('Recibido','Received','Принят'),x('En preparación','Preparing','Готовится'),x('Listo para recoger','Ready for pickup','Можно забирать'),x('Entregado','Picked up','Выдан'),...closeLabels(x)];
  const acts=[x('Empezar a cocinar','Start cooking','Начать готовить'),x('Marcar listo','Mark ready','Готово'),x('Entregar','Hand over','Выдать')];
+ const statusKey='seen:'+pointId+':'+t.seq;
+ let seen=previous?.state;
+ try{
+  seen??=sessionStorage.getItem(statusKey);
+  sessionStorage.setItem(statusKey,String(t.state));
+ }catch{}
+ if(seen!=null&&Number(seen)<t.state)serviceAlerts.announce('order'+t.seq+'-'+t.state,'#'+t.id+' · '+steps[t.state],focusTicket);
  card.className='ticket step-'+t.state;card.dataset.step=t.state;
- card.innerHTML=`<strong>#${escape(t.id)} · ${steps[t.state]}</strong><progress max="4" value="${t.state+1}" aria-label="${steps[t.state]}"></progress>
+ card.innerHTML=`<strong>#${escape(t.id)} · ${steps[t.state]}</strong>${t.state<4?`<progress max="4" value="${t.state+1}" aria-label="${steps[t.state]}"></progress>`:t.state===5?`<p>${refusalReasons(x)[t.reason]||''}</p>`:''}
  <p>${escape(t.location)} · ${escape(t.address)} ${t.window?' · '+x('Ventanilla','Window','Окно')+' '+escape(t.window):''}</p>
  <a class="receipt-link" href="#tickets">${x('Estado en este navegador','Status in this browser','Статус в этом браузере')}</a><details><summary>${money(t.total)} · ${x('Prueba sin cobro','Test · no charge','Тест без оплаты')}</summary>${t.lines.map(l=>`<p>${l.qty} × ${escape(l.name)} · ${money(l.qty*l.price)}${l.omit?.length?`<strong class="order-omissions">${escape(gt('Sin: {ingredients}',{ingredients:l.omit.map(v=>t.sample?guestDishes.ingredient(v):v).join(', ')}))}</strong>`:''}</p>`).join('')}</details>
  ${t.sample&&t.lines.some(l=>l.omit?.length)?`<div class="sample-preps">${t.lines.map(l=>`<p>${l.qty} × ${escape(l.name)} · <b>${l.omit?.length?escape(gt('Sin: {ingredients}',{ingredients:l.omit.map(guestDishes.ingredient).join(', ')})):x('Normal','Regular','Обычная порция')}</b></p>`).join('')}</div>`:''}
  ${t.sample&&t.state<3?`<button>${x('Cocina demo','Demo kitchen','Демо-кухня')} · ${acts[t.state]}</button>`:''}
- ${t.state===3?`<button>${x('Ocultar','Hide','Скрыть')}</button>`:''}<span role="status"></span>`;
+ ${t.state===0?`<div><button type="button" class="cancel-ticket">${x('Cancelar pedido','Cancel order','Отменить заказ')}</button><small class="cancel-help">${x('Solo antes de empezar a cocinar.','Only before cooking starts.','Пока кухня не начала готовить.')}</small></div>`:''}
+ ${t.sample&&t.state<3?refusalForm(x,t.seq,t.state,true):''}
+ ${t.state>=3?`<button>${x('Ocultar','Hide','Скрыть')}</button>`:''}<span role="status"></span>`;
  if(!previous){holder.prepend(card);holder.scrollTop=0}
  const link=document.getElementById('showTickets');
  link.hidden=false;
  const active=Array.from(receipts.values()).filter(o=>o.state<3).sort((a,b)=>b.created-a.created);
  link.textContent=active.length?('#'+active[0].id+' · '+steps[active[0].state]):x('Mis pedidos','My orders','Мои заказы');
  if(!previous&&t.state<3&&(!location.hash||location.hash==='#tickets')&&!document.querySelector('dialog[open]'))requestAnimationFrame(()=>card.scrollIntoView({block:'start',behavior:'instant'}));
- const btn=card.querySelector('button');
+ const btn=card.querySelector(':scope > button');
+ const cancel=card.querySelector('.cancel-ticket'),reject=card.querySelector('[data-refuse]');
+ async function closeTicket(action,reason){
+  const buttons=card.querySelectorAll('button');
+  buttons.forEach(b=>b.disabled=true);
+  try{showPickup(await ticketRequest(action,{listing:pointId,request:t.request,state:t.state,reason}))}
+  catch(e){
+   if(e.status===409)try{showPickup(await ticketRequest('status',{listing:pointId,request:t.request}))}catch{}
+   card.querySelector('span').textContent=e.message;buttons.forEach(b=>b.disabled=false);
+  }
+ }
+ if(cancel)cancel.onclick=()=>{
+  if(confirm(x('¿Cancelar el pedido','Cancel order','Отменить заказ')+' #'+t.id+'?'))closeTicket('cancel');
+ };
+ if(reject)reject.onclick=()=>{
+  const field=card.querySelector('select');
+  if(field.reportValidity())closeTicket('simulate-reject',field.value);
+ };
  card.querySelector('.receipt-link').onclick=()=>{holder.scrollTop=card.offsetTop-holder.offsetTop};
  if(btn)btn.onclick=async()=>{
-  if(t.state===3){
+  if(t.state>=3){
    try{localStorage.setItem(ticketKey(),JSON.stringify(storedTickets().filter(n=>n!==t.request)))}catch{}
-   card.remove();link.hidden=!holder.children.length;return;
+   receipts.delete(t.request);card.remove();link.hidden=!holder.children.length;return;
   }
   btn.disabled=true;
   try{showPickup(await ticketRequest('simulate',{request:t.request,listing:pointId,state:t.state}))}
@@ -92,18 +133,18 @@ function trackPickup(bar){
  document.querySelector('.fixed-cart').prepend(link);
  let checking=false;
  const check=async()=>{
-  if(checking||document.hidden)return;
+  if(checking||document.hidden&&!serviceAlerts.background())return;
   checking=true;
   try{
    const keys=[...new Set([...storedTickets(),...receipts.keys()])].reverse();
    for(const request of keys){
     const old=receipts.get(request);
-    if(old?.state===3)continue;
+    if(old?.state>=3)continue;
     try{
      const t=await ticketRequest('status',{request,listing:pointId});
-     if(old)old.card.querySelector('span').textContent='';
+     if(old?.reconnecting){old.card.querySelector('span').textContent='';old.reconnecting=false}
      showPickup(t);
-    }catch(e){if(old)old.card.querySelector('span').textContent=pickupText('Reconectando…','Reconnecting…','Восстанавливаем связь…')}
+    }catch(e){if(old)old.reconnecting=true;if(old)old.card.querySelector('span').textContent=pickupText('Reconectando…','Reconnecting…','Восстанавливаем связь…')}
    }
   }finally{checking=false}
  };

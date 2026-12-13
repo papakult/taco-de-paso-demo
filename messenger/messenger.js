@@ -295,4 +295,10 @@ document.addEventListener('click',async e=>{
 });
 setInterval(refreshCommunity,11000);
 
+if(window.top===window){
+ serviceAlerts.watch({listing,owner:desk,language:()=>lang,token:()=>token,endpoint:API,
+  chat:'.nav-item[data-tab=chats]',openChat:()=>app.querySelector('.nav-item[data-tab=chats]')?.click(),
+  openKitchen:()=>{persistDrafts();location.href=backToStudio()+'&kitchen=1'}
+ });
+}
 boot().then(refreshCommunity);
