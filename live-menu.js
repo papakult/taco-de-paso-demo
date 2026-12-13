@@ -29,7 +29,7 @@ async function readLiveMenu(){
   }
   return doc;
  }
- const base=await fetch('./sample.json?v=cards13',{cache:'no-store'});
+ const base=await fetch('./sample.json?v=macro13',{cache:'no-store'});
  if(!base.ok)throw Error('No se pudo abrir el menú.');
  const menu=await base.json();
  if(new URLSearchParams(location.search).has('preview')){
@@ -68,6 +68,7 @@ async function readLiveMenu(){
        name:dish.name?.toLocaleLowerCase('es-US')===original.name.toLocaleLowerCase('es-US') ? original.name : dish.name,
        nutrition:dish.nutrition ?? original.nutrition,
        ingredients:dish.ingredients ?? original.ingredients,
+       nutritionParts:dish.nutritionParts ?? original.nutritionParts,
        photo:dish.photo===original.photo || (original.legacyPhoto && dish.photo===original.legacyPhoto)
          ? (original.paperPhoto || original.photo) : dish.photo,
      };

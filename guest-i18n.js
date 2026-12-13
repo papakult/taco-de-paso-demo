@@ -2,6 +2,10 @@ const guestLanguage = (() => {
   const names={es:'Español',en:'English',ru:'Русский'};
   const locales={es:'es-US',en:'en-US',ru:'ru-RU'};
   const strings = {
+    'Tu porción':['Your serving','Ваша порция'],
+    'Valores con tus cambios.':['Adjusted for your choices.','С учётом вашего выбора.'],
+    'Faltan datos para calcular tu porción.':['Not enough data to calculate your serving.','Не хватает данных для расчёта вашей порции.'],
+    'Sin datos':['Unavailable','Нет данных'],
     'Agotado':['Sold out','Нет в наличии'],
     'Este menú no está disponible.':['This menu is unavailable.','Меню этой точки недоступно.'],
     'Ver precios actualizados':['See updated prices','Показать новые цены'],

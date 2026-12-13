@@ -733,7 +733,17 @@ body:has(.guest-view[open]) { overflow: hidden; }
 #cart-status, #cart-content>p {text-align:center}
 #nutrition-detail :is(.ingredients,.portion,.nutrition-note,.recipe-description,#nutrition-title,h3) {text-align:center;text-wrap:balance;overflow-wrap:anywhere}
 #nutrition-detail .recipe-description {margin:.5rem auto .85rem;max-width:42ch}
-#nutrition-detail > .energy {max-width:100%;margin-inline:auto}
+#nutrition-detail .live-facts{background:#fffaf0;padding-block:.25rem}
+#nutrition-detail .live-facts .energy{max-width:100%;margin:.3rem auto}
+#nutrition-detail .live-facts .nutrition-facts{margin:.5rem auto .1rem}
+#nutrition-detail .live-facts.adjusted .energy{background:#174838;color:#fff}
+#nutrition-detail .live-facts.adjusted .portion{color:inherit}
+.menu-night #nutrition-detail .live-facts{background:#20362d}
+.menu-night #nutrition-detail .live-facts.adjusted .energy{background:#f6c87c;color:#203029}
+@media(min-height:590px){#nutrition-detail .live-facts{position:sticky;top:0;z-index:1}}
+#nutrition-detail .ingredient-options label{scroll-margin-top:10rem}
+#cart .cart-nutrition{display:block;font-size:.83rem;margin-top:.3rem;line-height:1.4;text-wrap:balance;overflow-wrap:anywhere}
+#cart .cart-nutrition+br{display:none}
 #nutrition-detail .nutrition-facts {width:min(100%,28rem);margin:.8rem auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.2rem;border-block:1px solid #8c957955;padding-block:.7rem}
 #nutrition-detail .nutrition-facts > div {display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto;align-items:center;justify-items:center;text-align:center;min-width:0;gap:.25rem;padding:0;border:0}
 #nutrition-detail .nutrition-facts > div+div {border-inline-start:1px solid #8c957955}
@@ -751,3 +761,8 @@ body:has(.guest-view[open]) { overflow: hidden; }
 #nutrition-detail .ingredient-options{min-width:0;overflow-wrap:anywhere}
 #nutrition-detail .ingredient-options label:has(input:checked){font-weight:700;text-decoration:line-through}
 #cart .order-omissions{display:block;overflow-wrap:anywhere}
+#nutrition-detail .recipe-ingredient.removed{text-decoration:line-through;opacity:.72}
+@media(max-width:430px){
+ html:lang(es) #nutrition-detail .nutrition-facts{grid-template-columns:1fr .9fr 1.32fr}
+ html:lang(en) #nutrition-detail .nutrition-facts{grid-template-columns:1fr .9fr 1.4fr}
+}
