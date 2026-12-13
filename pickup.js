@@ -40,14 +40,14 @@ async function ticketRequest(action,data){
  }
  return {...t,request:data.request};
 }
-async function submitPickup(listing,{request,revision,items}){
- const key='pending:'+listing,signature=JSON.stringify([revision,Object.entries(items).sort()]);
+async function submitPickup(listing,{request,revision,items,preparations}){
+ const key='pending:'+listing,signature=JSON.stringify([revision,Object.entries(items).sort(),preparations]);
  try{
   const prev=JSON.parse(sessionStorage.getItem(key)||'null');
   if(prev?.signature===signature)request=prev.request;
   sessionStorage.setItem(key,JSON.stringify({signature,request}));
  }catch{}
- const result=await ticketRequest('create',{listing,request,revision,items});
+ const result=await ticketRequest('create',{listing,request,revision,items,preparations});
  try{localStorage.setItem(ticketKey(),JSON.stringify([request,...storedTickets().filter(s=>s!==request)].slice(0,12)));sessionStorage.removeItem(key)}catch{}
  return result;
 }
@@ -63,7 +63,8 @@ function showPickup(t){
  card.className='ticket step-'+t.state;card.dataset.step=t.state;
  card.innerHTML=`<strong>#${escape(t.id)} · ${steps[t.state]}</strong><progress max="4" value="${t.state+1}" aria-label="${steps[t.state]}"></progress>
  <p>${escape(t.location)} · ${escape(t.address)} ${t.window?' · '+x('Ventanilla','Window','Окно')+' '+escape(t.window):''}</p>
- <a class="receipt-link" href="#tickets">${x('Estado en este navegador','Status in this browser','Статус в этом браузере')}</a><details><summary>${money(t.total)} · ${x('Prueba sin cobro','Test · no charge','Тест без оплаты')}</summary>${t.lines.map(l=>`<p>${l.qty} × ${escape(l.name)} · ${money(l.qty*l.price)}</p>`).join('')}</details>
+ <a class="receipt-link" href="#tickets">${x('Estado en este navegador','Status in this browser','Статус в этом браузере')}</a><details><summary>${money(t.total)} · ${x('Prueba sin cobro','Test · no charge','Тест без оплаты')}</summary>${t.lines.map(l=>`<p>${l.qty} × ${escape(l.name)} · ${money(l.qty*l.price)}${l.omit?.length?`<strong class="order-omissions">${escape(gt('Sin: {ingredients}',{ingredients:l.omit.map(v=>t.sample?guestDishes.ingredient(v):v).join(', ')}))}</strong>`:''}</p>`).join('')}</details>
+ ${t.sample&&t.lines.some(l=>l.omit?.length)?`<div class="sample-preps">${t.lines.map(l=>`<p>${l.qty} × ${escape(l.name)} · <b>${l.omit?.length?escape(gt('Sin: {ingredients}',{ingredients:l.omit.map(guestDishes.ingredient).join(', ')})):x('Normal','Regular','Обычная порция')}</b></p>`).join('')}</div>`:''}
  ${t.sample&&t.state<3?`<button>${x('Cocina demo','Demo kitchen','Демо-кухня')} · ${acts[t.state]}</button>`:''}
  ${t.state===3?`<button>${x('Ocultar','Hide','Скрыть')}</button>`:''}<span role="status"></span>`;
  if(!previous){holder.prepend(card);holder.scrollTop=0}

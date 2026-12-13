@@ -1,5 +1,5 @@
 import {orderLines} from './order-lines.js?v=1';
-import {catalogDefaults,menuDishes} from './catalog-tools.js?v=6';
+import {catalogDefaults,menuDishes} from './catalog-tools.js?v=recipe13';
 
 const stateKey = 'taco-de-paso-editor-preview-v1';
 const ordersKey = 'taco-de-paso-editor-preview-orders-v1';

@@ -7,3 +7,6 @@
 .ticket button{background:#164836;color:white;border:0;border-radius:12px;padding:12px 14px;min-height:44px;font:700 16px system-ui;cursor:pointer}.ticket span{display:block;color:#763412}
 #showTickets{position:fixed;z-index:16;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));background:#ffcc63;color:#13382e;box-shadow:0 2px 12px #0002;font:700 14px system-ui;min-height:40px;border-radius:24px;border:1px solid #143e34;padding:9px 14px;max-width:90%}#showTickets[hidden]{display:none}
 #app .fixed-cart #showTickets{position:static;display:block;margin:0 auto 6px;max-width:92vw;transform:none;background:#173f33;color:white;border:1px solid #f4cb80}#app .fixed-cart #showTickets[hidden]{display:none}.ticket .receipt-link{color:#20563e;font-size:14px;display:inline-block;padding:6px 0;text-decoration:underline}#tickets{position:relative}
+.ticket .order-omissions{display:block;overflow-wrap:anywhere}
+.ticket .sample-preps{padding:.35rem .6rem;background:#fff0c7;color:#653014;border-radius:.6rem;overflow-wrap:anywhere}
+.ticket .sample-preps p{color:inherit}

@@ -4,7 +4,7 @@ function drinksLast(menu){
  const drinks=[];
  const food=[];
  for(const dish of menu.dishes)(dish.category==='bebidas' ? drinks : food).push(dish);
- return {...menu,dishes:[...food,...drinks]};
+ return {...menu,dishes:[...food,...drinks].map((dish,i)=>({...dish,displayNumber:i+1}))};
 }
 const pointId = new URLSearchParams(location.search).get('listing');
 async function pointQR(){
@@ -33,7 +33,7 @@ async function readLiveMenu(){
  if(!base.ok)throw Error('No se pudo abrir el menú.');
  const menu=await base.json();
  if(new URLSearchParams(location.search).has('preview')){
-   const [demo, options]=await Promise.all([import('./owner/demo-store.js?v=12'),fetch('./plate-options.json?v=15')]);
+   const [demo, options]=await Promise.all([import('./owner/demo-store.js?v=recipe13'),fetch('./plate-options.json?v=15')]);
    if(!options.ok)throw Error('No pudimos abrir la vista previa.');
    const preview=demo.demoMenu(menu,await options.json());
    const offer=dailySpecial.apply(preview.dishes,preview.specialDish);
@@ -62,14 +62,10 @@ async function readLiveMenu(){
    const defaults=new Map(menu.dishes.map(dish=>[dish.id,dish]));
    menu.dishes=update.dishes.map(dish=>{
      const original=defaults.get(dish.id);
-     if(!original){
-       const customNumber=Number(dish.number?.match(/^FT-(\d+)$/)?.[1]);
-       return {...dish,displayNumber:customNumber ? defaults.size+customNumber : null};
-     }
+     if(!original)return dish;
      return {
        ...dish,
        name:dish.name?.toLocaleLowerCase('es-US')===original.name.toLocaleLowerCase('es-US') ? original.name : dish.name,
-       displayNumber:original.displayNumber,
        nutrition:dish.nutrition ?? original.nutrition,
        ingredients:dish.ingredients ?? original.ingredients,
        photo:dish.photo===original.photo || (original.legacyPhoto && dish.photo===original.legacyPhoto)

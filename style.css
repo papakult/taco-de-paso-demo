@@ -748,3 +748,6 @@ body:has(.guest-view[open]) { overflow: hidden; }
 @media (min-width:821px) {
   .store:not(.compact) .menu-grid .dish:nth-child(3n+1 of .dish:not([hidden])):not(:has(~ .dish:not([hidden]))) {grid-column:2}
 }
+#nutrition-detail .ingredient-options{min-width:0;overflow-wrap:anywhere}
+#nutrition-detail .ingredient-options label:has(input:checked){font-weight:700;text-decoration:line-through}
+#cart .order-omissions{display:block;overflow-wrap:anywhere}

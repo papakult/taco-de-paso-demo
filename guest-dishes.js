@@ -158,5 +158,6 @@ Limón|Lime|Лайм|青柠|라임`.trim().split('\n').map(line=>line.split('|')
     const match=new RegExp(Object.keys(units).join('|'),'g');
     return value.replace(match,unit=>units[unit][index]);
   };
+  translate.ingredient=value=>ingredients.get(value)??value;
   return translate;
 })();

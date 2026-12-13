@@ -22,7 +22,7 @@ async function api(path, data) {
     error.status=409; throw error;
   }
   if(menu.preview) {
-    const demo = await import('./owner/demo-store.js?v=12');
+    const demo = await import('./owner/demo-store.js?v=recipe13');
     return demo.savePreviewOrder(menu, data, 'demo');
   }
   const res=await fetch(ownerURL+'/api/demo-order',{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,revision:menu.serverRevision,day:menu.day}),signal:AbortSignal.timeout(12000)});
@@ -345,7 +345,7 @@ function closeOnBackdrop(event) {
 
 async function menu() {
   const config = await api('menu');
-  config.dishes = config.dishes.map(dish=>({...guestDishes(dish),originalIngredients:dish.ingredients||[]}));
+  config.dishes = config.dishes.map(dish=>({...guestDishes(dish),originalIngredients:dish.ingredients||[],allowedOmissions:config.listing?(dish.removable||[]):dish.category==="bebidas"?[]:(dish.ingredients||[])}));
   document.title = config.name + ' | ' + gt('Menú');
   const notice = gt(config.preview ? 'Vista previa del editor · Cambios de este navegador' : (config.syncNotice || ''));
   app.innerHTML = (notice ? `<p class="demo-message" role="status">${escape(notice)}</p>` : '') + storefront(config) + `<div class="fixed-cart"><button id="cart-open">${icon('shopping-bag')} <span>${gt('Mi pedido')}</span><b id="count">0</b><strong id="cart-value">$0.00</strong></button></div>
@@ -401,7 +401,7 @@ async function menu() {
       const dish=config.dishes.find(dish=>dish.id===entry.id);
       if(!dish||entry.qty>dish.stock){menuChanged=true;continue}
       if(!Number.isInteger(entry.qty)||entry.qty<1||entry.qty>20||!Array.isArray(entry.omit))continue;
-      if(new Set(entry.omit).size!==entry.omit.length||entry.omit.some(value=>!dish.originalIngredients.includes(value))){
+      if(new Set(entry.omit).size!==entry.omit.length||entry.omit.some(value=>!dish.allowedOmissions.includes(value))){
         menuChanged=true;
         continue;
       }
@@ -505,16 +505,17 @@ async function menu() {
       const drink = categoryOf(dish) === 'bebidas'||dish.category==='Bebidas';
       const nutrients = info ? [[gt('Proteína'), info.protein], [gt('Grasa'), info.fat], [gt('Carbohidratos'), info.carbs]] : [];
       const ingredients = Array.isArray(dish.ingredients) ? dish.ingredients : [];
-      const portion = info ? escape(guestDishes.portion(info.portion))
+      const choices=dish.allowedOmissions.map(value=>({value,label:ingredients[dish.originalIngredients.indexOf(value)]??value}));
+      const portion = info ? escape(config.listing&&!config.point?.sample?info.portion:guestDishes.portion(info.portion))
         .replace(/\([^()]+\)$/, weight => `<span class="portion-weight">${weight}</span>`) : '';
       detailsContent.innerHTML = `<h2 id="nutrition-title">${escape(dish.name)}</h2>
         ${!ingredients.length&&(drink||config.listing) ? '' : `<h3>${gt('Ingredientes')}</h3><p class="ingredients">${ingredients.length ? ingredients.map(escape).join(' · ') : gt('Ingredientes por confirmar.')}</p>`}
         ${config.listing&&dish.description&&!ingredients.length?`<p class="recipe-description">${escape(dish.description)}</p>`:''}
-        ${!config.listing&&!drink&&ingredients.length?`<fieldset class="ingredient-options"><legend>${gt('¿Lo quieres sin algo?')}</legend><p>${gt('Marca lo que quieres quitar.')}</p>${ingredients.map((label,index)=>`<label><input type="checkbox" data-omit value="${escape(dish.originalIngredients[index])}"> ${escape(label)}</label>`).join('')}</fieldset>`:''}
+        ${choices.length?`<fieldset class="ingredient-options"><legend>${gt('¿Lo quieres sin algo?')}</legend><p>${gt('Marca lo que quieres quitar.')}</p>${choices.map(({label,value})=>`<label><input type="checkbox" data-omit value="${escape(value)}"> ${escape(label)}</label>`).join('')}</fieldset>`:''}
         ${!config.listing && drink && !info && dish.description ? `<p class="ingredients">${escape(dish.description)}</p>` : ''}
         ${info ? `<div class="energy"><strong>${escape(info.kcal)} <small>${gt('kcal')}</small></strong><p class="portion">${gt('Por porción')} · ${portion}</p></div>` : ''}
-        ${nutrients.length ? `<dl class="nutrition-facts">${nutrients.map(([label, grams]) => `<div><dt>${label}</dt><dd>${escape(grams)} ${gt("g")}</dd></div>`).join('')}</dl>` : ''}
-        ${info ? `<p class="nutrition-note">${gt('Valores para la receta original.')} ${gt('Estimación de muestra. La receta y el tamaño de la porción pueden variar.')}</p>` : ''}`;
+        ${nutrients.length ? `<dl class="nutrition-facts">${nutrients.map(([label, grams]) => `<div><dt>${label}</dt><dd>${escape(grams.toLocaleString(guestLanguage.locale,{maximumFractionDigits:2}))} ${gt("g")}</dd></div>`).join('')}</dl>` : ''}
+        ${info ? `<p class="nutrition-note">${gt('Valores para la receta original.')} ${config.listing&&!config.point?.sample?'':gt('Estimación de muestra. La receta y el tamaño de la porción pueden variar.')}</p>` : ''}`;
       const options=detailsContent.querySelector('.ingredient-options');
       if(options)detailsContent.append(options);
       detailsContent.scrollTop=0;
