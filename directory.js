@@ -18,7 +18,7 @@ const wideHint=q.placeholder;
 function fitHint(){q.placeholder=q.clientWidth<226?x('Nombre o número','Name or number','Название или №'):wideHint}
 fitHint();window.addEventListener('resize',fitHint);
 q.value=params.get('q')||'';
-near.textContent=x('Cerca de mí','Near me','Рядом');
+near.textContent=x('Cerca de mí','Near me','Рядом');fitHint();
 kind.setAttribute('aria-label',x('Cocina','Cuisine','Кухня'));
 $('label span').textContent=x('Abierto ahora','Open now','Открыто сейчас');
 $('form').onsubmit=e=>e.preventDefault();
