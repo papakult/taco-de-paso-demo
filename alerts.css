@@ -14,3 +14,8 @@
 
 #kitchen .service-notices{position:sticky;inset:0 auto auto;transform:none;width:100%;margin:0 auto;z-index:2}
 #kitchen .service-notices button[type=button]{font-size:14px;padding:8px;min-height:40px;margin:0}
+.alert-options .push-note{display:block;flex:1 0 100%;max-width:100%;text-align:center;font:500 14px/1.45 system-ui;overflow-wrap:anywhere;color:inherit}
+.alert-options .push-note:empty,.alert-options .push-test[hidden]{display:none!important}
+.alert-options button.push-toggle[aria-pressed=false]{background:#ffdc89;color:#193328}
+.alert-options button.push-test{background:#edfff6;color:#123b31}
+.alert-options button:disabled{cursor:wait;opacity:.65}

@@ -30,13 +30,6 @@ const serviceAlerts=(()=>{
   box.append(btn);if(box.children.length>3)box.firstElementChild.remove();
   setTimeout(()=>btn.remove(),8500);
   if(sound)try{beep()}catch{}
-  if(document.hidden&&current?.desktop&&window.Notification?.permission==='granted'){
-   try{
-    const n=new Notification(text,{tag:key,silent:true});
-    n.onclick=()=>{window.focus();if(btn.isConnected)btn.click();n.close()};
-    setTimeout(()=>n.close(),8500);
-   }catch{}
-  }
  }
  function controls(parent){
   if(!parent)return;
@@ -54,12 +47,7 @@ const serviceAlerts=(()=>{
     sound=!sound;if(sound)beep();controls(parent);
    }catch{row.textContent=tr('Audio no disponible','Audio unavailable','Звук недоступен')}
   },sound,tr('Sonido de avisos','Alert sound','Звук уведомлений'));
-  if(window.Notification&&Notification.permission!=='denied'&&!navigator.maxTouchPoints)button(async()=>{
-   const scope=current;
-   if(!scope.desktop&&Notification.permission!=='granted')await Notification.requestPermission();
-   if(scope!==current)return;
-   scope.desktop=!scope.desktop&&Notification.permission==='granted';controls(parent);
-  },current.desktop,tr('Avisos en segundo plano','Background alerts','Фоновые уведомления'));
+  appPush.mount(current,row);
  }
  function reset(){
   document.querySelectorAll('[data-alert-count]').forEach(el=>delete el.dataset.alertCount);
@@ -73,7 +61,7 @@ const serviceAlerts=(()=>{
  async function check(){
   const scope=current;if(!scope||fetching||document.hidden&&!scope.desktop)return;
   const token=scope.token()||'';
-  if(session!==token){session=token;reset()}
+  if(session!==token){session=token;reset();appPush.sync()}
   if(!token)return;
   fetching=true;
   try{
@@ -103,12 +91,12 @@ const serviceAlerts=(()=>{
    controls(options.controls);if(prior)render(prior);return;
   }
   clearInterval(timer);reset();current=options;session='';
-  if(!current)return;
+  if(!current){appPush.mount(null);return}
   controls(options.controls);check();timer=setInterval(check,6000);
  }
  document.addEventListener('visibilitychange',check);
  window.addEventListener('online',check);
- return {watch,announce,check,background:()=>!!current?.desktop,enabled:()=>sound||!!current?.desktop};
+ return {watch,announce,check,background:()=>false,enabled:()=>sound||appPush.active(),mountPush:row=>appPush.mount(current,row)};
 })();
 
 function closeLabels(x){

@@ -57,7 +57,7 @@ async function submitPickup(listing,{request,revision,items,preparations}){
   if(prev?.signature===signature)request=prev.request;
   sessionStorage.setItem(key,JSON.stringify({signature,request}));
  }catch{}
- const result=await ticketRequest('create',{listing,request,revision,items,preparations});
+ const result=await ticketRequest('create',{listing,request,revision,items,preparations,pushDevice:appPush.device()});
  try{localStorage.setItem(ticketKey(),JSON.stringify([request,...storedTickets().filter(s=>s!==request)].slice(0,12)));sessionStorage.removeItem(key)}catch{}
  return result;
 }
