@@ -23,6 +23,9 @@ async function readLiveMenu(){
   const doc=await res.json();
   if(doc.listing!==pointId||!Array.isArray(doc.dishes)||!doc.dishes.length)throw Error('Missing menu');
   for(const d of doc.dishes)if(d.photo)d.photo=new URL(d.photo,ownerURL+'/studio/').href;
+  if(doc.truck){
+   doc.hero=truckImage(doc.truck,doc.name);doc.logo=truckImage(doc.truck,doc.name,false);
+  }
   return doc;
  }
  const base=await fetch('./sample.json?v=21',{cache:'no-store'});

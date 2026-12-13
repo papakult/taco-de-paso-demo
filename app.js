@@ -315,7 +315,7 @@ function storefront(config, compact = false) {
           <span class="local-weather" role="status"></span>
         </div>
       </div>
-      <p class="holiday-label" hidden></p><h${compact ? '3' : '1'}>${config.listing?escape(config.name):escape(gt(config.headline))}</h${compact ? '3' : '1'}>
+      <p class="holiday-label" hidden></p><h${compact ? '3' : '1'}>${config.listing?escape(config.truck?.cuisine||gt('El menú')):escape(gt(config.headline))}</h${compact ? '3' : '1'}>
        ${compact ? '' : `<p class="pickup-line">${config.listing?escape(config.location):gt(['Pide desde el cel y recoge en la ventanilla.','Se te antoja algo rico. Pídelo desde el cel.','Escoge lo que se te antoje y recógelo en la ventanilla.'][Number((config.day||dailySpecial.dayKey()).slice(-2))%3])}</p><a class="button gold" href="#menu-items">${gt('Ver el menú')} <span aria-hidden="true">↓</span></a>`}
     </div>${cover(config)}</div>
     ${!compact&&featured ? `<section class="daily-offer" aria-labelledby="daily-title">
@@ -375,7 +375,8 @@ async function menu() {
   if(config.listing){
     app.querySelector('.guest-local').remove();
     app.querySelector('.store').classList.add('point-store');
-    if(!config.dishes.some(d=>d.photo))app.querySelector('.store-hero').classList.add('text-only');
+    if(config.truck)app.querySelector('.store').classList.add('branded-truck');
+    if(!config.hero&&!config.dishes.some(d=>d.photo))app.querySelector('.store-hero').classList.add('text-only');
   }else mountGuestLocal(config);
   setupGuestRadio(app);
   if(config.locationPhotos?.length){
@@ -505,7 +506,8 @@ async function menu() {
       const portion = info ? escape(guestDishes.portion(info.portion))
         .replace(/\([^()]+\)$/, weight => `<span class="portion-weight">${weight}</span>`) : '';
       detailsContent.innerHTML = `<h2 id="nutrition-title">${escape(dish.name)}</h2>
-        ${drink ? '' : `<h3>${gt('Ingredientes')}</h3><p class="ingredients">${ingredients.length ? ingredients.map(escape).join(' · ') : gt('Ingredientes por confirmar.')}</p>`}
+        ${drink||config.listing ? '' : `<h3>${gt('Ingredientes')}</h3><p class="ingredients">${ingredients.length ? ingredients.map(escape).join(' · ') : gt('Ingredientes por confirmar.')}</p>`}
+        ${config.listing&&dish.description?`<p>${escape(dish.description)}</p>`:''}
         ${!drink&&ingredients.length?`<fieldset class="ingredient-options"><legend>${gt('¿Lo quieres sin algo?')}</legend><p>${gt('Marca lo que quieres quitar.')}</p>${ingredients.map((label,index)=>`<label><input type="checkbox" data-omit value="${escape(dish.originalIngredients[index])}"> ${escape(label)}</label>`).join('')}</fieldset>`:''}
         ${drink && !info && dish.description ? `<p class="ingredients">${escape(dish.description)}</p>` : ''}
         ${info ? `<div class="energy"><strong>${escape(info.kcal)} <small>${gt('kcal')}</small></strong><p class="portion">${gt('Por porción')} · ${portion}</p></div>` : ''}
@@ -597,7 +599,7 @@ async function menu() {
       try{
         const fresh=await readLiveMenu();
         if(fresh.revision!==config.revision){
-          if(!app.querySelector('dialog[open]')&&app.querySelector('audio')?.paused&&!getLines().length){location.reload();return}
+          if(!document.querySelector('dialog[open]')&&app.querySelector('audio')?.paused&&!getLines().length){location.reload();return}
           if(!document.querySelector('.refresh-point')){
             const link=document.createElement('button');link.className='refresh-point';link.textContent=gt('Ver precios actualizados');link.onclick=()=>location.reload();app.prepend(link)
           }

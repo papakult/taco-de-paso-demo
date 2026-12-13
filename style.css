@@ -717,3 +717,6 @@ body:has(.guest-view[open]) { overflow: hidden; }
 .point-store [data-add]:disabled{opacity:.64}
 .refresh-point{position:fixed;z-index:80;top:1rem;left:50%;transform:translateX(-50%);border-radius:2rem;padding:.8rem 1rem;background:#ffcf63;color:#152819}
 .tv-tenant h1,.tv-category,.tv-line span{overflow-wrap:anywhere}
+.branded-truck .store-top .tenant-logo,.branded-truck .footer-location .tenant-logo{width:4.8rem;height:2.9rem}
+.branded-truck .cover-slide:first-child .hero-photo{object-fit:contain;background:#f2deed}
+.tv-tenant .tenant-logo[src^="data:image/svg"]{width:17cqw;height:8cqw;object-fit:contain}
