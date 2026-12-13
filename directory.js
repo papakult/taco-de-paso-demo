@@ -1,0 +1,137 @@
+'use strict';
+(()=>{
+const root='https://taco-de-paso-menu-owner.zanystarling6.chatgpt.site';
+const $=s=>document.querySelector(s),params=new URLSearchParams(location.search);
+const lang=['es','en','ru'].includes(params.get('lang'))?params.get('lang'):'es',x=(es,en,ru)=>({es,en,ru})[lang];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.documentElement.lang=lang;
+document.title=$('h1').textContent=x('¿Dónde comemos?','Where to eat?','Где поедим?');
+$('#logo').href='./?lang='+lang;
+$('#owner').href=root+'/studio/?lang='+lang;
+$('#owner').textContent=x('Mi negocio','My business','Моя точка');
+$('#language').value=lang;
+$('#language').onchange=e=>{params.set('lang',e.target.value);location.search=params.toString()};
+const q=$('#q'),near=$('#near'),kind=$('#kind'),notice=$('#notice'),list=$('#cards');
+q.placeholder=x('Nombre, zona o número','Name, area or number','Название, район, номер');
+q.setAttribute('aria-label',q.placeholder);q.value=params.get('q')||'';
+near.textContent=x('Cerca de mí','Near me','Рядом');
+kind.setAttribute('aria-label',x('Cocina','Cuisine','Кухня'));
+$('label span').textContent=x('Abierto ahora','Open now','Открыто сейчас');
+$('form').onsubmit=e=>e.preventDefault();
+let map,pins,me,stores=[],coords,failed=false;
+const budget=$('#budget'),radius=$('#radius');
+for(const [field,label,choices] of [[budget,x('Precio','Price','Цена до'),['$5','$10','$15','$25']],[radius,x('Distancia','Distance','Расстояние'),['1 mi','3 mi','5 mi','10 mi','25 mi']]]){
+ field.setAttribute('aria-label',label);
+ field.add(new Option(label,''));
+ for(const c of choices)field.add(new Option(x('Hasta ','Up to ','До ')+c,c.replace(/[^0-9]/g,'')));
+}
+const markers=new Map();
+const fallback=()=>$('#fallback').textContent=x('Mapa no disponible. Usa la lista.','Map unavailable. Use the list.','Карта недоступна. Выберите точку в списке.');
+if(window.L){
+ map=L.map('map',{scrollWheelZoom:false}).setView([34.06,-118.25],12);
+ pins=L.layerGroup().addTo(map);
+ const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'});
+ let loaded=false;
+ tiles.on('tileload',()=>{loaded=true;$('#fallback').textContent=''}).on('load',()=>{if(!loaded)fallback()}).addTo(map);
+}else{$('#map').hidden=true;fallback()}
+const norm=t=>t.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/[-#,№]+/g,' ').trim();
+function distance(a){
+ const k=Math.PI/180;
+ return 7918*Math.asin(Math.min(1,Math.sqrt(Math.sin((coords.latitude-a.lat)*k/2)**2+Math.cos(coords.latitude*k)*Math.cos(a.lat*k)*Math.sin((coords.longitude-a.lng)*k/2)**2)));
+}
+function select(a,fromPin){
+ document.querySelectorAll('.selected,.pin.current').forEach(el=>el.classList.remove('selected','current'));
+ const card=$('#p'+a.number);card.classList.add('selected');
+ const marker=markers.get(a.id);
+ marker?.getElement()?.classList.add('current');
+ if(fromPin)card.scrollIntoView({block:'nearest'});
+ else if(map){map.setView([a.lat,a.lng],16);$('#map').scrollIntoView({block:'nearest'})}
+}
+function render(){
+ const parts=norm(q.value).split(/\s+/);
+ const rows=stores.filter(a=>(!budget.value||a.price!=null&&a.price<=100*Number(budget.value))&&(!radius.value||!coords||distance(a)<=Number(radius.value))&&(!kind.value||kind.value===a.cuisine)&&(!$('#open').checked||a.accepting)&&parts.every(t=>norm([a.name,a.address,a.number,a.cuisine,a.code].join(' ')).includes(t)));
+ if(coords)rows.sort((a,b)=>distance(a)-distance(b));
+ pins?.clearLayers();markers.clear();for(const card of list.children)card.release?.();list.replaceChildren();
+ $('#count').textContent=x('Lugares','Places','Найдено')+' · '+rows.length;
+ if(!rows.length&&!failed){
+  const btn=document.createElement('button');btn.textContent=x('Borrar filtros','Clear filters','Сбросить фильтры');btn.onclick=()=>{radius.value=budget.value=kind.value=q.value='';$('#open').checked=false;render()};list.append(btn);
+ }
+ const points=[];
+ for(const a of rows){
+  const pos=[a.lat,a.lng],card=document.createElement('article');
+  points.push(pos);card.id='p'+a.number;
+  const dist=coords?' · '+distance(a).toFixed(1)+' mi':'';
+  const hours=(a.next===null?'':a.next===0?x('Hoy ','Today ','Сегодня '):x('Mañana ','Tomorrow ','Завтра '))+(a.start===a.end?x('24 h','24 h','24 ч'):a.start+'–'+a.end);
+  const price=a.price?' · '+x('Desde','From','От')+' $'+(a.price/100).toFixed(2):'';
+  const photo=a.sample?`<img class="pic" alt="" src="./assets/${a.number==='07'?'tacos':'pollo'}.jpg">`:`<span class="pic">#${a.number}</span>`;
+  card.innerHTML=`${photo}<div><div class="tags">#${a.number} ${a.sample?'<b>'+x('Demo','Demo','Демо')+'</b>':''}<span class="${a.accepting?'':'off'}">${a.accepting?x('Abierto','Open','Открыто'):a.paused?x('En pausa','Paused','Пауза'):x('Cerrado','Closed','Закрыто')}</span></div>
+  <h2>${esc(a.name)}</h2><p>${esc(a.address)}${dist}</p><p>${esc(a.cuisine||x('Comida','Food','Еда'))} · ${hours}${price}</p>
+  <a class="go" href="./?listing=${encodeURIComponent(a.id)}&amp;lang=${lang}">${x('Ver menú','View menu','В меню')}</a>
+  ${map?'<button class="loc">'+x('Mapa','Map','На карте')+'</button>':''}
+  ${a.sample?'':`<a class="route" href="https://www.google.com/maps/dir/?api=1&amp;destination=${pos.join(',')}" rel="noopener" target="_blank">${x('Ruta','Directions','Маршрут')}</a>`}</div>`;
+  list.append(card);
+  if(!a.sample){
+   const ph=card.querySelector('.pic');
+   const loadPhoto=async()=>{
+    try{
+     const res=await fetch(root+'/api/menu?listing='+encodeURIComponent(a.id),{credentials:'omit'});
+     const data=await res.json();
+     const src=data.truck?.logo||data.dishes?.find(d=>d.photo)?.photo;
+     if(!ph.isConnected||!src)return;
+     const img=new Image();img.className='pic';img.alt='';img.referrerPolicy='no-referrer';
+     img.src=new URL(src,root+'/studio/').href;
+     await img.decode();ph.replaceWith(img);
+    }catch{}
+   };
+   const observer=new IntersectionObserver(entries=>{if(entries[0].isIntersecting){observer.disconnect();loadPhoto()}});
+   observer.observe(ph);card.release=()=>observer.disconnect();
+  }
+  card.querySelector('.go').onclick=e=>{
+   try{
+    const last=sessionStorage.getItem('active-cart');
+    if(!last||last===a.id||!/^[a-f0-9-]{36}$/.test(last))return;
+    if(!Object.keys(JSON.parse(sessionStorage.getItem('taco-cart:'+last)||'{}').selections||{}).length)return;
+    if(!confirm(x('Hay un pedido en otra sucursal. Aceptar abre otra canasta y conserva la anterior. Cancelar vuelve al pedido.','Another location has items in your cart. OK keeps that cart and switches locations. Cancel returns to it.','В другой точке есть корзина. ОК откроет отдельную корзину и сохранит прежнюю. Отмена вернет к прежнему заказу.'))){
+     e.preventDefault();location.href='./?listing='+last+'&lang='+lang+'&revisar=pedido';
+    }
+   }catch{}
+  };
+  if(map){
+   const title=a.number+' '+a.name;
+   const marker=L.marker(pos,{title,icon:L.divIcon({className:'pin',html:'#'+a.number,iconSize:[Math.max(52,22+a.number.length*10),38]})}).addTo(pins);
+   marker.getElement().setAttribute('aria-label',title);
+   marker.on('click',()=>select(a,true));markers.set(a.id,marker);
+   card.querySelector('button').onclick=()=>select(a,false);
+  }
+ }
+ if(map&&points.length)map.fitBounds(points,{padding:[35,40],maxZoom:15,animate:false});
+}
+near.onclick=()=>{
+ if(coords){radius.value='';coords=null;me?.remove();near.setAttribute('aria-pressed','false');render();return}
+ near.disabled=true;notice.textContent='';
+ const fail=()=>{radius.value='';notice.textContent=x('Busca por zona.','Search by area.','Не удалось определить место. Введите район.');near.disabled=false};
+ if(!navigator.geolocation)return fail();
+ navigator.geolocation.getCurrentPosition(r=>{
+  coords=r.coords;near.disabled=false;near.setAttribute('aria-pressed','true');
+  if(map)me=L.circleMarker([coords.latitude,coords.longitude],{radius:7,color:'#fff',fillColor:'#1460df',fillOpacity:1}).addTo(map);
+  render();
+ },fail,{timeout:8000});
+};
+async function load(){
+ try{
+  let after=0;
+  do{
+   const res=await fetch(root+'/api/directory?after='+after,{cache:'no-store',signal:AbortSignal.timeout(12000)});
+   if(!res.ok)throw Error();
+   const data=await res.json();stores.push(...data.stores);after=data.after;
+  }while(after);
+  kind.add(new Option(x('Toda la comida','All cuisines','Все кухни'),''));
+  for(const v of new Set(stores.map(a=>a.cuisine).filter(Boolean)))kind.add(new Option(v,v));
+  radius.onchange=()=>radius.value&&!coords?near.click():render();q.oninput=budget.onchange=kind.onchange=$('#open').onchange=render;
+  notice.textContent='';render();
+  const active=stores.find(a=>a.id===params.get('listing'));
+  if(active&&markers.has(active.id))select(active,false);
+ }catch{failed=true;notice.textContent=x('No se pudo cargar la lista.','Could not load places.','Не удалось загрузить точки.');const btn=document.createElement('button');btn.textContent=x('Reintentar','Retry','Повторить');btn.onclick=()=>location.reload();notice.append(btn)}
+}
+notice.textContent=x('Buscando…','Searching…','Ищу точки…');load();
+})();

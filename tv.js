@@ -44,7 +44,7 @@ function sectionLabel(category) {
 function update() {
   const sections = config.boards[index];
   frame.className = 'tv-stage ' + (config.theme === 'night' ? 'tv-night' : 'tv-day');
-  frame.innerHTML = `<header class="tv-heading"><div class="tv-tenant">${config.logo ? `<img class="tenant-logo" src="${esc(config.logo)}" alt="">` : ''}<div><p>${esc(tvText(config.location))}</p><h1>${esc(config.name)}</h1></div></div><div class="tv-menu-title">${tvText('Menú')}</div></header>
+  frame.innerHTML = `<header class="tv-heading"><div class="tv-tenant">${config.logo ? `<img class="tenant-logo" src="${esc(config.logo)}" alt="">` : ''}<div><p>${config.point?.number?'#'+config.point.number+' · ':''}${esc(tvText(config.location))}</p><h1>${esc(config.name)}</h1></div></div><div class="tv-menu-title">${tvText('Menú')}</div></header>
     <div class="tv-sections" style="--columns:${sections.length}">${sections.map(section=>`<section class="tv-section">
         ${section.items[0].photo?`<img class="tv-section-photo" src="${esc(section.items[0].photo)}" alt="">`:''}
         <h2 class="tv-category">${esc(config.listing?section.name:sectionLabel(section.name))}</h2>
@@ -62,7 +62,7 @@ async function refresh() {
     document.title=next.name+' | '+tvText('Menú para TV');
     returnLink.href=guestLanguage.link('./'+(next.preview?'?preview=1':''));
     if(!Array.isArray(next.dishes) || !next.dishes.length) throw new Error();
-    const snapshot=next.revision+'|'+(next.syncNotice?'cached':'live');
+    const snapshot=next.revision+'|'+next.dishes.map(d=>d.stock===0?1:0).join('')+'|'+(next.syncNotice?'cached':'live');
     if(snapshot===refreshed) return;
     config = {...next,boards:boardPages(next.dishes.map(guestDishes))};
     refreshed = snapshot;

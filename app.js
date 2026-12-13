@@ -13,19 +13,13 @@ const image = (src, alt, className = '') => src
   : `<div class="photo-placeholder ${className}" aria-hidden="true"></div>`;
 
 async function api(path, data) {
+  if(path==='order'&&pointId!==null)return submitPickup(pointId,data);
   const menu = await readLiveMenu();
   if (path === 'menu') return menu;
   if (path !== 'order' || !data) throw new Error('Operación de demo inválida.');
   if (menu.syncNotice || data.revision!==menu.revision) {
     const error=new Error(gt('El menú cambió o está sin conexión. Actualiza y revisa los precios.'));
     error.status=409; throw error;
-  }
-  if(menu.listing){
-    // A simulated order must never be routed to another location.
-    for(const [id,qty] of Object.entries(data.items)){
-      if(!(menu.dishes.find(d=>d.id===id)?.stock>=qty))throw Error(gt('Agotado'));
-    }
-    return {id:data.request.slice(0,8).toUpperCase()};
   }
   if(menu.preview) {
     const demo = await import('./owner/demo-store.js?v=12');
@@ -378,6 +372,7 @@ async function menu() {
     if(config.truck)app.querySelector('.store').classList.add('branded-truck');
     if(!config.hero&&!config.dishes.some(d=>d.photo))app.querySelector('.store-hero').classList.add('text-only');
   }else mountGuestLocal(config);
+  mountPickup(config);
   setupGuestRadio(app);
   if(config.locationPhotos?.length){
     const gallery=document.createElement('div');gallery.className='location-photos';
@@ -404,7 +399,8 @@ async function menu() {
     menuChanged=Boolean(saved.revision&&saved.revision!==config.revision&&entries.length);
     for(const entry of entries){
       const dish=config.dishes.find(dish=>dish.id===entry.id);
-      if(!dish||entry.qty>dish.stock||!Number.isInteger(entry.qty)||entry.qty<1||entry.qty>20||!Array.isArray(entry.omit))continue;
+      if(!dish||entry.qty>dish.stock){menuChanged=true;continue}
+      if(!Number.isInteger(entry.qty)||entry.qty<1||entry.qty>20||!Array.isArray(entry.omit))continue;
       if(new Set(entry.omit).size!==entry.omit.length||entry.omit.some(value=>!dish.originalIngredients.includes(value))){
         menuChanged=true;
         continue;
@@ -439,7 +435,12 @@ async function menu() {
   const omissionMarkup=line=>line.omit.length?`<small class="order-omissions">${escape(gt('Sin: {ingredients}',{ingredients:omissionText(line)}))}</small>`:'';
 
   function saveCart(){
-    try{sessionStorage.setItem(cartKey,JSON.stringify({revision:config.revision,filter:savedFilter,selections}));}catch{}
+    try{
+      if(config.listing){
+        if(Object.keys(selections).length)sessionStorage.setItem('active-cart',config.listing);
+        else if(sessionStorage.getItem('active-cart')===config.listing)sessionStorage.removeItem('active-cart');
+      }
+      sessionStorage.setItem(cartKey,JSON.stringify({revision:config.revision,filter:savedFilter,selections}));}catch{}
   }
   const categoryPicker=app.querySelector('#category-picker');
   categoryPicker.addEventListener('change',()=>filterMenu(categoryPicker.value));
@@ -460,13 +461,13 @@ async function menu() {
     const total = lines.reduce((sum,d) => sum + d.price * d.qty, 0);
     cartValue.textContent = money(total);
     cart.innerHTML = lines.length ? `<div class="cart-pickup"><b>${gt('Recoge en la ventanilla')}</b>
-      <p>${escape(gt(config.location))}</p>${config.hours ? `<small>${escape(gt(config.hours||''))}</small>` : ''}</div>` +
+      <p>${config.point?.number?'#'+escape(config.point.number)+' · '+escape(config.name)+' · ':''}${escape(gt(config.location))}</p>${config.hours ? `<small>${escape(gt(config.hours||''))}</small>` : ''}</div>` +
       lines.map(d => `<div class="cart-line"><div><b>${d.displayNumber ? '№ '+escape(d.displayNumber)+' · ' : ''}${escape(d.name)}</b>${omissionMarkup(d)}<br>${money(d.price * d.qty)}</div>
       <div class="quant"><button data-qty="${escape(d.key)}" data-delta="-1" aria-label="${escape(gt('Quitar una porción de {name}',{name:d.name}))}">−</button>
       <span>${d.qty}</span><button data-qty="${escape(d.key)}" data-delta="1" aria-label="${escape(gt('Agregar una porción de {name}',{name:d.name}))}">+</button></div></div>`).join('') +
       `
       <p class="cart-total"><b>${gt('Total de muestra')}</b><b>${money(total)}</b></p>
-      <button id="send-order" ${config.syncNotice ? 'disabled' : ''}>${gt('Mandar pedido de prueba')}</button>` : `<p>${gt('Agrega algo del menú y aquí aparecerá tu pedido.')}</p>`;
+      <button id="send-order" ${config.syncNotice||config.point&&!config.point.accepting ? 'disabled' : ''}>${config.point&&!config.point.accepting?pickupText('Sin pedidos','Orders closed','Прием закрыт'):gt('Mandar pedido de prueba')}</button>` : `<p>${gt('Agrega algo del menú y aquí aparecerá tu pedido.')}</p>`;
   }
   function change(id, delta, omit=[]) {
     if(busy)return;
@@ -568,7 +569,10 @@ async function menu() {
         render();
         cart.innerHTML = `<ol class="order-receipt" aria-label="${gt('Platillos del pedido')}">${receipt}</ol>
           <p class="cart-total"><b>${gt('Total de muestra')}</b><b>${money(total)}</b></p>`;
-        status.textContent = gt('Pedido simulado. Folio {id}.',{id:order.id});
+        if(config.listing){
+          status.textContent='';dialog.close();history.replaceState(null,'',location.pathname+location.search+'#tickets');showPickup(order);document.getElementById('tickets').scrollIntoView({block:'start'});
+          readLiveMenu().then(fresh=>{if(fresh.revision===config.revision){for(const d of config.dishes)d.stock=fresh.dishes.find(row=>row.id===d.id)?.stock??0;render()}}).catch(()=>{});
+        }else status.textContent = gt('Pedido simulado. Folio {id}.',{id:order.id});
       } catch (error) {
         status.textContent = error.message;
         reload.hidden = error.status !== 409;
@@ -598,7 +602,7 @@ async function menu() {
       checking=true;
       try{
         const fresh=await readLiveMenu();
-        if(fresh.revision!==config.revision){
+        if(fresh.revision!==config.revision||fresh.point?.accepting!==config.point?.accepting||fresh.dishes.some((d,i)=>config.dishes[i]?.stock!==d.stock)){
           if(!document.querySelector('dialog[open]')&&app.querySelector('audio')?.paused&&!getLines().length){location.reload();return}
           if(!document.querySelector('.refresh-point')){
             const link=document.createElement('button');link.className='refresh-point';link.textContent=gt('Ver precios actualizados');link.onclick=()=>location.reload();app.prepend(link)

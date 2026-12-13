@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taco de Paso | Mapa</title><link rel="stylesheet" href="./vendor/leaflet/leaflet.css"><link rel="stylesheet" href="./directory.css?v=pickup1">
+<script defer src="./vendor/leaflet/leaflet.js"></script><script defer src="./directory.js?v=pickup1"></script></head>
+<body><header><a href="./" id="logo">Taco de Paso</a><a id="owner"></a><select id="language" aria-label="Idioma / Language / Язык"><option value="es">ES</option><option value="en">EN</option><option value="ru">RU</option></select></header>
+<main><section><h1></h1><form role="search"><input id="q" type="search" maxlength="100"><button type="button" id="near"></button></form>
+<div class="controls"><select id="kind"></select><label><input type="checkbox" id="open"> <span></span></label></div>
+<div class="controls small"><select id="budget"></select><select id="radius"></select></div><p id="notice"  role="status"></p></section><aside><div id="map"></div><div id="fallback"></div></aside>
+<section id="results"><div id="count" role="status"></div><div id="cards"></div></section></main></body></html>

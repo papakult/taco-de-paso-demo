@@ -61,7 +61,7 @@ async function showPrintMenu() {
         : menu.listing?'USD':printText('Precios de muestra en USD');
       pages.push(`<article class="page ${overview ? 'sheet' : 'large'} ${start===0?'opening-page':''}">
         <header class="print-header">${menu.logo ? `<img src="${safe(menu.logo)}" alt="">` : ''}
-          <span>${safe(menu.name)}</span>${qr?`<img class="print-qr" src="${qr}" alt="QR">`:''}
+          <span>${menu.point?.number?'#'+menu.point.number+' · ':''}${safe(menu.name)}</span>${qr?`<img class="print-qr" src="${qr}" alt="QR">`:''}
         </header>
         ${start===0 ? `<h1>${printText('El menú')}</h1>` : ''}
         <div class="print-grid">${content}</div>
@@ -96,7 +96,7 @@ async function showPrintMenu() {
     button.disabled=true;
     try{
       const fresh=await readLiveMenu();
-      if(fresh.revision!==menu.revision){menu=fresh;menu.dishes=menu.dishes.map(guestDishes);document.title=menu.name+' | '+printText('Menú para imprimir');await renderFormat()}
+      if(fresh.revision!==menu.revision||fresh.dishes.some((d,i)=>d.stock!==menu.dishes[i]?.stock)){menu=fresh;menu.dishes=menu.dishes.map(guestDishes);document.title=menu.name+' | '+printText('Menú para imprimir');await renderFormat()}
       window.print();
     }catch{button.textContent=printText('No se pudo cargar el menú. Recarga la página.')}
     finally{button.disabled=false}
