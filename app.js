@@ -474,7 +474,7 @@ async function menu() {
     const key=selectionKey(id,omit);
     const quantity=Math.max(0,Math.min(20,(selections[key]?.qty||0)+delta));
     const other=Object.values(selections).filter(line=>line.id===id&&selectionKey(id,line.omit)!==key).reduce((sum,line)=>sum+line.qty,0);
-    if(quantity+other>20)return;
+    if(quantity+other>20||(delta>0&&quantity===selections[key]?.qty))return false;
     if(quantity+other>config.dishes.find(d=>d.id===id)?.stock){feedback.textContent=gt('Agotado');return}
     if(quantity)selections[key]={id,qty:quantity,omit:[...omit]};
     else delete selections[key];
@@ -487,6 +487,7 @@ async function menu() {
       cartButton.classList.remove('bump');
       requestAnimationFrame(() => cartButton.classList.add('bump'));
     }
+    return true;
   }
   detailsAdd.addEventListener('click', () => {
     if (busy || !details.open) return;
@@ -525,7 +526,8 @@ async function menu() {
       filterMenu(button.dataset.filter);
     }
     if (button.dataset.add && !busy) {
-      change(button.dataset.add, 1);
+      const dish=config.dishes.find(row=>row.id===button.dataset.add);
+      if(!dish||!change(dish.id,1))return;
       button.classList.add('added');
       button.innerHTML = `<span aria-hidden="true">✓</span> ${gt('Agregado')}`;
       if (button.resetLabel) clearTimeout(button.resetLabel);
@@ -571,7 +573,12 @@ async function menu() {
           <p class="cart-total"><b>${gt('Total de muestra')}</b><b>${money(total)}</b></p>`;
         if(config.listing){
           status.textContent='';dialog.close();history.replaceState(null,'',location.pathname+location.search+'#tickets');showPickup(order);document.getElementById('tickets').scrollIntoView({block:'start'});
-          readLiveMenu().then(fresh=>{if(fresh.revision===config.revision){for(const d of config.dishes)d.stock=fresh.dishes.find(row=>row.id===d.id)?.stock??0;render()}}).catch(()=>{});
+          readLiveMenu().then(fresh=>{if(fresh.revision===config.revision){for(const d of config.dishes)d.stock=fresh.dishes.find(row=>row.id===d.id)?.stock??0;
+            for(const btn of app.querySelectorAll('[data-add]')){
+             const soldOut=!config.dishes.find(d=>d.id===btn.dataset.add)?.stock;
+             btn.disabled=soldOut;if(soldOut)btn.textContent=gt('Agotado');
+            }
+            render()}}).catch(()=>{});
         }else status.textContent = gt('Pedido simulado. Folio {id}.',{id:order.id});
       } catch (error) {
         status.textContent = error.message;
