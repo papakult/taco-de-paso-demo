@@ -76,3 +76,7 @@ body{background:#ede4ec} .shell{max-width:1440px}.topbar{border-bottom:1px solid
 .annual-summary form label{flex:0 0 128px;min-width:128px;margin:0}
 .annual-summary input[name=year]{width:128px;min-width:128px;max-width:none;font-size:16px;min-height:44px;padding:.55rem .7rem;font-variant-numeric:tabular-nums}
 .annual-summary form button{min-height:44px;padding-block:8px}
+
+#tacoClub{padding:12px;margin:12px 0;background:#8955df1a;border:1px solid #9774d066;border-radius:18px;overflow-wrap:anywhere}
+#tacoClub:empty{display:none}.club-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:7px}.club-row button,.feed-dialog .heart-post{padding:9px 12px;min-height:44px;border-radius:24px;border:1px solid #936ada;color:#4d1e82;background:#f8f4ff;font-weight:750}.club-row button[aria-pressed=true],.feed-dialog .heart-post[aria-pressed=true]{color:white;background:#68339b}
+#tacoClub summary{margin-top:8px;cursor:pointer;font-weight:bold;line-height:1.45}#tacoClub progress{width:100%;accent-color:#dc9023}.evo{border-radius:50%;background:#dbb9ff;height:42px;width:42px;object-fit:contain;vertical-align:middle;margin-right:6px}.evo1{background:#7de5d4;border:2px solid #167665}.evo2{background:#ff99d4;border:3px double #8f1d78}.evo3{background:#ffd960;box-shadow:0 0 9px #faad1a;border:3px double #9f5400}.club-news{display:block;color:inherit;padding:10px 0;border-top:1px solid #936ada66;white-space:pre-wrap}

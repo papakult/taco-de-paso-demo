@@ -7,6 +7,9 @@ function mountPickup(config){
  back.href='./directory.html?lang='+guestLanguage.code+(config.listing?'&listing='+config.listing:'');
  back.textContent=x('Catálogo y mapa','Directory & map','Каталог и карта');
  bar.append(back);
+ const play=document.createElement('a');
+ play.href='./play.html?lang='+guestLanguage.code+(config.listing?'&listing='+encodeURIComponent(config.listing):'');
+ play.textContent=x('Jugar','Play','Игра');play.setAttribute('aria-label','Truck Studio · '+play.textContent);bar.append(play);
  if(pt){
   const info=document.createElement('span');
   info.textContent=[pt.sample?x('Demo','Demo','Демо'):'',pt.number?'#'+pt.number:'',pt.address,pt.window?x('Ventanilla ','Window ','Окно ')+pt.window:'',pt.configured?(pt.start===pt.end?x('24 h','24 h','24 ч'):(pt.next==null?'':pt.next===0?x('Hoy ','Today ','Сегодня '):x('Mañana ','Tomorrow ','Завтра '))+pt.start+'–'+pt.end+' '+pt.zone.split('/')[1].replaceAll('_',' ')):'',pt.paused?x('En pausa','Paused','Прием на паузе'):pt.accepting&&pt.cash?x('Efectivo en ventanilla','Cash at pickup','Наличные у окна'):pt.accepting?x('Solo pruebas','Test orders only','Только пробные заказы'):x('Sin pedidos','Orders closed','Прием заказов закрыт')].filter(Boolean).join(' · ');
