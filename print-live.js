@@ -10,6 +10,25 @@ const baseline = document.querySelector('#base-pdf');
 baseline.textContent=printText('Descargar PDF base');
 baseline.title=printText('El PDF base muestra los precios sin especial del día.');
 const printMain = document.querySelector('#print-main');
+// Safari may print the entire top document for iframe.print(). Keep a print-only
+// copy of the finished sheets in that document, with no controls or storefront.
+const embedded = window.frameElement?.closest('dialog.guest-view');
+if(embedded) returnMenu.hidden=true;
+async function prepareSheets(){
+  if(!embedded || !embedded.open) return;
+  const doc=embedded.ownerDocument;
+  const root=doc.createElement('main');
+  root.id='guest-print-root';
+  root.setAttribute('aria-hidden','true');
+  root.replaceChildren(...Array.from(printMain.children,el=>doc.importNode(el,true)));
+  doc.getElementById(root.id)?.remove();
+  doc.body.append(root);
+  await Promise.all(Array.from(root.querySelectorAll('img'),img=>img.decode().catch(()=>{})));
+}
+function printSheets(){
+  if(!embedded) return window.print();
+  if(embedded.open && embedded.ownerDocument.getElementById('guest-print-root')) window.parent.print();
+}
 const usd = new Intl.NumberFormat(guestLanguage.locale, {style:'currency', currency:'USD'});
 const safe = value => String(value ?? '').replace(/[&<>"']/g, char => ({
   '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
@@ -86,20 +105,22 @@ async function showPrintMenu() {
         await img.decode();
       } catch { /* Remote photos can still print at their original size. */ }
     }));
-    if (version === renderVersion) button.disabled = false;
+    if(version!==renderVersion)return;
+    await prepareSheets();
+    if(version===renderVersion)button.disabled=false;
   }
   renderFormat();
   format.onchange=renderFormat;
   format.disabled=false;
   button.onclick=async()=>{
-    if(!menu.listing)return window.print();
-    button.disabled=true;
+    if(!menu.listing)return printSheets();
+    button.disabled=format.disabled=true;
     try{
       const fresh=await readLiveMenu();
       if(fresh.revision!==menu.revision||fresh.dishes.some((d,i)=>d.stock!==menu.dishes[i]?.stock)){menu=fresh;menu.dishes=menu.dishes.map(guestDishes);document.title=menu.name+' | '+printText('Menú para imprimir');await renderFormat()}
-      window.print();
+      printSheets();
     }catch{button.textContent=printText('No se pudo cargar el menú. Recarga la página.')}
-    finally{button.disabled=false}
+    finally{button.disabled=format.disabled=false}
   };
 }
 async function loadPrintMenu() {

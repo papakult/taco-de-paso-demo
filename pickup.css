@@ -10,3 +10,7 @@
 .ticket .order-omissions{display:block;overflow-wrap:anywhere}
 .ticket .sample-preps{padding:.35rem .6rem;background:#fff0c7;color:#653014;border-radius:.6rem;overflow-wrap:anywhere}
 .ticket .sample-preps p{color:inherit}
+
+.cash-note{padding:.7rem .8rem;border-radius:.8rem;background:#e2f1df;color:#163c32;font:600 1rem/1.4 system-ui;text-align:center;margin:.6rem 0}
+.ticket .cash-note strong{font-size:1.12rem;font-variant-numeric:tabular-nums}
+.ticket .cash-note b{white-space:nowrap}

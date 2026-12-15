@@ -110,6 +110,8 @@ function setupGuestViews(app) {
     const next = history.state?.guestMenuView;
     if (next === active) return;
     active = next;
+    document.getElementById('guest-print-root')?.remove();
+    document.getElementById('guest-print-styles')?.remove();
     frame?.remove();
     frame = null;
     if (!Object.hasOwn(views,next)) {
@@ -131,6 +133,12 @@ function setupGuestViews(app) {
         panel.close();
       });
     });
+    if(next==='print'){
+      const css=document.createElement('link');
+      css.rel='stylesheet'; css.media='print'; css.id='guest-print-styles';
+      css.href='./print-live.css?v=cash15';
+      document.head.append(css);
+    }
     frame.src = source;
     panel.setAttribute('aria-label',name);
     panel.append(frame);

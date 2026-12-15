@@ -25,6 +25,14 @@ const serviceAlerts=(()=>{
    box=document.createElement('div');box.className='service-notices';box.setAttribute('role','status');if(root.id==='kitchen')root.querySelector('.k-top').after(box);else root.append(box);
   }
   const btn=document.createElement('button');
+  // Only the latest status for this ticket should cover the screen.
+  const orderKey=/^order[0-9]+(?=-)/.exec(key)?.[0];
+  if(orderKey){
+   for(const old of document.querySelectorAll('.service-notices button[data-ticket]')){
+    if(old.dataset.ticket===orderKey)old.remove();
+   }
+   btn.dataset.ticket=orderKey;
+  }
   btn.type='button';btn.textContent=text;
   btn.onclick=()=>{btn.remove();go?.()};
   box.append(btn);if(box.children.length>3)box.firstElementChild.remove();

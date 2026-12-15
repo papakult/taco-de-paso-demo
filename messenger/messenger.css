@@ -71,3 +71,8 @@ body{background:#ede4ec} .shell{max-width:1440px}.topbar{border-bottom:1px solid
 .place-chat-name{overflow-wrap:anywhere;margin-block:.75rem}
 .place-auth{padding:1rem}
 .wordmark small{max-width:min(28vw,200px);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+
+.annual-summary form{flex-wrap:wrap;align-items:flex-end}
+.annual-summary form label{flex:0 0 128px;min-width:128px;margin:0}
+.annual-summary input[name=year]{width:128px;min-width:128px;max-width:none;font-size:16px;min-height:44px;padding:.55rem .7rem;font-variant-numeric:tabular-nums}
+.annual-summary form button{min-height:44px;padding-block:8px}

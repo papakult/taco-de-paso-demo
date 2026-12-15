@@ -679,7 +679,7 @@ body:has(.guest-view[open]) { overflow: hidden; }
 .music-options img{width:40px;height:40px;border-radius:8px;object-fit:cover}
 .music-options input{width:100%}
 .guest-radio-tools>small:not([hidden]){color:inherit;font-size:.7rem}
-@media(max-width:560px){.nutrition-panel{max-height:90dvh;overflow-y:auto;overscroll-behavior:contain}.nutrition-panel .dialog-dismiss{position:sticky;top:0;z-index:3;display:flex;justify-content:flex-end;pointer-events:none}.dialog-dismiss button{pointer-events:auto}.store .dish-card{min-width:0;overflow-wrap:anywhere}.guest-view-bar .music-options{left:auto;right:0;transform:none}}
+@media(max-width:560px){.nutrition-panel{max-height:90dvh;overflow:hidden;overscroll-behavior:contain}.nutrition-panel .dialog-dismiss{position:sticky;top:0;z-index:3;display:flex;justify-content:flex-end;pointer-events:none}.dialog-dismiss button{pointer-events:auto}.store .dish-card{min-width:0;overflow-wrap:anywhere}.guest-view-bar .music-options{left:auto;right:0;transform:none}}
 .tv-category{text-transform:uppercase;font-weight:700;letter-spacing:.07em}
 .tv-sections{min-height:0;display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:1.1cqw;padding:.8cqw 2.3cqw;align-items:stretch}.tv-section{min-width:0;padding:.5cqw 1cqw;background:#fffcf4;color:#173a2d;border-radius:.8cqw}.tv-section:nth-child(even){background:#e4ecd9}.tv-section-photo{display:block;height:8.4cqw;width:100%;object-fit:contain}.tv-section .tv-category{margin:.25cqw 0 .5cqw;font-size:1.5cqw;line-height:1.2;color:#385a37}.tv-line{padding:.65cqw 0;display:flex;align-items:baseline;justify-content:space-between;gap:.5cqw;border-top:1px solid #b4c5ac;font-size:1.65cqw;line-height:1.12;font-weight:650;overflow-wrap:anywhere}.tv-line small{font-size:1.05cqw;font-weight:550}.tv-line b{font-variant-numeric:tabular-nums;color:#81351e;white-space:nowrap}.tv-night .tv-section{background:#1b332b;color:white}.tv-night .tv-category,.tv-night .tv-line b{color:#ffd386}
 .tv-section-photo{height:11.5cqw}.tv-section .tv-category{font-size:1.7cqw}.tv-line{font-size:1.95cqw;line-height:1.12;padding:.78cqw 0}.tv-line b{font-size:2.1cqw}.tv-line small{font-size:1.2cqw}
@@ -708,9 +708,9 @@ body:has(.guest-view[open]) { overflow: hidden; }
  .store .menu-grid .dish-content p {grid-row:5;margin:0 0 .5rem}
  .store .menu-grid .dish-foot {grid-row:6;align-self:end;width:100%}
 }
-.store .cover-controls button[data-cover], .store .guest-radio-controls .guest-radio-step { display:grid;place-items:center; padding:0; width:44px; height:44px; flex:none }
-.store .step-mark { display:block;width:22px;height:22px;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;fill:none }
-.store .guest-radio-step .step-mark {width:19px;height:19px}
+.store .cover-controls button[data-cover], :is(.store,.guest-view-bar) .guest-radio-controls .guest-radio-step { display:grid;place-items:center; padding:0; width:44px; height:44px; flex:none }
+:is(.store,.guest-view-bar) .step-mark { display:block;width:22px;height:22px;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;fill:none }
+:is(.store,.guest-view-bar) .guest-radio-step .step-mark {width:19px;height:19px}
 .store .music-library summary {font-size:.94rem;min-height:44px;align-content:center}
 .store .music-options button {min-height:44px}
 .store .cover-track, .store .cover-track img {border-radius:1rem}
@@ -785,4 +785,33 @@ body:has(.guest-view[open]) { overflow: hidden; }
   .tv-sections.costa-board { grid-template-rows:auto auto repeat(3,1fr); row-gap:0 }
   .costa-board .tv-section { display:grid; grid-row:span 5; grid-template-rows:subgrid; grid-template-columns:minmax(0,1fr) }
   .costa-board .tv-category { align-self:center }
+}
+
+/* The player moves out of the store when a secondary view opens. */
+.guest-view-bar {position:relative;justify-content:center;padding-inline:1rem}
+.guest-view-bar form {position:absolute;left:1rem;top:.45rem;margin:0}
+.guest-view-bar .guest-radio-tools {min-width:0;max-width:100%}
+.guest-view-bar .music-library summary {font-size:1rem;min-height:44px;align-content:center}
+.guest-view-bar .music-options {max-height:34dvh}
+@media(max-width:640px) {
+ .guest-view-bar {padding:.35rem .55rem;display:grid;grid-template-columns:minmax(0,1fr);gap:.2rem;justify-items:center}
+ .guest-view-bar form {position:static}
+ .guest-view-bar .guest-view-back {min-height:44px;border-radius:2rem;padding-inline:1.2rem}
+ .guest-view-bar .guest-radio-tools {width:100%;display:flex;flex-direction:column;align-items:center}
+ .guest-view-bar .guest-radio-name {font-size:.875rem}
+ .guest-view-bar .music-library[open]>.music-options {width:min(90vw,22rem);max-height:none;overflow:visible}
+ .guest-view-bar:has(.music-library[open]) {max-height:62dvh;overscroll-behavior:contain}
+ .nutrition-panel[open] {overflow:hidden;max-height:90dvh}
+ #nutrition-detail {overflow-x:hidden;scrollbar-gutter:auto;scrollbar-width:none;touch-action:pan-y pinch-zoom}
+ #nutrition-detail::-webkit-scrollbar {display:none}
+ .nutrition-panel .nutrition-actions {padding-bottom:env(safe-area-inset-bottom,0px)}
+}
+#guest-print-root {display:none}
+@media print {
+ html:has(#guest-print-root),body[data-page=menu]:has(#guest-print-root) {
+  background:white!important;color:#172e24!important;color-scheme:light;
+  height:auto!important;overflow:visible!important;margin:0!important;padding:0!important
+ }
+ body:has(#guest-print-root)>:not(#guest-print-root),.guest-view[open]::backdrop {display:none!important}
+ #guest-print-root {display:block;width:100%;padding:0;margin:0}
 }
