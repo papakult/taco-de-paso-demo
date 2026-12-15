@@ -341,10 +341,14 @@ function storefront(config, compact = false) {
     return escape(key||gt('Menú'));
   };
   const featured = config.dishes.find(dish=>dish.id===config.special?.id);
+  const isJefe=config.point?.sample&&config.point.number==='07';
+  const poster=!compact&&(config.point?.sample||(!config.listing&&config.name==='El Jefe Tacos'));
+  const front=isJefe&&!config.locationPhotos?.length?{...config,hero:'./assets/visit/el-jefe-night.jpg',heroGallery:['./assets/visit/el-jefe-window.jpg','./assets/visit/el-jefe-artwork.jpg']}:config;
+  const slogan=guestDishes.isCosta(config)?pickupText('¡A la parrilla!','Fresh off the grill.','Прямо с гриля!'):gt('Tacos para el antojo.');
   const mainId = compact ? 'preview-items' : 'menu-items';
   return `<article class="store theme-${config.theme} ${compact ? 'compact' : ''}">
     <div class="store-top">${compact ? '' : `<div class="store-top-radio"><div class="guest-radio-tools"><div class="guest-radio-controls" role="group" aria-label="${gt('Radio')}"><button class="guest-radio-step" type="button" id="guest-radio-prev" aria-label="${gt('Estación anterior')}"><span aria-hidden="true">⏮</span></button><button class="guest-radio" type="button" id="guest-radio" aria-pressed="false"><span class="guest-radio-icon" aria-hidden="true"></span> ${gt('Radio')}</button><button class="guest-radio-step" type="button" id="guest-radio-next" aria-label="${gt('Siguiente estación')}"><span aria-hidden="true">⏭</span></button></div><span id="guest-radio-name" class="guest-radio-name" aria-live="polite"></span><p id="guest-radio-status" class="guest-radio-status" role="status" hidden></p></div><audio id="guest-radio-stream" preload="none"></audio></div>`}<a href="#inicio" class="store-wordmark">${config.logo ? image(config.logo, '', 'tenant-logo') : ''}<span class="tenant-name">${title}</span></a>${compact ? `<span>${gt('Vista previa')}</span>` : `<nav aria-label="${gt('Sitio')}"><a href="#menu-items">${gt('Menú')}</a><a href="./menu-a4.pdf?v=24">PDF</a><a class="tv-link" href="${guestLanguage.link('./tv.html'+(config.preview?'?preview=1':''))}">TV</a><a class="guest-chat-link" href="${guestLanguage.link('./messenger/index.html')}" title="${gt('Chats')}" aria-label="${gt('Chats')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 1-8 8H5l-3 3V11a9 9 0 0 1 18 0Z"/><path d="M7 10h10M7 14h6"/></svg><span class="chat-label-full">${gt('Chat')}</span><span class="chat-label-short" aria-hidden="true">${guestLanguage.code==='ru'?'Чат':'Chat'}</span></a><button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="${gt('Tema oscuro')}"><span aria-hidden="true">☾</span></button><label class="guest-language" title="${gt('Idioma')}"><span class="language-globe" aria-hidden="true"></span><span class="guest-language-short" aria-hidden="true">${guestLanguage.code.toUpperCase()}</span><select id="guest-language" aria-label="${gt('Idioma')}">${Object.entries(guestLanguage.names).map(([key,label])=>`<option value="${key}" ${key===guestLanguage.code?'selected':''}>${label}</option>`).join('')}</select></label></nav>`}</div>
-    <div class="store-hero"><div class="store-copy">
+    <div class="store-hero${poster?' comic-cover':''}"><div class="store-copy">
       <div class="guest-local">
         <div class="guest-local-line">
           <span class="guest-city"><span class="us-flag" aria-hidden="true">🇺🇸</span><strong>${escape(config.city?.trim() || gt(localContext.station(config.weatherStation)[0]))}</strong></span>
@@ -352,14 +356,15 @@ function storefront(config, compact = false) {
           <span class="local-weather" role="status"></span>
         </div>
       </div>
-      <p class="holiday-label" hidden></p><h${compact ? '3' : '1'}>${config.listing?escape(config.truck?.cuisine||gt('El menú')):escape(gt(config.headline))}</h${compact ? '3' : '1'}>
-       ${compact ? '' : `<p class="pickup-line">${config.listing?escape(config.location):gt(['Pide desde el cel y recoge en la ventanilla.','Se te antoja algo rico. Pídelo desde el cel.','Escoge lo que se te antoje y recógelo en la ventanilla.'][Number((config.day||dailySpecial.dayKey()).slice(-2))%3])}</p><a class="button gold" href="#menu-items">${gt('Ver el menú')} <span aria-hidden="true">↓</span></a>`}
-    </div>${cover(config)}</div>
-    ${!compact&&featured ? `<section class="daily-offer" aria-labelledby="daily-title">
+      <p class="holiday-label" hidden></p><h${compact ? '3' : '1'}>${poster?escape(slogan):config.listing?escape(config.truck?.cuisine||gt('El menú')):escape(gt(config.headline))}</h${compact ? '3' : '1'}>
+       ${compact ? '' : `<p class="pickup-line">${poster?pickupText('Pide aquí y recoge en ventanilla.','Order here. Pick up at the window.','Закажите здесь и заберите у окна.'):config.listing?escape(config.location):gt(['Pide desde el cel y recoge en la ventanilla.','Se te antoja algo rico. Pídelo desde el cel.','Escoge lo que se te antoje y recógelo en la ventanilla.'][Number((config.day||dailySpecial.dayKey()).slice(-2))%3])}</p><a class="button gold" href="#menu-items">${gt('Ver el menú')} <span aria-hidden="true">↓</span></a>`}
+    </div>${cover(front)}</div>
+    ${!compact&&featured ? `<section class="daily-offer${poster?' comic-special':''}" aria-labelledby="daily-title">
       <h2 id="daily-title">${gt('Especial del día')}</h2>
       <p><span>${escape(featured.name)}</span> <del>${money(config.special.original)}</del> <b>${money(featured.price)}</b> <small>−10%</small></p>
       <button type="button" data-nutrition="${escape(featured.id)}" aria-haspopup="dialog">${gt('Ver detalles')}</button>
     </section>` : ''}
+    ${poster?`<div class="order-strip"><span>${config.point?escape(config.point.code):title}</span><button type="button" id="hero-cart">${icon('shopping-bag')} ${gt('Mi pedido')} <b></b></button></div>`:''}
     <section class="dish-area" id="${mainId}">
       <h${compact ? '4' : '2'}>${gt('El menú')}</h${compact ? '4' : '2'}>
       ${config.dishes.some(d => d.displayNumber) ? `<p class="catalog-note">${gt(guestDishes.isCosta(config)?'Fotos y precios de muestra. Valores nutricionales aproximados.':'Fotos ilustrativas.')}</p>` : ''}
@@ -417,6 +422,8 @@ async function menu() {
   }
   mountGuestLocal(config);
   mountHistory(app,config.point?.day);
+  const trivia=app.querySelector('.comic-cover .history-card');
+  if(trivia)app.querySelector('.pickup-panel').after(trivia);
   mountPickup(config);
   setupGuestRadio(app);
   if(config.locationPhotos?.length){
@@ -468,6 +475,8 @@ async function menu() {
   const count = document.querySelector('#count');
   const cartValue = document.querySelector('#cart-value');
   const cartButton = document.querySelector('#cart-open');
+  const heroCart=document.getElementById('hero-cart');
+  if(heroCart)heroCart.onclick=()=>cartButton.click();
   const feedback = document.querySelector('#menu-feedback');
   const reload = document.querySelector('#reload-menu');
   if(menuChanged)status.textContent=gt('El menú cambió. Revisa los platillos y precios de tu pedido.');
@@ -505,6 +514,7 @@ async function menu() {
     const lines = getLines();
     const total = lines.reduce((sum,d) => sum + d.price * d.qty, 0);
     cartValue.textContent = money(total);
+    if(heroCart)heroCart.querySelector('b').textContent=itemCount?itemCount+' · '+money(total):'';
     cart.innerHTML = lines.length ? `<div class="cart-pickup"><b>${gt('Recoge en la ventanilla')}</b>
       <p>${config.point?.number?'#'+escape(config.point.number)+' · '+escape(config.name)+' · ':''}${escape(gt(config.location))}</p>${config.hours ? `<small>${escape(gt(config.hours||''))}</small>` : ''}</div>` +
       lines.map(d => `<div class="cart-line"><div><b>${d.displayNumber ? '№ '+escape(d.displayNumber)+' · ' : ''}${escape(d.name)}</b>${omissionMarkup(d)}${cartNutrition(d)}<br>${money(d.price * d.qty)}</div>

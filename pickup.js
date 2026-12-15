@@ -10,12 +10,18 @@ function mountPickup(config){
  if(pt){
   const info=document.createElement('span');
   info.textContent=[pt.sample?x('Demo','Demo','Демо'):'',pt.number?'#'+pt.number:'',pt.address,pt.window?x('Ventanilla ','Window ','Окно ')+pt.window:'',pt.configured?(pt.start===pt.end?x('24 h','24 h','24 ч'):(pt.next==null?'':pt.next===0?x('Hoy ','Today ','Сегодня '):x('Mañana ','Tomorrow ','Завтра '))+pt.start+'–'+pt.end+' '+pt.zone.split('/')[1].replaceAll('_',' ')):'',pt.paused?x('En pausa','Paused','Прием на паузе'):pt.accepting&&pt.cash?x('Efectivo en ventanilla','Cash at pickup','Наличные у окна'):pt.accepting?x('Solo pruebas','Test orders only','Только пробные заказы'):x('Sin pedidos','Orders closed','Прием заказов закрыт')].filter(Boolean).join(' · ');
+  info.className='point-summary';
   bar.append(info);
  }
+ const settings=document.createElement('details');
+ settings.className='guest-alert-settings';
+ const label=document.createElement('summary');
+ label.textContent=x('Avisos','Alerts','Уведомления');
+ settings.append(label);bar.append(settings);
  app.prepend(bar);if(pt)trackPickup(bar);
  serviceAlerts.watch({
   language:()=>guestLanguage.code,listing:pointId,endpoint:ownerURL+'/api/chat',token:()=>sessionStorage.getItem('naproboo-token'),
-  controls:bar,chat:'.guest-chat-link',
+  controls:settings,chat:'.guest-chat-link',
   openChat:()=>{
    if(history.state?.guestMenuView==='chat'){
     document.querySelector('.guest-view iframe')?.contentDocument?.querySelector('.nav-item[data-tab=chats]')?.click();

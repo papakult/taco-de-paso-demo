@@ -2,3 +2,7 @@
 @media(max-width:870px){main{display:flex;flex-direction:column;gap:8px;padding:12px 0}main>*{width:100%}aside{position:static}#map{height:clamp(185px,28svh,300px);border-radius:16px}#owner,.controls{font-size:14px}header{padding:10px 0}#logo{font-size:21px}h1{margin:4px 0 12px}article{gap:10px;padding:10px}h2{font-size:22px}#near,.go,.loc{font-size:14px;padding:8px}form{gap:6px}#language{padding:6px}#q{padding:7px}label{font-size:13px}}
 @media(max-width:370px){.pic{display:none}#logo{font-size:17px}#owner{font-size:12px}}
 .small select{width:49%;font-size:14px;min-height:40px;padding:6px 8px}.small{margin-top:8px}
+
+#exactMenu[hidden]{display:none}
+#exactMenu:not([hidden]){display:flex;align-items:center;justify-content:center;text-align:center;margin:.6rem auto;min-height:48px;overflow-wrap:anywhere;background:#ffdb85;color:#163b2e;border:1px solid #c49542}
+.menu-code{display:block;overflow-wrap:anywhere;letter-spacing:.05em;font:700 .9rem system-ui}

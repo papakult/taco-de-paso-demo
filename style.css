@@ -815,3 +815,70 @@ body:has(.guest-view[open]) { overflow: hidden; }
  body:has(#guest-print-root)>:not(#guest-print-root),.guest-view[open]::backdrop {display:none!important}
  #guest-print-root {display:block;width:100%;padding:0;margin:0}
 }
+
+/* A single station control keeps the player small and the recordings accessible. */
+.guest-radio-tools .music-library summary{list-style:none;display:flex;justify-content:center;align-items:center;gap:.55rem;min-height:44px;color:inherit}
+.music-library summary::-webkit-details-marker{display:none}
+.music-library summary::after{content:"";width:.43rem;height:.43rem;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin-bottom:.2rem}
+.music-library[open] summary::after{transform:rotate(225deg);margin:0}
+.music-library .guest-radio-name{font-size:.9rem;margin:0}
+.guest-view[data-view=print] .music-library{display:none}
+.guest-view[data-view=print] .guest-view-bar{display:flex;justify-content:center;align-items:center;gap:.65rem}
+.guest-view[data-view=print] .guest-view-bar form{position:static}
+.guest-view[data-view=print] .guest-radio-tools{width:auto}
+.guest-view[data-view=print] .guest-radio-tools>small{display:none}
+.store:not(.compact) .store-hero.comic-cover{
+ --ink:#102c25;--cream:#fff4d7;--sun:#ffce48;--chile:#c43421;
+ display:grid;grid-template-columns:minmax(0,43fr) minmax(0,57fr);
+ padding:clamp(.9rem,2.3vw,2rem);gap:1rem;align-items:center;
+ background-color:#064c39;background-image:radial-gradient(#efdb842b 1px,transparent 1.5px);
+ background-size:8px 8px;overflow:hidden;border-bottom:3px solid var(--ink)
+}
+.store.theme-night:not(.compact) .store-hero.comic-cover{background-color:#191238;--sun:#ffda73;--chile:#802877;--ink:#1a1233;--cream:#faeeff}
+.store .comic-cover .store-copy{padding:.25rem;min-width:0;color:var(--cream);position:relative;z-index:2}
+.store .comic-cover .guest-local{display:inline-flex;background:var(--sun);padding:.45rem .8rem;border-radius:1.4rem;margin:0 auto .85rem;color:var(--ink);font:700 .95rem/1.35 system-ui;box-shadow:0 3px var(--ink)}
+.store .comic-cover .guest-local .guest-city strong{color:var(--ink)}
+.store .comic-cover .guest-local-line{gap:.28rem .55rem}
+.store:not(.compact) .comic-cover .store-copy h1{
+ background:var(--cream);color:var(--ink);border:3px solid var(--ink);position:relative;
+ padding:.32em .42em .38em;border-radius:.5em;box-shadow:.07em .09em 0 var(--ink);
+ font:950 clamp(2.25rem,5.2vw,5.4rem)/.97 system-ui;letter-spacing:-.055em;text-wrap:balance;
+ max-width:13ch;margin:0 auto;transform:rotate(-2deg)}
+.comic-cover .store-copy h1::after{content:"";position:absolute;right:-.37em;bottom:13%;background:var(--cream);width:.7em;height:.6em;clip-path:polygon(0 0,100% 95%,0 76%)}
+.store .comic-cover .store-copy .pickup-line{font:600 1.08rem/1.3 system-ui;margin:1.1rem auto .7rem;color:var(--cream)}
+.store .comic-cover .store-copy .gold{background:var(--chile);color:white;border:2px solid var(--cream);border-radius:2rem;padding:.7rem 1.25rem;box-shadow:3px 4px var(--ink);font:800 1rem/1.3 system-ui;min-height:46px}
+.store .comic-cover .gold span{display:none}
+.store:not(.compact) .comic-cover .cover-gallery.has-controls{display:grid;position:relative;background:transparent;grid-template-rows:auto;align-self:center;padding-bottom:1.4rem}
+.store:not(.compact) .comic-cover .cover-gallery.has-controls .cover-track{grid-area:1/1;border:3px solid var(--cream);border-radius:1.6rem;box-shadow:4px 5px var(--ink);background:#fffcf2}
+.store:not(.compact) .comic-cover .cover-track .hero-photo{height:clamp(310px,33vw,490px);width:100%;border-radius:0}
+.store:not(.compact) .comic-cover .cover-gallery.has-controls .cover-controls{grid-area:1/1;position:absolute;bottom:0;transform:translateY(45%);z-index:4;background:var(--chile);color:white;border:2px solid var(--cream);margin:0;justify-self:center}
+.store .comic-cover .cover-controls button{background:transparent;color:white}
+.store .comic-cover .cover-position{color:white;font-weight:700}
+.store .comic-special,.order-strip{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.5rem 1.2rem;color:#182c25;min-width:0;text-align:center;padding:.7rem 1rem;background:#fff3d7;margin:0 auto;max-width:1440px}
+.store .comic-special h2{font:900 1.5rem/1.1 system-ui;letter-spacing:-.04em;text-transform:uppercase;color:#ae2819;margin:0}
+.store .comic-special p{font:650 1rem/1.4 system-ui;color:#172d25;margin:0}
+.store .comic-special small{background:#ffce48;color:#142e26;border:2px solid currentColor;padding:.2rem .45rem;border-radius:2rem;white-space:nowrap;display:inline-block}
+.store .comic-special button{font-size:1rem;background:#194b3b;color:white;min-height:44px}
+.order-strip{background:#f4dfb1;font:800 1rem/1.2 system-ui}
+#hero-cart{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border-radius:2rem;background:#ffcf4d;color:#162b25;min-height:46px;padding:.65rem 1rem;font:700 1rem/1.25 system-ui;border:2px solid currentColor;flex-wrap:wrap}
+#hero-cart svg{width:20px;height:20px}
+@media(max-width:735px){
+ .store:not(.compact) .store-hero.comic-cover{grid-template-columns:minmax(0,1fr);gap:.85rem}
+ .store:not(.compact) .comic-cover .store-copy{padding:0}
+ .store:not(.compact) .comic-cover .store-copy h1{font-size:clamp(1.95rem,8vw,2.8rem);max-width:none;letter-spacing:-.04em}
+ .store .comic-cover .store-copy h1::after{right:14%;bottom:-.37em;transform:rotate(65deg)}
+ .store .comic-cover .guest-local{font-size:.87rem;margin-bottom:.65rem}
+ .store .comic-cover .store-copy .pickup-line{font-size:.95rem;margin:.95rem auto .55rem}
+ .store:not(.compact) .comic-cover .cover-track .hero-photo{height:clamp(206px,56vw,325px)}
+ .store .comic-special p{flex-basis:100%}
+}
+
+#app .mapLink:has(.guest-alert-settings){display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 .75rem;padding:0 .6rem .4rem}
+.mapLink .point-summary{order:3;flex-basis:100%;font-weight:500;font-size:.875rem}
+.mapLink .guest-alert-settings{order:2}
+.mapLink .guest-alert-settings[open]{flex-basis:100%}
+.mapLink .guest-alert-settings summary,.mapLink>a{cursor:pointer;min-height:44px;align-content:center;color:#ffdb85}
+.store>.history-card{padding:1rem;margin:0 auto}
+.store .comic-cover .guest-local{display:block;width:fit-content;max-width:100%}
+.store .comic-cover .guest-local .guest-local-line{display:flex;flex-wrap:wrap;width:auto}
+#hero-cart svg{color:currentColor;stroke:currentColor}

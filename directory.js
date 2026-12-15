@@ -21,7 +21,18 @@ q.value=params.get('q')||'';
 near.textContent=x('Cerca de mí','Near me','Рядом');fitHint();
 kind.setAttribute('aria-label',x('Cocina','Cuisine','Кухня'));
 $('label span').textContent=x('Abierto ahora','Open now','Открыто сейчас');
-$('form').onsubmit=e=>e.preventDefault();
+const match=$('#exactMenu');
+const comparable=value=>value.trim().replace(/^[#№]\s*/,'').toUpperCase().replace(/\s+/g,'-');
+function exactStore(){
+ const input=comparable(q.value);
+ if(!input)return null;
+ return stores.find(a=>a.code===input||a.number===input||(/^\d+$/.test(input)&&String(Number(input))===String(Number(a.number))));
+}
+$('form').onsubmit=e=>{
+ e.preventDefault();
+ if(!match.hidden)match.click();
+ else if(q.value.trim())$('#results').scrollIntoView({block:'start'});
+};
 let map,pins,me,stores=[],coords,failed=false;
 const budget=$('#budget'),radius=$('#radius');
 for(const [field,label,choices] of [[budget,x('Precio','Price','Цена до'),['$5','$10','$15','$25']],[radius,x('Distancia','Distance','Расстояние'),['1 mi','3 mi','5 mi','10 mi','25 mi']]]){
@@ -51,9 +62,26 @@ function select(a,fromPin){
  if(fromPin)card.scrollIntoView({block:'nearest'});
  else if(map){map.setView([a.lat,a.lng],16);$('#map').scrollIntoView({block:'nearest'})}
 }
+function confirmSwitch(a){return e=>{
+   try{
+    const last=sessionStorage.getItem('active-cart');
+    if(!last||last===a.id||!/^[a-f0-9-]{36}$/.test(last))return;
+    if(!Object.keys(JSON.parse(sessionStorage.getItem('taco-cart:'+last)||'{}').selections||{}).length)return;
+    if(!confirm(x('Hay un pedido en otra sucursal. Aceptar abre otra canasta y conserva la anterior. Cancelar vuelve al pedido.','Another location has items in your cart. OK keeps that cart and switches locations. Cancel returns to it.','В другой точке есть корзина. ОК откроет отдельную корзину и сохранит прежнюю. Отмена вернет к прежнему заказу.'))){
+     e.preventDefault();location.href='./?listing='+last+'&lang='+lang+'&revisar=pedido';
+    }
+   }catch{}
+  };}
 function render(){
+ const exact=exactStore();
+ match.hidden=!exact;
+ if(exact){
+  match.textContent=x('Abrir menú','Open menu','Открыть меню')+' · #'+exact.number+' '+exact.name;
+  match.href='./?listing='+encodeURIComponent(exact.id)+'&lang='+lang;
+  match.onclick=confirmSwitch(exact);
+ }else{match.removeAttribute('href');match.onclick=null}
  const parts=norm(q.value).split(/\s+/);
- const rows=stores.filter(a=>(!budget.value||a.price!=null&&a.price<=100*Number(budget.value))&&(!radius.value||!coords||distance(a)<=Number(radius.value))&&(!kind.value||kind.value===a.cuisine)&&(!$('#open').checked||a.accepting)&&parts.every(t=>norm([a.name,a.address,a.number,a.cuisine,a.code].join(' ')).includes(t)));
+ const rows=stores.filter(a=>exact?a.id===exact.id:(!budget.value||a.price!=null&&a.price<=100*Number(budget.value))&&(!radius.value||!coords||distance(a)<=Number(radius.value))&&(!kind.value||kind.value===a.cuisine)&&(!$('#open').checked||a.accepting)&&parts.every(t=>norm([a.name,a.address,a.number,a.cuisine,a.code].join(' ')).includes(t)));
  if(coords)rows.sort((a,b)=>distance(a)-distance(b));
  pins?.clearLayers();markers.clear();for(const card of list.children)card.release?.();list.replaceChildren();
  $('#count').textContent=x('Lugares','Places','Найдено')+' · '+rows.length;
@@ -67,9 +95,9 @@ function render(){
   const dist=coords?' · '+distance(a).toFixed(1)+' mi':'';
   const hours=(a.next===null?'':a.next===0?x('Hoy ','Today ','Сегодня '):x('Mañana ','Tomorrow ','Завтра '))+(a.start===a.end?x('24 h','24 h','24 ч'):a.start+'–'+a.end);
   const price=a.price?' · '+x('Desde','From','От')+' $'+(a.price/100).toFixed(2):'';
-  const photo=a.sample?`<img class="pic" alt="" src="./assets/${a.number==='07'?'tacos':'pollo'}.jpg">`:`<span class="pic">#${a.number}</span>`;
+  const photo=a.sample?`<img class="pic" alt="" src="./assets/${a.number==='07'?'visit/el-jefe-night.jpg':'costa/01.webp'}">`:`<span class="pic">#${a.number}</span>`;
   card.innerHTML=`${photo}<div><div class="tags">#${a.number} ${a.sample?'<b>'+x('Demo','Demo','Демо')+'</b>':''}<span class="${a.accepting?'':'off'}">${a.accepting?x('Abierto','Open','Открыто'):a.paused?x('En pausa','Paused','Пауза'):x('Cerrado','Closed','Закрыто')}</span></div>
-  <h2>${esc(a.name)}</h2><p>${esc(a.address)}${dist}</p><p>${esc(a.cuisine||x('Comida','Food','Еда'))} · ${hours}${price}</p>
+  <h2>${esc(a.name)}</h2><small class="menu-code">${esc(a.code)}</small><p>${esc(a.address)}${dist}</p><p>${esc(a.cuisine||x('Comida','Food','Еда'))} · ${hours}${price}</p>
   <a class="go" href="./?listing=${encodeURIComponent(a.id)}&amp;lang=${lang}">${x('Ver menú','View menu','В меню')}</a>
   ${map?'<button class="loc">'+x('Mapa','Map','На карте')+'</button>':''}
   ${a.sample?'':`<a class="route" href="https://www.google.com/maps/dir/?api=1&amp;destination=${pos.join(',')}" rel="noopener" target="_blank">${x('Ruta','Directions','Маршрут')}</a>`}</div>`;
@@ -90,16 +118,7 @@ function render(){
    const observer=new IntersectionObserver(entries=>{if(entries[0].isIntersecting){observer.disconnect();loadPhoto()}});
    observer.observe(ph);card.release=()=>observer.disconnect();
   }
-  card.querySelector('.go').onclick=e=>{
-   try{
-    const last=sessionStorage.getItem('active-cart');
-    if(!last||last===a.id||!/^[a-f0-9-]{36}$/.test(last))return;
-    if(!Object.keys(JSON.parse(sessionStorage.getItem('taco-cart:'+last)||'{}').selections||{}).length)return;
-    if(!confirm(x('Hay un pedido en otra sucursal. Aceptar abre otra canasta y conserva la anterior. Cancelar vuelve al pedido.','Another location has items in your cart. OK keeps that cart and switches locations. Cancel returns to it.','В другой точке есть корзина. ОК откроет отдельную корзину и сохранит прежнюю. Отмена вернет к прежнему заказу.'))){
-     e.preventDefault();location.href='./?listing='+last+'&lang='+lang+'&revisar=pedido';
-    }
-   }catch{}
-  };
+  card.querySelector('.go').onclick=confirmSwitch(a);
   if(map){
    const title=a.number+' '+a.name;
    const marker=L.marker(pos,{title,icon:L.divIcon({className:'pin',html:'#'+a.number,iconSize:[Math.max(52,22+a.number.length*10),38]})}).addTo(pins);

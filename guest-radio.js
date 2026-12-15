@@ -43,16 +43,22 @@ function setupGuestRadio(app) {
   ];
   const details = document.createElement('details');
   details.className = 'music-library';
-  details.innerHTML = `<summary>${labels[0]}</summary><div class="music-options"><button type="button" data-mode="live">${labels[1]}</button><strong>${labels[2]}</strong>${library.map(([title,,art],i)=>`<button type="button" data-track="${i}"><img src="${art}" alt="">${title} · Demo</button>`).join('')}<label hidden>${labels[4]} <input type="range" min="0" max="100" value="0" step=".1"></label></div>`;
+  details.innerHTML = `<summary aria-label="${labels[0]}" title="${labels[0]}"></summary><div class="music-options"><button type="button" data-mode="live">${labels[1]}</button><strong>${labels[2]}</strong>${library.map(([title,,art],i)=>`<button type="button" data-track="${i}"><img src="${art}" alt="">${title} · Demo</button>`).join('')}<label hidden>${labels[4]} <input type="range" min="0" max="100" value="0" step=".1"></label></div>`;
+  const summary=details.querySelector('summary');
+  summary.append(stationName);
   tools.append(details);
+  details.addEventListener('keydown',e=>{if(e.key==='Escape'&&details.open){e.preventDefault();details.open=false;summary.focus()}});
+  document.addEventListener('pointerdown',e=>{if(details.open&&!tools.contains(e.target))details.open=false});
+
   const seek = details.querySelector('input');
   const live = document.createElement('small');
-  live.textContent=labels[3]; live.hidden=true; stationName.after(live);
+  live.textContent=labels[3]; live.hidden=true; details.before(live);
   let station=0,track=0,mode='live',requested=false,generation=0;
   function updateLabel(){
     arrows.forEach((b,i)=>{b.title=mode==='live'?stationLabels[i]:[prev,next][i];b.setAttribute('aria-label',b.title)});
     button.setAttribute('aria-label',mode==='live'?labels[1]:labels[2]);
     stationName.textContent=mode==='live'?guestStations[station][0]:library[track][0];
+    summary.setAttribute('aria-label',stationName.textContent+' · '+labels[0]);
     seek.parentElement.hidden=mode==='live';
     tools.querySelectorAll('[data-mode],[data-track]').forEach(b=>b.setAttribute('aria-pressed',String(mode==='live'?b.hasAttribute('data-mode'):b.dataset.track===String(track))));
   }
@@ -110,6 +116,8 @@ function setupGuestViews(app) {
     const next = history.state?.guestMenuView;
     if (next === active) return;
     active = next;
+    radioTools.querySelector('.music-library').open=false;
+    panel.dataset.view=next||'';
     document.getElementById('guest-print-root')?.remove();
     document.getElementById('guest-print-styles')?.remove();
     frame?.remove();
