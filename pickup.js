@@ -88,11 +88,119 @@ function orderButton(point,total){
 function cashInstructions(point,total){
  const x=pickupText;
  if(!point?.cash&&!point?.sample)return '';
- if(point.sample)return '<p class="cash-note">'+x('Demo de pago en efectivo en ventanilla. No tienes que pagar.','Cash pickup demo. No payment needed.','Пробный расчет наличными у окна. Платить не нужно.')+'</p>';
+ if(point.sample)return '<p class="cash-note">'+x('Demo de efectivo y Zelle al recoger. No pagues.','Cash and Zelle pickup demo. No payment needed.','При выдаче можно попробовать Zelle или наличные. Платить не нужно.')+'</p>';
  if(total===0)return '';
- if(point.zelle)return '<p class="cash-note">'+x('Cuando esté listo, puedes elegir Zelle en la ventanilla. Haz el pago en la app de tu banco. La caja confirma el depósito.','When your order is ready, you can choose Zelle at the window. Send the payment in your bank app. The cashier will confirm it.','Когда заказ будет готов, у окна можно выбрать Zelle. Перевод сделайте в приложении банка. Кассир проверит зачисление.')+'</p>';
+ if(point.zelle)return '<p class="cash-note">'+x('Cuando esté listo, toca Zelle para copiar el monto. Confirma el pago en tu banco.','When ready, tap Zelle to copy the amount. Confirm the transfer in your bank app.','Когда заказ готов, нажмите Zelle, чтобы скопировать сумму. Подтвердите перевод в банке.')+'</p>';
  return '<p class="cash-note">'+
  x('Paga en efectivo al recoger. Muestra tu número en la ventanilla.','Pay cash at pickup. Show your order number at the window.','Оплата наличными у окна. Покажите номер заказа при получении.')+'</p>';
+}
+// Banking apps accept plain dollars and cents where pasting is supported.
+function zelleDollars(cents){
+ if(!Number.isSafeInteger(cents)||cents<=0)return '';
+ return Math.floor(cents/100)+'.'+String(cents%100).padStart(2,'0');
+}
+function zelleChoice(t){
+ const x=pickupText,value=zelleDollars(t.total);
+ if(t.state!==2||!value)return '';
+ const demo=t.sample&&t.payment==='demo';
+ if(!demo&&!(t.zelleAvailable&&!t.sample&&t.payment==='cash'))return '';
+ return `<button type="button" class="${demo?'demo-zelle':'choose-zelle'}">${demo?x('Demo ','Demo ','Демо '):''}Zelle · ${x('Copiar','Copy','Скопировать')} <bdi dir="ltr">$${value}</bdi></button>
+ ${demo?'<div class="copy-feedback" aria-live="polite"></div>':''}`;
+}
+function bankPanel(t,receipt){
+ const x=pickupText,{account,recipient,qr,reportedAt}=t.zelle;
+ if(reportedAt)return `<div class="cash-note bank-details">${receipt}<p role="status">${x('Ya avisaste a la caja. No vuelvas a pagar. Espera la confirmación.','Cashier notified. Don’t pay again. Wait for confirmation.','Кассир получил вашу отметку. Повторно платить не нужно. Дождитесь подтверждения.')}</p></div>`;
+ return `<div class="cash-note bank-details">
+   <strong dir="ltr">Zelle · #${escape(t.id)}</strong>
+   <button type="button" class="copy-amount">${x('Copiar monto','Copy amount','Скопировать сумму')} <bdi dir="ltr">$${zelleDollars(t.total)}</bdi></button>
+   <div class="copy-feedback" aria-live="polite"></div>
+   <p class="bank-how">${qr?x('Escanea el QR de la caja con Zelle o usa estos datos.','In Zelle, scan the QR at the counter or use these details.','В Zelle отсканируйте QR у кассира или введите реквизиты ниже.'):x('Busca a este destinatario en Zelle.','Find this recipient in Zelle.','Найдите получателя в Zelle.')}</p>
+   <strong>${escape(recipient)}</strong>
+   <div dir="ltr" class="bank-account">${escape(account)}</div>
+   <button type="button" class="copy-zelle">${x('Copiar correo o etiqueta','Copy email or tag','Скопировать почту или тег')}</button>
+   ${qr?`<details class="bank-qr"><summary>${x('Ver QR para otro teléfono','Show QR for another phone','Показать QR для другого телефона')}</summary><img width="220" src="${escape(qr)}" alt="Zelle QR"></details>`:''}
+   <p>${x('Revisa el nombre y el monto en tu banco. En la nota pon','Check the name and amount in your bank app. In the memo, put','В банке сверьте имя и сумму. В комментарии укажите')} <b>#${escape(t.id)}</b>.</p>
+   <button type="button" class="mark-sent">${x('Ya envié el pago','I sent the payment','Я отправил перевод')}</button>
+   <small>${x('Si ya pagaste, no vuelvas a pagar. La caja verifica el depósito.','Already paid? Don’t pay again. The cashier checks the deposit.','Если уже оплатили, не переводите повторно. Кассир проверит зачисление.')}</small>
+  </div>`;
+}
+// Start clipboard.write in the tap itself. Only resolve its payload once the
+// server returns an active offer matching this order, point and final total.
+async function copyBankText(value,verified){
+ try{
+  const clip=navigator.clipboard;
+  if(verified&&clip?.write&&window.ClipboardItem){
+   const text=verified.then(()=>new Blob([value],{type:'text/plain'}));
+   text.catch(()=>{}); // Permission can be denied before the order request completes.
+   await clip.write([new ClipboardItem({'text/plain':text})]);
+  }else{
+   if(verified)await verified;
+   await clip.writeText(value);
+  }
+  return true;
+ }catch{return false}
+}
+let bankCopyAttempt=0;
+function bankFeedback(t,job,account=false){
+ const x=pickupText,attempt=++bankCopyAttempt;
+ for(const el of document.querySelectorAll('#tickets .copy-feedback'))el.textContent='';
+ job.then(ok=>{
+  const current=receipts.get(t.request),el=t.card.querySelector('.copy-feedback');
+  if(attempt!==bankCopyAttempt||!el||!el.isConnected||current?.state!==2||current.reconnecting||current.total!==t.total)return;
+  const amount=zelleDollars(t.total);
+  if(!ok){
+   el.textContent=x('Mantén presionado para copiar','Press and hold to copy','Удерживайте, чтобы скопировать')+' ';
+   const raw=document.createElement('bdi');raw.dir='ltr';raw.textContent=account?t.zelle.account:amount;el.append(raw);
+  }else if(account){
+   el.textContent=x('Dato copiado. Vuelve a copiar el monto si lo necesitas.','Contact copied. Copy the amount again if needed.','Реквизиты скопированы. При необходимости снова скопируйте сумму.');
+  }else{
+   el.textContent=x('Copiado','Copied','Скопировано')+' '+amount+'. '+(t.sample?
+    x('Es una prueba. No pagues.','Demo only. Don’t pay.','Это демо. Платить не нужно.'):
+    x('Pega el monto en tu banco o escríbelo.','Paste the amount in your bank app or enter it manually.','Вставьте сумму в банке или введите вручную.'));
+  }
+ });
+}
+function bindBankPayment(t,card){
+ const x=pickupText,amount=zelleDollars(t.total);
+ const key={listing:pointId,request:t.request},payload={...key,orderId:t.id,amount:t.total};
+ const choose=card.querySelector('.choose-zelle'),sent=card.querySelector('.mark-sent');
+ const active=()=>receipts.get(t.request)===t&&!t.reconnecting&&t.state===2&&!!amount;
+ const retry=card.querySelector('.copy-amount,.demo-zelle'),account=card.querySelector('.copy-zelle');
+ if(retry)retry.onclick=()=>{if(active())bankFeedback(t,copyBankText(amount))};
+ if(account)account.onclick=()=>{if(active())bankFeedback(t,copyBankText(t.zelle.account),true)};
+ async function recover(error){
+  if(receipts.get(t.request)!==t)return;
+  try{
+   const fresh=await ticketRequest('status',key);
+   if(receipts.get(t.request)===t)showPickup(fresh);
+  }catch{paymentOffline(t)}
+  if(active())card.querySelector(':scope > span').textContent=error.message;
+ }
+ if(choose)choose.onclick=async()=>{
+  if(choose.disabled||!active())return;
+  choose.disabled=true;t.selectingZelle=true;
+  const verified=ticketRequest('zelle',payload).then(next=>{
+   if(!active()||next.seq!==t.seq||next.id!==t.id||next.total!==t.total||next.state!==2||
+    next.payment!=='zelle'||!next.zelle||next.zelle.reportedAt)throw Error(x('Revisa el pedido.','Check your order.','Проверьте заказ.'));
+   showPickup(next);
+  });
+  const copied=copyBankText(amount,verified);
+  bankFeedback(t,verified.then(()=>copied,()=>false));
+  try{await verified}catch(e){await recover(e)}finally{choose.disabled=false;t.selectingZelle=false}
+ };
+ if(sent)sent.onclick=async()=>{
+  if(sent.disabled||!active())return;
+  sent.disabled=true;
+  try{
+   const next=await ticketRequest('zelle',{...payload,reportSent:true});
+   if(active())showPickup(next);
+  }catch(e){await recover(e)}finally{sent.disabled=false}
+ };
+}
+function paymentOffline(t){
+ t.reconnecting=true;
+ for(const el of t.card.querySelectorAll('.choose-zelle,.bank-details:has(.mark-sent)'))el.hidden=true;
+ t.card.querySelector(':scope > span').textContent=pickupText('Reconectando…','Reconnecting…','Восстанавливаем связь…');
 }
 function ticketPayment(t){
  const x=pickupText;
@@ -101,16 +209,7 @@ function ticketPayment(t){
   const receipt='<strong>#'+escape(t.id)+' · '+money(t.total)+'</strong>';
   if(t.state===3)return '<div class="cash-note">'+x('Zelle recibido','Zelle received','Получено через Zelle')+receipt+'</div>';
   if(!t.zelle)return '<div class="cash-note">'+receipt+x('Los datos cambiaron. No envíes dinero. Habla con la caja.','Details changed. Do not send money. Check with the cashier.','Реквизиты изменились. Не переводите деньги, уточните у кассира.')+'</div>';
-  const {account,recipient,qr}=t.zelle;
-  return `<div class="cash-note bank-details"><strong>Zelle · ${t.zelle.reportedAt?x('Por verificar','Awaiting verification','Ждем проверки кассиром'):x('Pago en la app de tu banco','Pay in your bank app','Перевод в приложении банка')}</strong>${receipt}
-   <p>${x('Verifica el nombre en tu banco antes de enviar.','Check the recipient in your bank before sending.','Сверьте получателя в приложении банка перед переводом.')}</p>
-   <strong>${escape(recipient)}</strong><div dir="ltr">${escape(account)}</div>
-   <button type="button" class="copy-amount">${x('Copiar monto','Copy amount','Скопировать сумму')} · ${(t.total/100).toFixed(2)}</button>
-   <button type="button" class="copy-zelle" >${x('Copiar correo o etiqueta','Copy email or tag','Скопировать почту или тег')}</button>
-   ${qr?`<img width="220" src="${escape(qr)}" alt="Zelle QR">`:''}
-   <p>${x('En tu banco, agrega el número de pedido en la nota. Si ya pagaste, no vuelvas a enviar dinero. La caja confirma el depósito.','In your bank app, put the order number in the memo. If you already paid, do not send again. The cashier verifies the deposit.','Укажите номер заказа в сообщении к переводу. Если уже оплатили, не отправляйте деньги повторно. Кассир проверит зачисление.')}</p>
-   ${t.zelle.reportedAt?`<p role="status">${x('Avisaste a la caja. Espera la verificación.','Cashier notified. Wait for verification.','Кассир видит вашу отметку. Дождитесь проверки.')}</p>`:`<button type="button" class="mark-sent">${x('Ya envié el pago','I sent the payment','Я отправил перевод')}</button>`}
-  </div>`;
+  return bankPanel(t,receipt);
  }
  if(!['cash','demo'].includes(t.payment))return '';
  const label=t.total===0&&t.payment==='cash'?x('Sin costo','No charge','Без оплаты'):t.zelleAvailable||t.zelleAtPickup?x('Efectivo o Zelle','Cash or Zelle','Наличные или Zelle'):t.state<3?(t.sample?x('Total de prueba','Demo total','Пробная сумма'):x('Efectivo en ventanilla','Cash at pickup','Наличными у окна')):
@@ -118,7 +217,7 @@ function ticketPayment(t){
  return `<div class="cash-note">${t.sample?x('Demo sin cobro','Demo · no charge','Демо без оплаты'):''}
  <strong>${label} · ${money(t.total)}</strong>
  ${t.state===2?x('Muestra este número','Show this number','Покажите этот номер')+' <b>#'+escape(t.id)+'</b>':''}
- ${t.zelleAvailable?`<button type="button" class="choose-zelle">${x('Elegir Zelle en ventanilla','Choose Zelle at the window','Выбрать Zelle у окна')}</button>`:''}</div>`;
+ ${zelleChoice(t)}</div>`;
 }
 function showPickup(t){
  const x=pickupText,holder=document.getElementById('tickets');
@@ -128,8 +227,9 @@ function showPickup(t){
   if(previous.state>t.state)return;
   if(previous.state===t.state){
    if(previous.zelle?.reportedAt&&!t.zelle?.reportedAt&&t.zelle)return;
-   if(t.state!==2&&previous.zelleAtPickup===t.zelleAtPickup||previous.payment==='zelle'&&t.payment!=='zelle')return;
-   if(previous.payment===t.payment&&previous.zelleAvailable===t.zelleAvailable&&previous.zelleAtPickup===t.zelleAtPickup&&
+   if((t.state!==2&&previous.zelleAtPickup===t.zelleAtPickup)||(previous.payment==='zelle'&&t.payment!=='zelle'))return;
+   if(!previous.reconnecting&&previous.total===t.total&&previous.payment===t.payment&&previous.zelleAvailable===t.zelleAvailable&&previous.zelleAtPickup===t.zelleAtPickup&&
+      previous.zelle?.recipient===t.zelle?.recipient&&previous.zelle?.version===t.zelle?.version&&
       previous.zelle?.account===t.zelle?.account&&previous.zelle?.reportedAt===t.zelle?.reportedAt&&previous.zelle?.qr===t.zelle?.qr)return;
   }
  }
@@ -137,7 +237,7 @@ function showPickup(t){
  const focusTicket=()=>{
   const panel=document.querySelector('.guest-view[open]');
   if(panel)panel.close();
-  requestAnimationFrame(()=>{holder.scrollIntoView({block:'center'});holder.scrollTop=t.card.offsetTop-holder.offsetTop});
+  requestAnimationFrame(()=>{holder.scrollIntoView({block:'center'});holder.scrollTop=t.card.offsetTop});
  };
  const card=previous?.card||document.createElement('section');t.card=card;
  const steps=[x('Recibido','Received','Принят'),x('En preparación','Preparing','Готовится'),x('Listo para recoger','Ready for pickup','Можно забирать'),x('Entregado','Picked up','Выдан'),...closeLabels(x)];
@@ -174,37 +274,10 @@ function showPickup(t){
   try{showPickup(await ticketRequest(action,{listing:pointId,request:t.request,state:t.state,reason}))}
   catch(e){
    if(e.status===409)try{showPickup(await ticketRequest('status',{listing:pointId,request:t.request}))}catch{}
-   card.querySelector('span').textContent=e.message;buttons.forEach(b=>b.disabled=false);
+   card.querySelector(':scope > span').textContent=e.message;buttons.forEach(b=>b.disabled=false);
   }
  }
- const choose=card.querySelector('.choose-zelle'),copy=card.querySelector('.copy-zelle');
- const amount=card.querySelector('.copy-amount');
- if(amount)amount.onclick=async()=>{
-  const text=(t.total/100).toFixed(2);
-  try{await navigator.clipboard.writeText(text);amount.textContent=x('Copiado','Copied','Скопировано')+' · '+text}
-  catch{amount.textContent=text;amount.style.userSelect='all'}
- };
- const sent=card.querySelector('.mark-sent');
- if(sent)sent.onclick=async()=>{
-  if(sent.disabled)return;
-  sent.disabled=true;
-  try{showPickup(await ticketRequest('zelle',{listing:pointId,request:t.request,orderId:t.id,amount:t.total,reportSent:true}))}
-  catch(e){if(sent.isConnected){card.querySelector('span').textContent=e.message;sent.disabled=false}}
- };
- if(choose)choose.onclick=async()=>{
-  if(choose.disabled)return;
-  choose.disabled=true;
-  const key={listing:pointId,request:t.request};
-  try{showPickup(await ticketRequest('zelle',{...key,orderId:t.id,amount:t.total}))}
-  catch(e){
-   try{showPickup(await ticketRequest('status',key))}catch{}
-   if(choose.isConnected){card.querySelector('span').textContent=e.message;choose.disabled=false}
-  }
- };
- if(copy)copy.onclick=async()=>{
-  try{await navigator.clipboard.writeText(t.zelle.account);copy.textContent=x('Copiado','Copied','Скопировано')}
-  catch{copy.textContent=x('Mantén pulsado el texto para copiar','Press and hold the text to copy','Удерживайте текст, чтобы скопировать')}
- };
+ bindBankPayment(t,card);
  if(cancel)cancel.onclick=()=>{
   if(confirm(x('¿Cancelar el pedido','Cancel order','Отменить заказ')+' #'+t.id+'?'))closeTicket('cancel');
  };
@@ -212,7 +285,7 @@ function showPickup(t){
   const field=card.querySelector('select');
   if(field.reportValidity())closeTicket('simulate-reject',field.value);
  };
- card.querySelector('.receipt-link').onclick=()=>{holder.scrollTop=card.offsetTop-holder.offsetTop};
+ card.querySelector('.receipt-link').onclick=()=>{holder.scrollTop=card.offsetTop};
  if(btn)btn.onclick=async()=>{
   if(t.state>=3){
    try{localStorage.setItem(ticketKey(),JSON.stringify(storedTickets().filter(n=>n!==t.request)))}catch{}
@@ -222,13 +295,16 @@ function showPickup(t){
   if(cash&&!confirm(x('Simular entrega sin cobro','Simulate pickup without a charge','Проверить выдачу без реальной оплаты')+' #'+t.id+' · '+money(t.total)+'?'))return;
   btn.disabled=true;
   try{showPickup(await ticketRequest('simulate',{request:t.request,listing:pointId,state:t.state,...(cash?{cashConfirmed:true,amount:t.total,orderId:t.id}:{})}))}
-  catch(e){card.querySelector('span').textContent=e.message;btn.disabled=false}
+  catch(e){card.querySelector(':scope > span').textContent=e.message;btn.disabled=false}
  };
 }
 function trackPickup(bar){
  const holder=document.createElement('div');holder.id='tickets';holder.setAttribute('aria-live','polite');bar.after(holder);
  const link=document.createElement('button');link.id='showTickets';link.hidden=true;
- link.onclick=()=>{holder.scrollTop=0;holder.scrollIntoView({block:'start'})};
+ link.onclick=()=>{
+  const latest=[...receipts.values()].filter(o=>o.state<3).sort((a,b)=>b.created-a.created)[0];
+  holder.scrollTop=latest?.card.offsetTop||0;holder.scrollIntoView({block:'start'});
+ };
  document.querySelector('.fixed-cart').prepend(link);
  let checking=false;
  const check=async()=>{
@@ -238,15 +314,20 @@ function trackPickup(bar){
    const keys=[...new Set([...storedTickets(),...receipts.keys()])].reverse();
    for(const request of keys){
     const old=receipts.get(request);
-    if(old?.state>=3)continue;
+    if(old?.state>=3||old?.selectingZelle)continue;
     try{
      const t=await ticketRequest('status',{request,listing:pointId});
-     if(old?.reconnecting){old.card.querySelector('span').textContent='';old.reconnecting=false}
+     if(receipts.get(request)!==old||old?.selectingZelle)continue;
+     if(old?.reconnecting&&old.state!==2){
+      old.card.querySelector(':scope > span').textContent='';old.reconnecting=false;
+     }
      showPickup(t);
-    }catch(e){if(old)old.reconnecting=true;if(old)old.card.querySelector('span').textContent=pickupText('Reconectando…','Reconnecting…','Восстанавливаем связь…')}
+    }catch{if(old&&receipts.get(request)===old&&!old.selectingZelle)paymentOffline(old)}
    }
   }finally{checking=false}
  };
+ window.addEventListener('offline',()=>{for(const t of receipts.values())if(t.state===2&&!t.sample)paymentOffline(t)});
+ window.addEventListener('online',check);
  check();setInterval(check,5000);document.addEventListener('visibilitychange',check);
 }
 

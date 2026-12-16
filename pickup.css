@@ -32,3 +32,22 @@
 .ticket .bank-details{background:#f8f2ff;color:#35234b;overflow-wrap:anywhere}
 .ticket .bank-details img{display:block;max-width:100%;margin:12px auto;height:auto}
 .ticket .bank-details div[dir=ltr]{user-select:all;unicode-bidi:isolate}
+
+/* One tap from a ready order to the exact dollar amount. */
+#tickets:has(.bank-details,.choose-zelle,.demo-zelle){max-height:85svh}
+.ticket .cash-note :is(.choose-zelle,.demo-zelle,.copy-amount,.copy-zelle,.mark-sent){
+ display:block;width:100%;margin:10px auto 4px;box-sizing:border-box;min-height:46px;line-height:1.28;
+ background:#572688;color:#fff;white-space:normal;touch-action:manipulation
+}
+.ticket .cash-note :is(.choose-zelle,.bank-details)[hidden],.ticket .bank-details[hidden]{display:none}
+.ticket .cash-note button:disabled{opacity:.6;cursor:progress}
+.ticket .cash-note bdi{white-space:nowrap;font-variant-numeric:tabular-nums}
+.ticket .bank-details .copy-amount bdi{display:block;font-size:1.55rem}
+.ticket .copy-feedback:not(:empty){padding:6px 0;color:#125436;font:650 16px/1.3 system-ui}
+.ticket .copy-feedback bdi,.ticket .bank-account{-webkit-user-select:all;user-select:all;white-space:normal;overflow-wrap:anywhere}
+.ticket .bank-details .bank-how{margin:8px 0;font-weight:500}
+.ticket .bank-details .copy-zelle{background:white;border:1px solid #7746a1;color:#52277c}
+.ticket .bank-details .mark-sent{background:#164836}
+.ticket .bank-details small{display:block;font:500 15px/1.35 system-ui;color:inherit;margin-top:8px}
+.ticket .bank-qr summary{min-height:44px;box-sizing:border-box;color:#52277c}
+.ticket .bank-details p{color:inherit}
