@@ -493,7 +493,15 @@ async function menu() {
   target.searchParams.set('owner','1');
   if(config.listing&&!config.point?.sample)target.searchParams.set('manage',config.listing);
   businessLink.href=target.href;
-  app.querySelector('.store-footer').append(businessLink);
+  const guestLink=document.createElement('a');
+  guestLink.className='guest-entry';
+  const signIn=new URL('./directory.html',location.href);
+  signIn.searchParams.set('entry','1');signIn.searchParams.set('entryRole','guest');
+  signIn.searchParams.set('lang',guestLanguage.code);
+  if(config.listing)signIn.searchParams.set('listing',config.listing);
+  guestLink.href=signIn.href;
+  guestLink.textContent=({ru:'Профиль гостя',en:'Guest profile',es:'Perfil de cliente'})[guestLanguage.code]||'Perfil de cliente';
+  app.querySelector('.store-footer').append(guestLink,businessLink);
   for (const link of app.querySelectorAll('a[href*="menu-a4.pdf"]')) {
     link.href = guestLanguage.link('./print-live.html' + (config.preview ? '?preview=1' : ''));
   }

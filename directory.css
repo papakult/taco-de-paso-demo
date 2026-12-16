@@ -10,30 +10,63 @@ header{flex-wrap:wrap}
 #entryToggle,#owner{display:inline-flex;align-items:center;min-height:44px;font:650 15px/1.2 system-ui}
 #entryToggle{padding:6px 12px}
 #entryToggle[hidden],#entry [hidden]{display:none}
-#entry{width:min(94%,1400px);margin:14px auto 0;background:#121417;color:#fff;padding:clamp(14px,2vw,28px);border-radius:24px;overflow-wrap:anywhere}
-#entry h2{font:800 clamp(24px,2.7vw,36px)/1.07 system-ui;letter-spacing:-.03em;text-wrap:balance;margin:0 0 16px}
-#entry p{max-width:72ch;line-height:1.45;color:#e3e7e7;margin:8px 0}
-#entry :focus-visible{outline:3px solid #ffdb85;outline-offset:3px}
-.entryChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.entryChoices button{position:relative;text-align:left;padding:20px 34% 20px 16px;min-height:115px;isolation:isolate;overflow:hidden;font-weight:550;line-height:1.25;color:#111617}
-.entryChoices button:before{content:'';position:absolute;inset:0 0 0 65%;z-index:-1;background:center/cover;clip-path:polygon(15% 0,100% 0,100% 100%,0 100%)}
-#ownerStart,#entry #newTruck{background:#ff6b00}
-#guestStart,#entry #openMap,#tasteTags button[aria-pressed=true]{background:#22c55e}
-#ownerStart:before{background-image:url(./assets/truck.jpg)}
-#guestStart:before{background-image:url(./assets/tacos.jpg)}
-.entryChoices strong{display:block;font-size:clamp(18px,2vw,24px);letter-spacing:-.02em;margin-bottom:4px}
-#browseMap,#switchRole{background:transparent;color:#ffdb85;text-decoration:underline;text-underline-offset:4px;padding:8px 0}
-#browseMap{display:block;margin:10px auto -5px}
-#switchRole{margin:-6px 0 8px}
-.entryActions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
-.entryActions a,.entryActions button{display:inline-flex;align-items:center;justify-content:center;text-align:center;gap:6px;border-radius:13px;font:700 16px/1.25 system-ui;background:#faf7ee;color:#121417;min-height:44px;padding:9px 14px}
-.entryActions.optional>*{background:transparent;color:#fff;border:1px solid #74827c;padding:5px 12px}
-#tasteTags button{border-radius:40px;padding:8px 14px}
-#tasteTags [aria-pressed=true]{text-decoration:underline;text-underline-offset:3px;box-shadow:inset 0 0 0 2px #121417,0 0 0 1px #22c55e}
-@media(max-width:680px){
+#entry{
+ --guest:#11523f;--owner:#99401a;--rim:#d9ddcf;
+ width:min(94%,1400px);margin:16px auto 0;color:#113f32;
+ border:1px solid var(--rim);border-radius:24px;
+ background:#fffdf7;overflow-wrap:anywhere;box-shadow:0 6px 24px #253c2510;
+ padding:clamp(14px,2vw,28px)
+}
+#entry h2,#entry h3,.entryChoices strong{font:700 clamp(26px,2.4vw,36px)/1.07 Georgia,serif;letter-spacing:-.03em;text-wrap:balance;margin:0}
+#entry #entryTitle{margin:0 0 16px}
+#entry h3{font-size:clamp(23px,2vw,28px)}
+#entry .signedNick{max-width:100%;font:750 clamp(18px,2vw,25px)/1.2 system-ui;text-wrap:wrap}
+#entry p{max-width:62ch;line-height:1.45;color:#395647;margin:7px 0}
+#entry #entryHint:empty{display:none}
+#entry :focus-visible{outline:3px solid #166dc5;outline-offset:3px}
+#entry svg{flex-shrink:0}
+.entryChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.entryChoices button,.entryHero{display:flex;align-items:center;gap:clamp(12px,1.4vw,22px);min-height:clamp(120px,11vw,168px);padding:0 18px 0 0;overflow:hidden;text-align:left;border-radius:17px;font:500 16px/1.35 system-ui;color:#fff}
+.entryPhoto{width:36%;height:auto;min-height:100%;object-fit:cover;align-self:stretch}
+.entryChoices span{flex:1;min-width:0}
+.entryChoices strong{display:block;font-size:clamp(21px,1.95vw,30px);margin-bottom:6px}
+#ownerStart,#entry #newTruck,#ownerPanel .entryHero{color:#fff;background:var(--owner)}
+#guestStart,#guestPanel .entryHero,#entry #guestRegister,#entry #openMap,#tasteTags button[aria-pressed=true]{color:#fff;background:var(--guest)}
+#browseMap,#switchRole,.entryLink{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;background:transparent;color:inherit;text-decoration:underline;text-underline-offset:4px;padding:8px 0;font-weight:650}
+#browseMap{margin:10px auto -8px}
+#switchRole{margin:-8px 0 8px}
+#entryDetail section{display:grid;align-items:start;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:clamp(16px,2vw,30px)}
+.entryHero{min-height:84px;font-size:inherit}
+.entryHero .entryPhoto{width:32%;max-height:140px}
+#ownerPanel .entryHero{align-self:stretch}
+.entryBody,.entryIntro{min-width:0}
+.entryIntro .entryBody{margin-top:12px}
+#entry .entryBody>p:first-child{margin-top:0}
+.entryActions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.entryActions:last-child{margin-bottom:0}
+.entryActions a,.entryActions button{display:inline-flex;align-items:center;justify-content:center;text-align:center;gap:6px;border-radius:13px;font:700 16px/1.25 system-ui;background:#fff;color:#154738;border:1px solid #acbfb3;min-height:46px;padding:9px 14px}
+#entry .entryActions:not(#tasteTags)>*{flex:1 0 auto;max-width:100%}
+.entryActions.optional{margin-top:4px}
+.entryActions.optional>*{font-size:15px;background:#f6f7ed;border:1px solid var(--rim);padding:6px 10px}
+#tasteTags button{border-radius:40px;padding:8px 14px;min-height:44px}
+#tasteTags [aria-pressed=true]{text-decoration:underline;text-underline-offset:3px}
+@media(hover:hover){
+ #entry button:hover,#entry a:hover{filter:brightness(.93);text-decoration:underline;text-underline-offset:4px}
+}
+@media(max-width:900px){
+ #entryDetail section{grid-template-columns:1fr}
+ .entryChoices button{font-size:15px;gap:10px;padding-right:12px}
+ .entryChoices .entryPhoto{width:32%}
+ .entryTastes{border-top:1px solid var(--rim);padding-top:14px}
+ #entry .entryHero .entryPhoto{width:28%;max-height:108px}
+ #entryDetail{max-width:620px;margin-inline:auto}
+}
+@media(max-width:720px){
+ #entry{margin-top:10px;border-radius:20px}
  .entryChoices{grid-template-columns:1fr;gap:10px}
- .entryChoices button{font-size:15px;min-height:105px;padding:14px 36% 14px 12px}
- .entryActions:not(#tasteTags)>*{flex:1 1 124px;padding-inline:8px}
+ .entryChoices button{min-height:105px;border-radius:14px}
+ .entryChoices .entryPhoto{width:33%;max-height:132px}
+ .entryActions a,.entryActions button{padding-inline:10px}
  #entryToggle,#owner{font-size:14px}
  #entryToggle{padding:7px}
 }
@@ -42,10 +75,15 @@ header{flex-wrap:wrap}
  #logo{width:calc(100% - 85px);font-size:22px}
  #language{order:0}
  #owner,#entryToggle{order:1;flex:1;justify-content:center;font-size:15px}
+ .entryChoices button{padding-right:9px;gap:8px;line-height:1.3}
+ #entry .entryHero .entryPhoto{max-height:86px}
 }
-
 #logo small{display:block;font:650 12px/1.1 system-ui;letter-spacing:.035em}
 #owner{gap:.35rem}
 .controls:has(#cityFilter){flex-wrap:wrap}
 .controls #cityFilter{width:100%;flex:1 0 100%;max-width:100%}
 .menu-code{display:block;overflow-wrap:anywhere}
+
+#entry .entryHero .entryPhoto.profilePicture{flex:none;width:62px;height:62px;min-height:0;align-self:center;border-radius:50%;margin:12px 0 12px 12px;background:#fff7d9;object-fit:cover}
+#entry .entryHero .entryPhoto.limePicture{object-position:120px 120px;border:5px solid #88b548;background:repeating-conic-gradient(#fff7ce 0deg 4deg,#dbea96 4deg 45deg)}
+#entry #switchGuest[hidden]{display:none}

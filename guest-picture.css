@@ -1,0 +1,153 @@
+.fts-picture {
+  --picture-green: #17573e;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  color: #153728;
+  overflow-wrap: anywhere;
+}
+.fts-picture *, .fts-picture *::after { box-sizing: border-box; }
+.fts-picture h1 {
+  font: inherit;
+  margin: 0;
+  font-size: clamp(1.35rem, 6vw, 1.65rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -.025em;
+  outline: none;
+}
+.fts-picture .fts-picture-preview {
+  width: 90px;
+  width: clamp(84px, 13svh, 112px);
+  aspect-ratio: 1;
+  margin-top: 3px;
+  border: 3px solid #fffaf1;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #dca642;
+}
+.fts-picture .fts-picture-name {
+  font-size: 1.05rem;
+  line-height: 1.2;
+  font-weight: 750;
+  max-width: 100%;
+}
+.fts-picture button {
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: normal;
+  min-height: 46px;
+  min-width: 0;
+  width: 100%;
+  padding: 9px;
+  margin: 0;
+  color: var(--picture-green);
+  background: transparent;
+  border: none;
+  border-radius: 14px;
+  box-shadow: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.fts-picture button:disabled { cursor: wait; opacity: .7; }
+.fts-picture button:focus-visible { outline: 3px solid #623598; outline-offset: 3px; }
+.fts-picture .fts-picture-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(46px, 64px));
+  gap: clamp(6px, 2.3vw, 14px);
+  justify-content: center;
+  width: 100%;
+}
+.fts-picture .fts-picture-options button {
+  position: relative;
+  padding: 3px;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  aspect-ratio: 1;
+}
+.fts-picture .fts-picture-options button[aria-pressed=true] {
+  border-color: var(--picture-green);
+}
+.fts-picture .fts-picture-options button[aria-pressed=true]::after {
+  content: "";
+  position: absolute;
+  right: -2px;
+  bottom: -1px;
+  width: 19px;
+  height: 19px;
+  border: 2px solid #fffaf1;
+  border-radius: 50%;
+  background: var(--picture-green) center / 12px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m2 8 4 4 8-8' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.fts-picture .fts-picture-options :is(img,svg),
+.fts-picture .fts-picture-preview :is(img,svg) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  background-color: #f0e2d0;
+}
+.fts-picture :is([data-avatar=purple],[data-kind=purple]) img {
+  background-color: #eee3fc;
+  padding: 5%;
+  object-fit: contain;
+}
+.fts-picture .fts-picture-options svg, .fts-picture .fts-picture-preview svg {
+  background-color: #e6f0bc;
+}
+.fts-picture .fts-picture-inputs {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+.fts-picture .fts-picture-inputs button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: auto;
+  flex: 1 1 auto;
+  border: 1px solid #80a58f;
+  font-size: .95rem;
+  padding: 8px 5px;
+}
+.fts-picture .fts-picture-inputs svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+.fts-picture .fts-picture-inputs [hidden] { display: none; }
+.fts-picture .fts-picture-info, .fts-picture .fts-picture-status {
+  font-size: .94rem;
+  line-height: 1.35;
+  color: #425c50;
+  margin: 0;
+  max-width: 38ch;
+}
+.fts-picture .fts-picture-status:empty { display: none; }
+.fts-picture .fts-picture-status { color: #9c2c1f; font-weight: 650; }
+.fts-picture button.fts-picture-save {
+  min-height: 50px;
+  color: #fff;
+  background: var(--picture-green);
+}
+.fts-picture button.fts-picture-skip { margin-top: -6px; }
+@media (hover: hover) and (pointer: fine) {
+  .fts-picture .fts-picture-inputs button.fts-picture-camera { display: none; }
+  .fts-picture button:not(:disabled):hover { background-color: #e4efdf; }
+  .fts-picture button.fts-picture-save:not(:disabled):hover { background-color: #10432f; }
+}
+@media (max-height: 650px) {
+  .fts-picture { gap: 7px; }
+  .fts-picture .fts-picture-preview { width: 76px; }
+  .fts-picture .fts-picture-options { grid-template-columns: repeat(4, minmax(46px, 56px)); }
+}

@@ -9,13 +9,12 @@ window.nearbyDeals?.($('#nearby'),lang);
 document.title='Food Truck Stop | FTS Map';
 $('h1').textContent=x('¿Dónde comemos?','Where to eat?','Где поедим?');
 $('#logo').href='./?lang='+lang;
-$('#owner').href=root+'/studio/?owner=1&lang='+lang;
+$('#owner').href=root+'/studio/?owner=1&lang='+lang+'&intent=login';
 $('#owner').textContent=x('Dueño','Owner','Владельцу');
 $('#owner').insertAdjacentHTML('afterbegin','<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M10 15a6.4 6.4 0 1 1 4 3l-2 2H9v2H3v-4z"/><circle cx="16" cy="8" r="1"/></svg>');
 const cityFilter=$('#cityFilter');
 cityFilter.setAttribute('aria-label',x('Ciudad','City','Город'));
 $('#language').value=lang;
-$('#language').onchange=e=>{params.set('lang',e.target.value);location.search=params.toString()};
 const q=$('#q'),near=$('#near'),kind=$('#kind'),notice=$('#notice'),list=$('#cards');
 q.placeholder=x('Nombre, zona o número','Name, area or number','Название, район, номер');
 q.setAttribute('aria-label',q.placeholder);
@@ -45,7 +44,8 @@ for(const [field,label,choices] of [[budget,x('Precio','Price','Цена до'),
  field.add(new Option(label,''));
  for(const c of choices)field.add(new Option(x('Hasta ','Up to ','До ')+c,c.replace(/[^0-9]/g,'')));
 }
-const entry=window.ftsEntry?.({root,lang,x,params,refresh:()=>render()});
+const entry=window.ftsEntry?.({root,lang,x,params,confirmSwitch,refresh:()=>render()});
+$('#language').onchange=e=>{entry?.preserveRole?.();params.set('lang',e.target.value);location.search=params.toString()};
 const markers=new Map();
 const fallback=()=>$('#fallback').textContent=x('Mapa no disponible. Usa la lista.','Map unavailable. Use the list.','Карта недоступна. Выберите точку в списке.');
 if(window.L){
@@ -61,13 +61,13 @@ function distance(a){
  const k=Math.PI/180;
  return 7918*Math.asin(Math.min(1,Math.sqrt(Math.sin((coords.latitude-a.lat)*k/2)**2+Math.cos(coords.latitude*k)*Math.cos(a.lat*k)*Math.sin((coords.longitude-a.lng)*k/2)**2)));
 }
-function select(a,fromPin){
+function select(a,fromPin,reveal=true){
  document.querySelectorAll('.selected,.pin.current').forEach(el=>el.classList.remove('selected','current'));
  const card=$('#p'+a.number);card.classList.add('selected');
  const marker=markers.get(a.id);
  marker?.getElement()?.classList.add('current');
  if(fromPin)card.scrollIntoView({block:'nearest'});
- else if(map&&!a.previewOnly){map.setView([a.lat,a.lng],16);$('#map').scrollIntoView({block:'nearest'})}
+ else if(map&&!a.previewOnly){map.setView([a.lat,a.lng],16);if(reveal)$('#map').scrollIntoView({block:'nearest'})}
 }
 function confirmSwitch(a){return e=>{
    try{
@@ -218,7 +218,7 @@ async function load(refresh=false){
   notice.textContent='';render(refresh);
   if(refresh)return;
   const active=stores.find(a=>a.id===params.get('listing'));
-  if(active&&markers.has(active.id))select(active,false);
+  if(active&&markers.has(active.id))select(active,false,$('#entry').hidden);
  }catch{if(refresh)return;failed=true;notice.textContent=x('No se pudo cargar la lista.','Could not load places.','Не удалось загрузить точки.');const btn=document.createElement('button');btn.textContent=x('Reintentar','Retry','Повторить');btn.onclick=()=>location.reload();notice.append(btn)}finally{loadingList=false}
 }
 setInterval(()=>load(true),30000);

@@ -982,3 +982,6 @@ dialog.nutrition-panel::backdrop{background:rgba(6,13,16,.91);-webkit-backdrop-f
  .store:not(.compact) .menu-grid:not(.quick-list) .dish .dish-topline h3{font-size:1.04rem;line-height:1.18}
 }
 .store .filter-row,.store .plate-promo,#app .pickup-actions{scroll-margin-block:4.7rem 7rem}
+
+.store .store-footer:has(.guest-entry){flex-wrap:wrap}
+.store .store-footer a.guest-entry{display:inline-flex;align-items:center;justify-content:center;min-height:46px;max-width:100%;padding:.55rem .65rem;font:600 1rem/1.3 system-ui,sans-serif;overflow-wrap:anywhere}
