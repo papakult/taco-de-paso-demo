@@ -17,9 +17,9 @@ function buildQr(address) {
   return {code, image:'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(code.createSvgTag(3,12))};
 }
 
-export async function mountPackagingOrder(root, {brand,logo,menuUrl,draft}, escape) {
+export async function mountPackagingOrder(root, {brand,logo,menuUrl,draft,cuisine='Mexican Food'}, escape) {
   try {
-    const defaults = {business:brand, cuisine:'Mexican Food', ad:'¿Se te antojaron más tacos?'};
+    const defaults = {business:brand, cuisine, ad:({en:'Order again',ru:'Заказать ещё',es:'Pide otra vez'})[document.documentElement.lang.slice(0,2)]||'Pide otra vez'};
     const textField = (name, label, limit) => `<label>${t(label)}
       <input name="${name}" value="${escape(defaults[name])}" maxlength="${limit}" aria-describedby="ware-help-${name}"${name==='cuisine'?' list="ware-cuisines"':''}>
       <small class="ware-hint" id="ware-help-${name}">${escape(t('Ejemplo: {value}',{value:defaults[name]}))}</small>

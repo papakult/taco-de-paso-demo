@@ -1,6 +1,6 @@
 import {language,t} from './i18n.js?v=20';
 const base = '../assets/packaging/';
-const menuQr = '../qr.svg?v=14';
+const defaultQr = '../qr.svg?v=14';
 const frames = [
   ['the-plate', 'Terminó sus tacos. El plato quedó en el carro.'],
   ['the-memory', 'Va a tirar el plato y se acuerda del sabor.'],
@@ -19,7 +19,7 @@ export function packagingTeaser(step) {
   </aside>`;
 }
 
-export function packagingView({brand, logo, menuUrl}, escape) {
+export function packagingView({brand, logo, menuUrl,menuQr=defaultQr}, escape) {
   return `<section lang="${language()==='es'?'es-US':language()}" class="packaging-view" aria-labelledby="packaging-title">
     <h1 id="packaging-title" tabindex="-1">${t("Platos con tu marca")}</h1>
     <p class="packaging-intro">${t("Una forma de que quien te compra por primera vez recuerde tu nombre y encuentre tu menú.")}</p>

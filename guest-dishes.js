@@ -62,7 +62,7 @@ tacos|Tacos al Pastor|Three tacos with pineapple, onion and cilantro.|Три т�
 asada|Carne Asada Tacos|Grilled beef, onion, cilantro and red salsa.|Говядина на гриле, лук, кинза и красная сальса.|烤牛肉、洋葱、香菜和红莎莎酱。|구운 소고기, 양파, 고수, 레드 살사가 들어갑니다.
 pollo|Chicken Tacos|Griddled chicken with green salsa, onion and cilantro.|Курица на гриле с зелёной сальсой, луком и кинзой.|铁板鸡肉配青莎莎酱、洋葱和香菜。|철판에 구운 닭고기에 그린 살사, 양파, 고수를 넣었습니다.
 hongos|Mushroom Tacos|Sautéed mushrooms with onion, cilantro and green salsa.|Обжаренные грибы с луком, кинзой и зелёной сальсой.|炒蘑菇配洋葱、香菜和青莎莎酱。|볶은 버섯에 양파, 고수, 그린 살사를 넣었습니다.
-birria|Birria Quesadilla|Griddled tortilla, melted cheese and a small cup of consommé.|Поджаренная лепёшка, расплавленный сыр и чашка бульона.|煎烤饼夹融化芝士，配一小杯清汤。|노릇하게 구운 토르티야에 녹인 치즈를 넣고 작은 국물 컵을 곁들입니다.
+birria|Birria Quesadilla with Broth|Griddled tortilla, melted cheese and a small cup of consommé.|Поджаренная лепёшка, расплавленный сыр и чашка бульона.|煎烤饼夹融化芝士，配一小杯清汤。|노릇하게 구운 토르티야에 녹인 치즈를 넣고 작은 국물 컵을 곁들입니다.
 queso|Cheese Quesadilla|Griddled flour tortilla with Oaxaca cheese.|Поджаренная пшеничная лепёшка с сыром Оахака.|煎烤面粉饼夹瓦哈卡芝士。|밀가루 토르티야에 오아하카 치즈를 넣어 구웠습니다.
 burrito|Carne Asada Burrito|Grilled beef, rice and beans in a flour tortilla.|Говядина на гриле, рис и фасоль в пшеничной лепёшке.|面粉饼卷烤牛肉、米饭和豆子。|밀가루 토르티야에 구운 소고기, 밥, 콩을 넣었습니다.
 elote|Esquites|Corn in a cup with cotija, chile, mayonnaise and lime.|Кукуруза в стакане с сыром котиха, чили, майонезом и лаймом.|杯装玉米配科蒂哈芝士、辣椒、蛋黄酱和青柠。|컵에 담은 옥수수에 코티하 치즈, 칠리, 마요네즈, 라임을 넣었습니다.
