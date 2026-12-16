@@ -1,7 +1,14 @@
 name: Check closing discounts
 on:
   schedule:
-    - cron: '2-57/5 * * * *'
+    - cron: '2,7,12,17,22,27,32,37,42,47,52,57 * * * *'
+  # Recheck pending alerts on delivery code releases as well as on the clock.
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/nearby-deals.yml'
+      - 'notify-sw.js'
+      - 'deal-alerts.js'
   workflow_dispatch:
 permissions: {}
 concurrency:
@@ -15,7 +22,7 @@ jobs:
       - name: Check active offers on the menu server
         run: |
           set -euo pipefail
-          curl --silent --show-error --fail --proto '=https' --max-time 35 --retry 1 \
+          curl --silent --show-error --fail --proto '=https' --max-time 30 --retry 2 --retry-delay 4 --retry-connrefused \
             -H 'Content-Type: application/json' --data '{}' \
             https://taco-de-paso-menu-owner.zanystarling6.chatgpt.site/api/deals/tick \
             | jq -e '.ok == true' > /dev/null

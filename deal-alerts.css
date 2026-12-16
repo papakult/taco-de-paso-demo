@@ -16,7 +16,7 @@
 .near-offers select,.near-offers .near-off{color:#154137;background:white;border:1px solid #a9bfab}
 .near-offers .near-choices select{font-size:1rem;appearance:none;padding-right:25px;background-image:linear-gradient(45deg,transparent 50%,#154137 50%),linear-gradient(135deg,#154137 50%,transparent 50%);background-position:calc(100% - 15px) 52%,calc(100% - 10px) 52%;background-repeat:no-repeat;background-size:5px 5px}
 .near-offers button.near-off{margin-top:10px;width:100%}
-.near-offers [hidden],.near-offers p:empty{display:none}
+.near-offers .near-choices[hidden],.near-offers [hidden],.near-offers p:empty{display:none}
 .near-offers p[role]:not(:empty){margin-top:10px}
 .near-offers p[role=alert]{color:#8f340f}
 @media(max-width:350px){.near-offers .near-choices{display:grid;grid-template-columns:100%}.near-offers .near-choices label{display:flex;align-items:center;justify-content:space-between}.near-offers .near-choices select{width:55%}}
