@@ -1,14 +1,7 @@
-name: Check closing discounts
+name: Backup closing discount check
 on:
   schedule:
     - cron: '2,7,12,17,22,27,32,37,42,47,52,57 * * * *'
-  # Recheck pending alerts on delivery code releases as well as on the clock.
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/nearby-deals.yml'
-      - 'notify-sw.js'
-      - 'deal-alerts.js'
   workflow_dispatch:
 permissions: {}
 concurrency:
@@ -17,21 +10,14 @@ concurrency:
 jobs:
   dispatch:
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 3
     steps:
-      - name: Check active offers on the menu server
+      - name: Wake the same queue if the primary clock missed a minute
         run: |
           set -euo pipefail
-          # No busy polling. Stop immediately unless a near-term wake was requested.
-          # Recheck at the actual start, even if a subsequent cron job is late.
-          stop=$((SECONDS + 905))
-          for attempt in {1..16}; do
-            delay=$(curl --silent --show-error --fail --proto '=https' --max-time 30 --retry 2 --retry-delay 4 --retry-connrefused \
-              -H 'Content-Type: application/json' --data '{}' \
-              https://taco-de-paso-menu-owner.zanystarling6.chatgpt.site/api/deals/tick \
-              | jq -er 'if .ok == true then (.checkIn // 0) else error("check failed") end')
-            [[ "$delay" =~ ^(0|[1-9][0-9]{0,2})$ ]] || exit 1
-            if ((delay == 0 || SECONDS + delay > stop)); then break; fi
-            echo "Waiting for next dispatch window"
-            sleep "$delay"
-          done
+          # Let the minute trigger go first. Both clocks share the server's UTC minute lock.
+          sleep 20
+          curl --silent --show-error --fail --proto '=https' --max-time 30 --retry 2 --retry-delay 4 --retry-connrefused \
+            -H 'Content-Type: application/json' -H 'X-Deal-Clock: github-backup' --data '{}' \
+            https://taco-de-paso-menu-owner.zanystarling6.chatgpt.site/api/deals/tick \
+            | jq -e '.ok == true' > /dev/null

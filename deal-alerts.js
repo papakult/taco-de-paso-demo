@@ -2,6 +2,7 @@
 window.nearbyDeals=(()=>{
  const base=new URL('./',document.currentScript.src),server=location.hostname==='papakult.github.io'?'https://taco-de-paso-menu-owner.zanystarling6.chatgpt.site':location.origin;
  const deviceKey='offers:'+base.pathname,storageKey=deviceKey+':last';
+ const checkByClock=new URLSearchParams(location.search).get('clock')==='1';
  const onPhone=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
  const install=onPhone&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches;
  const supported=isSecureContext&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
@@ -84,10 +85,15 @@ window.nearbyDeals=(()=>{
      info.textContent=t('Conectando. Mantén abierta esta página.','Connecting. Keep this page open.','Подключаю уведомления. Оставьте страницу открытой.');
      const subscription=await Promise.race([channel(),new Promise((_,fail)=>setTimeout(()=>fail(Error('timeout')),75000))]);
      if(action==='check'){
-      const result=await request('check',{lang,subscription:subscription.toJSON()});
+      const result=await request('check',{lang,subscription:subscription.toJSON(),...(checkByClock?{mode:'schedule'}:{})});
       notice.textContent=result.fast?
        t('Listo. Cierra la app y bloquea la pantalla. Enviaremos los dos avisos en 15 segundos.','Ready. Close the app and lock the screen. We’ll send both alerts in 15 seconds.','Готово. Закройте приложение и заблокируйте экран. Отправим оба уведомления через 15 секунд.'):
        t('Cierra la app. Los avisos se enviarán en la próxima revisión.','Close the app. Both alerts are queued for the next check.','Закройте приложение. Оба уведомления уйдут при следующей проверке.');
+      if(!result.fast&&Number.isSafeInteger(result.due)){
+       const fmt=new Intl.DateTimeFormat(lang,{hour:'2-digit',minute:'2-digit'});
+       const from=result.due*1000;
+       notice.textContent+=' '+fmt.format(from)+' – '+fmt.format(from+60000);
+      }
       notice.scrollIntoView({block:'nearest'});
       return;
      }
