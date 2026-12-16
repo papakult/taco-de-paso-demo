@@ -14,82 +14,39 @@ function setupGuestRadio(app) {
   const status = app.querySelector('#guest-radio-status');
   const stationName = app.querySelector('#guest-radio-name');
   const tools = button.closest('.guest-radio-tools');
-  const lang = guestLanguage.code;
-  const labels = ({
-    en:['Music','Live radio','On demand','Live','Seek','History of the US'],
-    ru:['Музыка','Радиоэфир','Записи','В эфире','Перемотка','История США'],
-    zh:['音乐','电台','点播','直播','进度','美国历史'],
-    ko:['음악','라디오','다시 듣기','생방송','재생 위치','미국 역사']
-  })[lang] || ['Música','Radio en vivo','A la carta','EN VIVO','Avance','Historia de EE. UU.'];
-  const [music,prev,next]=({
-    ru:['Эфир и записи','Предыдущая запись','Следующая запись'],
-    en:['Live & recordings','Previous recording','Next recording'],
-    es:['Radio y grabaciones','Grabación anterior','Siguiente grabación'],
-    zh:['直播与录音','上一段录音','下一段录音'],ko:['생방송 및 녹음','이전 녹음','다음 녹음']
-  })[lang] || ['Radio y grabaciones','Grabación anterior','Siguiente grabación'];
-  labels[0]=music;
-  if(lang==='es') labels[2]='Grabaciones';
-  const arrows=[...tools.querySelectorAll('.guest-radio-step')];
-  const stationLabels=arrows.map(b=>b.getAttribute('aria-label'));
   for(const b of app.querySelectorAll('.guest-radio-step,button[data-cover]')){
     const two=b.classList.contains('guest-radio-step');
     const forward=b.id==='guest-radio-next'||b.dataset.cover==='1';
     const path=two?'M11 6l-6 6 6 6 M19 6l-6 6 6 6':'M15 6l-6 6 6 6';
     b.innerHTML='<svg class="step-mark" aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'" transform="'+(forward?'rotate(180 12 12)':'rotate(0)')+'"/></svg>';
   }
-  const library = [
-    ['Patio al sol','./assets/music/patio-1.mp3','./assets/asada.jpg'],
-    ['Después del cierre','./assets/music/patio-2.mp3','./assets/birria.jpg']
-  ];
-  const details = document.createElement('details');
-  details.className = 'music-library';
-  details.innerHTML = `<summary aria-label="${labels[0]}" title="${labels[0]}"></summary><div class="music-options"><button type="button" data-mode="live">${labels[1]}</button><strong>${labels[2]}</strong>${library.map(([title,,art],i)=>`<button type="button" data-track="${i}"><img src="${art}" alt="">${title} · Demo</button>`).join('')}<label hidden>${labels[4]} <input type="range" min="0" max="100" value="0" step=".1"></label></div>`;
-  const summary=details.querySelector('summary');
-  summary.append(stationName);
-  tools.append(details);
-  details.addEventListener('keydown',e=>{if(e.key==='Escape'&&details.open){e.preventDefault();details.open=false;summary.focus()}});
-  document.addEventListener('pointerdown',e=>{if(details.open&&!tools.contains(e.target))details.open=false});
-
-  const seek = details.querySelector('input');
-  const live = document.createElement('small');
-  live.textContent=labels[3]; live.hidden=true; details.before(live);
-  let station=0,track=0,mode='live',requested=false,generation=0;
-  function updateLabel(){
-    arrows.forEach((b,i)=>{b.title=mode==='live'?stationLabels[i]:[prev,next][i];b.setAttribute('aria-label',b.title)});
-    button.setAttribute('aria-label',mode==='live'?labels[1]:labels[2]);
-    stationName.textContent=mode==='live'?guestStations[station][0]:library[track][0];
-    summary.setAttribute('aria-label',stationName.textContent+' · '+labels[0]);
-    seek.parentElement.hidden=mode==='live';
-    tools.querySelectorAll('[data-mode],[data-track]').forEach(b=>b.setAttribute('aria-pressed',String(mode==='live'?b.hasAttribute('data-mode'):b.dataset.track===String(track))));
+  let station=0,requested=false,generation=0;
+  function updateLabel(){stationName.textContent=guestStations[station][0]}
+  function stop(){
+    ++generation;requested=false;button.setAttribute('aria-pressed','false');
+    player.pause();player.removeAttribute('src');player.load();
   }
-  function stop(reset=false){
-    ++generation;requested=false;live.hidden=true;button.setAttribute('aria-pressed','false');player.pause();
-    if(reset||mode==='live'){player.removeAttribute('src');player.load();seek.value=0}
-  }
-  function fail(){stop(true);status.hidden=false;status.textContent=guestLanguage.tr('La radio no está disponible. Toca para volver a intentar.')}
+  function fail(){stop();status.hidden=false;status.textContent=guestLanguage.tr('La radio no está disponible. Toca para volver a intentar.')}
   async function play(){
     status.hidden=true;const id=++generation;requested=true;
-    const src = mode==='live'?guestStations[station][1]:library[track][1];
+    const src = guestStations[station][1];
     if(player.getAttribute('src')!==src)player.src=src;
     button.setAttribute('aria-pressed','true');
     try{await player.play()}catch{if(id===generation)fail()}
   }
-  function select(next,i,resume){stop(true);mode=next;if(next==='live')station=i;else track=i;status.hidden=true;updateLabel();if(resume)play()}
-  function step(n){const list=mode==='live'?guestStations:library;select(mode,((mode==='live'?station:track)+n+list.length)%list.length,requested)}
-  details.addEventListener('click',e=>{
-    const b=e.target.closest('button');if(!b)return;
-    if(b.dataset.mode)select('live',station,true);else select('record',Number(b.dataset.track),true);
-  });
-  seek.oninput=()=>{if(mode==='record'&&Number.isFinite(player.duration))player.currentTime=player.duration*Number(seek.value)/100};
-  player.ontimeupdate=()=>{if(mode==='record'&&player.duration)seek.value=100*player.currentTime/player.duration};
-  player.onplaying=()=>{live.hidden=mode!=='live'||!requested};
-  player.onwaiting=player.onpause=()=>{live.hidden=true};
+  function step(n){
+    const resume=requested;
+    if(resume)stop();
+    station=(station+n+guestStations.length)%guestStations.length;
+    status.hidden=true;updateLabel();
+    if(resume)play();
+  }
   player.onerror=()=>{if(requested&&player.error)fail()};
-  player.onended=()=>{if(mode==='record')stop(true);else if(requested)fail()};
+  player.onended=()=>{if(requested)fail()};
   button.onclick=()=>requested?stop():play();
   app.querySelector('#guest-radio-prev').onclick=()=>step(-1);
   app.querySelector('#guest-radio-next').onclick=()=>step(1);
-  window.addEventListener('pagehide',()=>stop(true));updateLabel();
+  window.addEventListener('pagehide',()=>stop());updateLabel();
 }
 
 // Keep the guest menu document and its audio alive while showing related pages.
@@ -116,7 +73,7 @@ function setupGuestViews(app) {
     const next = history.state?.guestMenuView;
     if (next === active) return;
     active = next;
-    radioTools.querySelector('.music-library').open=false;
+
     panel.dataset.view=next||'';
     document.getElementById('guest-print-root')?.remove();
     document.getElementById('guest-print-styles')?.remove();
