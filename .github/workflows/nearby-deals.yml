@@ -17,12 +17,21 @@ concurrency:
 jobs:
   dispatch:
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 18
     steps:
       - name: Check active offers on the menu server
         run: |
           set -euo pipefail
-          curl --silent --show-error --fail --proto '=https' --max-time 30 --retry 2 --retry-delay 4 --retry-connrefused \
-            -H 'Content-Type: application/json' --data '{}' \
-            https://taco-de-paso-menu-owner.zanystarling6.chatgpt.site/api/deals/tick \
-            | jq -e '.ok == true' > /dev/null
+          # No busy polling. Stop immediately unless a near-term wake was requested.
+          # Recheck at the actual start, even if a subsequent cron job is late.
+          stop=$((SECONDS + 905))
+          for attempt in {1..16}; do
+            delay=$(curl --silent --show-error --fail --proto '=https' --max-time 30 --retry 2 --retry-delay 4 --retry-connrefused \
+              -H 'Content-Type: application/json' --data '{}' \
+              https://taco-de-paso-menu-owner.zanystarling6.chatgpt.site/api/deals/tick \
+              | jq -er 'if .ok == true then (.checkIn // 0) else error("check failed") end')
+            [[ "$delay" =~ ^(0|[1-9][0-9]{0,2})$ ]] || exit 1
+            if ((delay == 0 || SECONDS + delay > stop)); then break; fi
+            echo "Waiting for next dispatch window"
+            sleep "$delay"
+          done
