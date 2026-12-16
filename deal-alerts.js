@@ -74,10 +74,21 @@ window.nearbyDeals=(()=>{
      device();
      if(Notification.permission!=='granted'&&await Notification.requestPermission()!=='granted')throw Error('permission');
      const pos=await currentPosition();
-     const subscription=await Promise.race([channel(),new Promise((_,fail)=>setTimeout(()=>fail(Error('timeout')),25000))]);
+     info.textContent=t('Conectando. Mantén abierta esta página.','Connecting. Keep this page open.','Подключаю уведомления. Оставьте страницу открытой.');
+     const subscription=await Promise.race([channel(),new Promise((_,fail)=>setTimeout(()=>fail(Error('timeout')),75000))]);
      args={lat:pos.latitude,lng:pos.longitude,radius:+select.value,lang,subscription:subscription.toJSON()};
     }
     state=await request(action,args);
+    if(action==='enable'&&state.matches){
+     // A provider can immediately retire a stale browser endpoint during the first delivery.
+     await new Promise(resolve=>setTimeout(resolve,2500));
+     const verified=await request('status').catch(()=>null);
+     if(verified&&!verified.enabled){
+      state={};localStorage.removeItem(storageKey);
+      message.textContent=t('La suscripción venció. Inténtalo otra vez.','Subscription expired. Please retry.','Подписка истекла. Включите уведомления еще раз.');
+      return;
+     }
+    }
     if(state.radius)select.value=String(state.radius);
     if(state.enabled)localStorage.setItem(storageKey,JSON.stringify(state));else localStorage.removeItem(storageKey);
     if(action==='off')message.textContent=t('Avisos de ofertas desactivados.','Deal alerts are off.','Уведомления о скидках отключены.');
