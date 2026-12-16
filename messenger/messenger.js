@@ -231,14 +231,78 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet){e.preventDef
 let channelLabels,feedNames;function channelLanguage(){channelLabels=lang==='ru'?['Объявления','Дегустации','Соседи по бизнесу','Ответить','Закрыть','Отправить','Здесь пока нет сообщений','Предыдущие','Написать заведению','В ответ на','Читать','Отмена']:lang==='en'?['News','Tastings','Local businesses','Reply','Close','Send','No posts yet','Earlier posts','Chat with the restaurant','Reply to','Read','Cancel']:['Novedades','Degustaciones','Negocios vecinos','Responder','Cerrar','Enviar','Todavía no hay mensajes','Ver anteriores','Chat con el negocio','Respuesta a','Leer','Cancelar'];
 feedNames={club:clubText('Comentarios','Comments','Обсуждение'),news:channelLabels[0],tastings:channelLabels[1],business:channelLabels[2]}}
 channelLanguage();
+let latestOffer=null,offerExpiry=0,offerCheck=0;
+function offerLabel(){
+ return latestOffer?.listing===listing&&Date.now()<offerExpiry?'−'+latestOffer.percent+'%':'';
+}
+function displayOfferBadge(offer){
+ latestOffer=offer?.listing===listing?offer:null;
+ offerExpiry=Date.now()+(latestOffer?.seconds||0)*1000;
+ clearTimeout(offerCheck);
+ const paint=()=>{const el=document.querySelector('[data-news-offer]');if(el)el.textContent=offerLabel()};
+ paint();
+ if(latestOffer)offerCheck=setTimeout(paint,latestOffer.seconds*1000+50);
+}
+function attachNewsOffer(dialog){
+ const box=document.createElement('section'),posts=dialog.querySelector('[data-posts]');
+ box.className='news-special';box.hidden=true;
+ dialog.querySelector('[data-older]').before(box);
+ let until=0,key='',clock;
+ function clear(){
+  key='';box.hidden=true;box.replaceChildren();clock=null;
+  posts.hidden=false;
+ }
+ function tick(){
+  if(!clock)return;
+  const left=Math.max(0,Math.ceil((until-Date.now())/1000));
+  if(!left){clear();displayOfferBadge(null);return}
+  clock.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+ }
+ const timer=setInterval(tick,1000);
+ dialog.addEventListener('close',()=>clearInterval(timer),{once:true});
+ box.addEventListener('click',e=>{
+  const link=e.target.closest('a[data-menu-dish]');
+  if(!link)return;
+  if(Date.now()>=until){e.preventDefault();tick();return}
+  if(window.parent!==window&&location.origin===new URL(MENU).origin){
+   e.preventDefault();window.parent.postMessage({type:'naproboo-close',dish:link.dataset.menuDish},location.origin);
+  }
+ });
+ return (offer,empty)=>{
+  displayOfferBadge(offer);
+  if(!offer||offer.listing!==listing||!offer.items?.length||!(offer.seconds>0)){clear();return}
+  until=Date.now()+offer.seconds*1000;
+  const signature=JSON.stringify([lang,offer.revision,offer.items,offer.end]);
+  if(signature!==key){
+   const keep=box.querySelector('details')?.open;
+   key=signature;
+   const dollars=n=>'$'+(n/100).toFixed(2);
+   const item=d=>{
+    const picture=dishes.find(row=>row.id===d.id)?.photo;
+    return '<a data-menu-dish="'+esc(d.id)+'" target="_top" href="'+esc(menuLink(d.id))+'">'+
+     (picture?'<img alt="" loading="lazy" src="'+esc(picture)+'">':'')+
+     '<span><strong>'+esc(d.name)+'</strong><span><del>'+dollars(d.original)+'</del> <b>'+dollars(d.price)+'</b></span></span>'+
+     '<i aria-hidden="true">›</i></a>';
+   };
+   const rows=offer.items;
+   const more=rows.length>3?'<details '+(keep?'open':'')+'><summary>'+clubText('Ver más','Show more','Еще блюда')+' ('+(rows.length-3)+')</summary>'+rows.slice(3).map(item).join('')+'</details>':'';
+   box.innerHTML='<div class="special-bar"><strong>−'+offer.percent+'%</strong><span>'+clubText('Hasta las ','Until ','До ')+esc(offer.end)+' · '+esc((offer.zone||'').split('/').pop().replaceAll('_',' '))+'</span><time role="timer"></time></div>'+
+    '<h3>'+clubText('Antes del cierre','Closing special','Перед закрытием')+'</h3>'+
+    '<p>'+esc(placeName())+' · '+clubText('Toca un platillo para verlo en el menú.','Tap a dish to see it on the menu.','Нажмите на блюдо, чтобы открыть его в меню.')+'</p>'+
+    rows.slice(0,3).map(item).join('')+more;
+   clock=box.querySelector('time');
+  }
+  posts.hidden=empty;box.hidden=false;tick();
+ };
+}
 let communityCounts={news:0,tastings:0};
 function communityLinks(){channelLanguage();
- return '<section class="community-links">'+Object.keys(feedNames).filter(ch=>ch!=='business'||(user.owner&&!desk)||Object.hasOwn(communityCounts,ch)).map(ch=>'<button type="button" class="secondary" data-channel="'+ch+'">'+feedNames[ch]+' <b data-feed-count="'+ch+'">'+(communityCounts[ch]||'')+'</b></button>').join('')+(!user.owner?'<button type="button" class="secondary" data-place="'+esc(place)+'">'+esc(channelLabels[8])+'</button>':'')+'</section>';
+ return '<section class="community-links">'+Object.keys(feedNames).filter(ch=>ch!=='business'||(user.owner&&!desk)||Object.hasOwn(communityCounts,ch)).map(ch=>'<button type="button" class="secondary" data-channel="'+ch+'">'+feedNames[ch]+(ch==='news'?' <span data-news-offer>'+offerLabel()+'</span>':'')+' <b data-feed-count="'+ch+'">'+(communityCounts[ch]||'')+'</b></button>').join('')+(!user.owner?'<button type="button" class="secondary" data-place="'+esc(place)+'">'+esc(channelLabels[8])+'</button>':'')+'</section>';
 }
 async function refreshCommunity(){
  if(!user||document.hidden)return;
  const me=user.id;
- try{const result=await api('/community');if(user?.id!==me)return;communityCounts=result.counts;
+ try{const result=await api('/community');if(user?.id!==me)return;communityCounts=result.counts;displayOfferBadge(result.offer);
  const links=document.querySelector('.community-links');if(links&&!links.querySelector('button[data-channel=business]')&&Object.hasOwn(communityCounts,'business'))links.outerHTML=communityLinks();
  for(const el of document.querySelectorAll('[data-feed-count]'))el.textContent=communityCounts[el.dataset.feedCount]||'';
  }catch{}
@@ -255,6 +319,7 @@ document.addEventListener('click',async e=>{
  }
  document.body.append(dlg);dlg.showModal();let parent=null,older=false,items=[],busy=false,fingerprint='',key='',paging=false;
  const el=sel=>dlg.querySelector(sel),status=el('[role=status]');
+ const showOffer=channel==='news'?attachNewsOffer(dlg):null;
  function tastingAction(p){
   if(user.owner)return '';
   if(p.my_state==='visited'||p.my_state==='declined')return '<strong>'+tr(p.my_state)+'</strong>';
@@ -272,7 +337,7 @@ document.addEventListener('click',async e=>{
  el('form').hidden=!result.write;
  const merged=new Map(items.map(p=>[p.id,p]));result.posts.forEach(p=>merged.set(p.id,p));items=[...merged.values()].sort((a,b)=>a.id-b.id);
  if(previous||!older){el('[data-older]').hidden=result.posts.length<50;if(previous)older=true}
- draw();if(result.posts.length&&!previous)await api('/community',{channel:feedChannel,seen:result.posts.at(-1).id});status.textContent='';
+ draw();if(showOffer&&!previous)showOffer(result.offer,!items.length);if(result.posts.length&&!previous)await api('/community',{channel:feedChannel,seen:result.posts.at(-1).id});status.textContent='';
  }catch(err){status.textContent=err.message}finally{paging=false}
  }
  dlg.onclick=async ev=>{
@@ -310,6 +375,7 @@ document.addEventListener('click',async e=>{
  dlg.onclose=()=>{clearInterval(timer);dlg.remove();refreshCommunity()};
  await load();
 });
+document.addEventListener('visibilitychange',refreshCommunity);
 setInterval(refreshCommunity,11000);
 
 if(window.top===window){

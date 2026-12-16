@@ -76,7 +76,30 @@ function confirmSwitch(a){return e=>{
   };}
 const dealNotice=document.createElement('p');
 dealNotice.setAttribute('role','status');notice.after(dealNotice);
-function render(){
+// Fetch a single image only when its card is on screen. Menu edits invalidate it.
+const covers=new Map();
+async function loadCover(a,ph){
+ const key=a.id+':'+a.coverVersion;
+ if(!covers.has(key)){
+  if(covers.size>=32)covers.delete(covers.keys().next().value);
+  covers.set(key,fetch(root+'/api/menu?cover=1&listing='+encodeURIComponent(a.id),{credentials:'omit',signal:AbortSignal.timeout(12000)})
+   .then(res=>{if(!res.ok)throw Error();return res.json()})
+   .then(data=>data.cover??(data.locationPhotos?.find(Boolean)||data.logo||data.truck?.logo||data.dishes?.find(d=>d.photo)?.photo)));
+ }
+ try{
+  const src=await covers.get(key);
+  if(!ph.isConnected||!src)return;
+  const url=new URL(src,root+'/studio/');
+  if(url.protocol!=='https:'&&!url.href.startsWith('data:image/jpeg;base64,'))return;
+  const img=new Image();img.className='pic';img.alt='';img.referrerPolicy='no-referrer';
+  img.src=url.href;
+  await img.decode();if(ph.isConnected)ph.replaceWith(img);
+ }catch{covers.delete(key)}
+}
+function render(refresh=false){
+ const focus=refresh&&list.contains(document.activeElement)?document.activeElement:null;
+ const focusId=focus?.closest('article')?.id;
+ const selected=refresh&&list.querySelector('.selected')?.id;
  const nearby=coords?stores.filter(a=>a.closing&&distance(a)<=Number(radius.value||5)).sort((a,b)=>distance(a)-distance(b)):[];
  dealNotice.hidden=!nearby.length;
  dealNotice.textContent=nearby.length?x('Ofertas cerca de ti','Nearby deals','Скидки рядом')+' · '+nearby.map(a=>a.name+' −'+a.closing.percent+'%').join(' · '):'';
@@ -101,10 +124,11 @@ function render(){
   if(!a.previewOnly)points.push(pos);card.id='p'+a.number;
   const dist=coords&&!a.previewOnly?' · '+distance(a).toFixed(1)+' mi':'';
   const hours=a.previewOnly?x('Menú preliminar','Menu preview','Предварительное меню'):(a.next===null?'':a.next===0?x('Hoy ','Today ','Сегодня '):x('Mañana ','Tomorrow ','Завтра '))+(a.start===a.end?x('24 h','24 h','24 ч'):a.start+'–'+a.end);
-  const price=a.price?' · '+x('Desde','From','От')+' $'+(a.price/100).toFixed(2):'';
+  const price=a.price!=null?' · '+x('Desde','From','От')+' $'+(a.price/100).toFixed(2):'';
   const photo=a.sample?`<img class="pic" alt="" src="./assets/${a.previewOnly?'kitchens/lc4.webp':a.number==='07'?'visit/el-jefe-night.jpg':'costa/01.webp'}">`:`<span class="pic">#${a.number}</span>`;
   card.innerHTML=`${photo}<div><div class="tags">#${a.number} ${a.sample?'<b>'+x('Demo','Demo','Демо')+'</b>':''}<span class="${a.accepting?'':'off'}">${a.accepting?x('Abierto','Open','Открыто'):a.paused?x('En pausa','Paused','Пауза'):x('Cerrado','Closed','Закрыто')}</span></div>
   <h2>${esc(a.name)}</h2><small class="menu-code">${esc(a.code)}</small><p>${esc(a.address)}${dist}</p><p>${esc(a.cuisine||x('Comida','Food','Еда'))} · ${hours}${price}</p>
+  ${a.rating?.n?'<p>'+esc(a.rating.stars)+' / 5 · '+x('Pedidos calificados','Rated orders','Оценок за заказы')+' '+esc(a.rating.n)+'</p>':''}
   ${a.closing?'<p><b>−'+a.closing.percent+'% '+x('hasta las ','until ','до ')+esc(a.closing.end)+'</b></p>':''}
   <a class="go" href="./?listing=${encodeURIComponent(a.id)}&amp;lang=${lang}">${x('Ver menú','View menu','В меню')}</a>
   ${map&&!a.previewOnly?'<button class="loc">'+x('Mapa','Map','На карте')+'</button>':''}
@@ -112,19 +136,10 @@ function render(){
   list.append(card);
   if(!a.sample){
    const ph=card.querySelector('.pic');
-   const loadPhoto=async()=>{
-    try{
-     const res=await fetch(root+'/api/menu?listing='+encodeURIComponent(a.id),{credentials:'omit'});
-     const data=await res.json();
-     const src=data.truck?.logo||data.dishes?.find(d=>d.photo)?.photo;
-     if(!ph.isConnected||!src)return;
-     const img=new Image();img.className='pic';img.alt='';img.referrerPolicy='no-referrer';
-     img.src=new URL(src,root+'/studio/').href;
-     await img.decode();ph.replaceWith(img);
-    }catch{}
-   };
-   const observer=new IntersectionObserver(entries=>{if(entries[0].isIntersecting){observer.disconnect();loadPhoto()}});
-   observer.observe(ph);card.release=()=>observer.disconnect();
+   if(window.IntersectionObserver){
+    const observer=new IntersectionObserver(entries=>{if(entries[0].isIntersecting){observer.disconnect();loadCover(a,ph)}});
+    observer.observe(ph);card.release=()=>observer.disconnect();
+   }else loadCover(a,ph);
   }
   card.querySelector('.go').onclick=confirmSwitch(a);
   if(map&&!a.previewOnly){
@@ -133,9 +148,11 @@ function render(){
    marker.getElement().setAttribute('aria-label',title);
    marker.on('click',()=>select(a,true));markers.set(a.id,marker);
    card.querySelector('button').onclick=()=>select(a,false);
+   if(selected===card.id){card.classList.add('selected');marker.getElement()?.classList.add('current')}
   }
  }
- if(map&&points.length)map.fitBounds(points,{padding:[35,40],maxZoom:15,animate:false});
+ if(focusId&&['go','loc','route'].includes(focus.className))document.getElementById(focusId)?.querySelector('.'+focus.className)?.focus({preventScroll:true});
+ if(map&&points.length&&refresh!==true)map.fitBounds(points,{padding:[35,40],maxZoom:15,animate:false});
 }
 near.onclick=()=>{
  if(coords){radius.value='';coords=null;me?.remove();near.setAttribute('aria-pressed','false');render();return}
@@ -148,32 +165,52 @@ near.onclick=()=>{
   render();
  },fail,{timeout:8000});
 };
-let loadingList=false,lastList='';
+let loadingList=false,lastList='',expiry;
+function expireOffers(repaint=true){
+ clearTimeout(expiry);
+ const now=Date.now();let next=Infinity,changed=false;
+ for(const a of stores){
+  if(!a.closing)continue;
+  if(a.closing.expires<=now){
+   // Even offline, do not advertise a price past the end of the shift.
+   a.closing=null;a.price=null;a.accepting=false;changed=true;
+  }else next=Math.min(next,a.closing.expires);
+ }
+ if(Number.isFinite(next))expiry=setTimeout(expireOffers,Math.max(1,next-now));
+ if(changed&&repaint){lastList='';render(true);load(true)}
+ return changed;
+}
 async function load(refresh=false){
  if(loadingList||document.hidden&&refresh)return;
  loadingList=true;
  try{
   let after=0;const next=[];
   do{
+   const requested=Date.now();
    const res=await fetch(root+'/api/directory?after='+after,{cache:'no-store',signal:AbortSignal.timeout(12000)});
    if(!res.ok)throw Error();
-   const data=await res.json();next.push(...data.stores);after=data.after;
+   const data=await res.json();
+   for(const a of data.stores)if(a.closing)a.closing.expires=requested+a.closing.seconds*1000;
+   next.push(...data.stores);after=data.after;
   }while(after);
   const sig=JSON.stringify(next.map(({clock,closing,...a})=>[a,closing?.percent,closing?.end]));
-  if(refresh&&sig===lastList)return;
-  lastList=sig;stores=next;failed=false;
+  const unchanged=refresh&&sig===lastList;
+  stores=next;
+  const expired=expireOffers(false);
+  if(unchanged&&!expired)return;
+  lastList=expired?'':sig;failed=false;
   const prev=kind.value;kind.replaceChildren();
   kind.add(new Option(x('Toda la comida','All cuisines','Все кухни'),''));
   for(const v of new Set(stores.map(a=>a.cuisine).filter(Boolean)))kind.add(new Option(v,v));
   if([...kind.options].some(o=>o.value===prev))kind.value=prev;
   radius.onchange=()=>radius.value&&!coords?near.click():render();q.oninput=budget.onchange=kind.onchange=$('#open').onchange=render;
-  notice.textContent='';render();
+  notice.textContent='';render(refresh);
   if(refresh)return;
   const active=stores.find(a=>a.id===params.get('listing'));
   if(active&&markers.has(active.id))select(active,false);
  }catch{if(refresh)return;failed=true;notice.textContent=x('No se pudo cargar la lista.','Could not load places.','Не удалось загрузить точки.');const btn=document.createElement('button');btn.textContent=x('Reintentar','Retry','Повторить');btn.onclick=()=>location.reload();notice.append(btn)}finally{loadingList=false}
 }
 setInterval(()=>load(true),30000);
-document.addEventListener('visibilitychange',()=>load(true));
+document.addEventListener('visibilitychange',()=>{expireOffers();load(true)});
 notice.textContent=x('Buscando…','Searching…','Ищу точки…');load();
 })();

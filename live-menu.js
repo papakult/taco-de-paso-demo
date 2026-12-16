@@ -1,5 +1,27 @@
 'use strict';
 const ownerURL='https://taco-de-paso-menu-owner.zanystarling6.chatgpt.site';
+const draftKey=new URLSearchParams(location.search).get('draftView');
+const draftMode=!!draftKey;
+const previewHost=['localhost','127.0.0.1'].includes(location.hostname)?location.origin:ownerURL;
+function draftEvent(type){window.parent.postMessage({type,key:draftKey},previewHost)}
+async function loadDraft(){
+ if(window.parent===window||!/^[a-f0-9-]{36}$/.test(draftKey))throw Error('Missing editor');
+ const data=await new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>{removeEventListener('message',receive);reject(Error('Editor timed out'))},16000);
+  function receive(e){
+   if(e.origin!==previewHost||e.source!==window.parent||e.data?.type!=='draft-menu'||e.data.key!==draftKey)return;
+   removeEventListener('message',receive);clearTimeout(timer);resolve(e.data.snapshot);
+  }
+  addEventListener('message',receive);draftEvent('menu-ready');
+ });
+ const {dishes,day,specialDish}=data;
+ const active=specialDish==='auto'||dishes.some(d=>d.id===specialDish&&d.price>=5);
+ if(active){
+  const deal=dailySpecial.apply(dishes,specialDish,day);
+  if(deal.special&&deal.dishes.some(d=>d.id===deal.special.id&&d.stock>0))Object.assign(data,deal);
+ }
+ return {...data,previewOnly:true,listing:'draft',revision:'draft',closing:null};
+}
 function drinksLast(menu){
  const drinks=[];
  const food=[];
@@ -27,12 +49,16 @@ function menuIdentity(target,doc){
  target.classList.add('has-paint');
 }
 async function readLiveMenu(){
- if(pointId!==null){
+ if(pointId!==null||draftMode){
+  const doc=draftMode?await loadDraft():await fetchPublished();
+  async function fetchPublished(){
   if(!/^[a-f0-9-]{36}$/.test(pointId))throw Error('Invalid listing');
   const res=await fetch(ownerURL+'/api/menu?listing='+pointId,{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(9000)});
   if(!res.ok)throw Error('Missing menu');
   const doc=await res.json();
   if(doc.listing!==pointId||!Array.isArray(doc.dishes)||!doc.dishes.length)throw Error('Missing menu');
+  return doc;
+  }
   for(const d of doc.dishes)if(d.photo)d.photo=new URL(d.photo,ownerURL+'/studio/').href;
   if(doc.truck){
    await import('./truck-images.js?v=truck14');

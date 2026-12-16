@@ -76,7 +76,7 @@ async function showPrintMenu() {
       const content = items.map(printItem).join('');
       const dates = new Intl.DateTimeFormat(guestLanguage.locale,{timeZone:'UTC',month:'short',day:'numeric',year:'numeric'});
       const priceNote=menu.closing&&items.some(i=>i.closingPercent)
-        ? ({ru:'Скидка до ',es:'Oferta hasta ',en:'Offer until '}[guestLanguage.code]||'Offer until ')+menu.closing.end+' · '+menu.day
+        ? ({ru:'Скидка до ',es:'Oferta hasta ',en:'Offer until '}[guestLanguage.code]||'Offer until ')+menu.closing.end+' · '+(menu.closing.endDate||menu.day)
         :menu.day&&items.some(dish=>dish.id===menu.special?.id)
         ? printText('Especial del día válido el {date}',{date:dates.format(new Date(menu.day+'T00:00:00Z'))})
         : menu.listing&&!menu.point?.sample?'USD':printText('Precios de muestra en USD');

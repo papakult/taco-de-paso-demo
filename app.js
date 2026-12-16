@@ -49,6 +49,7 @@ function cartNutrition(line){
 }
 
 async function api(path, data) {
+  if(path==='order'&&draftMode)throw Error('Preview only');
   if(path==='order'&&pointId!==null)return submitPickup(pointId,data);
   const menu = await readLiveMenu();
   if (path === 'menu') return menu;
@@ -330,6 +331,14 @@ function storeContact(phone) {
   </section>`;
 }
 
+function dailyCard(config,poster) {
+  const featured=config.dishes.find(d=>d.id===config.special?.id&&d.stock!==0);
+  return featured ? `<section class="daily-offer${poster?' comic-special':''}" aria-labelledby="daily-title">
+      <h2 id="daily-title">${gt('Especial del día')}</h2>
+      <p><span>${escape(featured.name)}</span> <del>${money(config.special.original)}</del> <b>${money(featured.price)}</b> <small>−10%</small></p>
+      <button type="button" data-nutrition="${escape(featured.id)}" aria-haspopup="dialog">${gt('Ver detalles')}</button>
+    </section>` : '';
+}
 function storefront(config, compact = false) {
   const title = escape(config.name);
   const categories = [...new Set(config.dishes.map(categoryOf))];
@@ -340,7 +349,7 @@ function storefront(config, compact = false) {
     if(config.point?.sample&&Object.hasOwn(categoryNames,key))return gt(categoryNames[key]);
     return escape(key||gt('Menú'));
   };
-  const featured = config.dishes.find(dish=>dish.id===config.special?.id);
+
   const isJefe=config.point?.sample&&config.point.number==='07';
   const poster=!config.point?.previewOnly&&!compact&&(config.point?.sample||(!config.listing&&config.name==='El Jefe Tacos'));
   const front=isJefe&&!config.locationPhotos?.length?{...config,hero:'./assets/visit/el-jefe-night.jpg',heroGallery:['./assets/visit/el-jefe-window.jpg','./assets/visit/el-jefe-artwork.jpg']}:config;
@@ -359,11 +368,7 @@ function storefront(config, compact = false) {
       <p class="holiday-label" hidden></p><h${compact ? '3' : '1'}>${poster?escape(slogan):config.listing?escape(config.truck?.cuisine||gt('El menú')):escape(gt(config.headline))}</h${compact ? '3' : '1'}>
        ${compact ? '' : `<p class="pickup-line">${config.point?.previewOnly?pickupText('Menú preliminar. Precios por confirmar. Sin pedidos.','Preview only. Prices pending confirmation. Orders closed.','Предварительное меню. Цены на согласовании, приём заказов отключён.'):poster?pickupText('Pide aquí y recoge en ventanilla.','Order here. Pick up at the window.','Закажите здесь и заберите у окна.'):config.listing?escape(config.location):gt(['Pide desde el cel y recoge en la ventanilla.','Se te antoja algo rico. Pídelo desde el cel.','Escoge lo que se te antoje y recógelo en la ventanilla.'][Number((config.day||dailySpecial.dayKey()).slice(-2))%3])}</p><a class="button gold" href="#menu-items">${gt('Ver el menú')} <span aria-hidden="true">↓</span></a>`}
     </div>${cover(front)}</div>
-    ${!compact&&featured ? `<section class="daily-offer${poster?' comic-special':''}" aria-labelledby="daily-title">
-      <h2 id="daily-title">${gt('Especial del día')}</h2>
-      <p><span>${escape(featured.name)}</span> <del>${money(config.special.original)}</del> <b>${money(featured.price)}</b> <small>−10%</small></p>
-      <button type="button" data-nutrition="${escape(featured.id)}" aria-haspopup="dialog">${gt('Ver detalles')}</button>
-    </section>` : ''}
+    ${compact?'':dailyCard(config,poster)}
     ${poster?`<div class="order-strip"><span>${config.point?escape(config.point.code):title}</span><button type="button" id="hero-cart">${icon('shopping-bag')} ${gt('Mi pedido')} <b></b></button></div>`:''}
     <section class="dish-area" id="${mainId}">
       <h${compact ? '4' : '2'}>${gt('El menú')}</h${compact ? '4' : '2'}>
@@ -425,7 +430,7 @@ async function menu() {
   mountHistory(app,config.point?.day);
   const trivia=app.querySelector('.comic-cover .history-card');
   if(trivia)app.querySelector('.pickup-panel').after(trivia);
-  mountPickup(config);
+  if(!draftMode)mountPickup(config);
   setupGuestRadio(app);
   if(config.locationPhotos?.length){
     const gallery=document.createElement('div');gallery.className='location-photos';
@@ -440,13 +445,22 @@ async function menu() {
   for (const link of app.querySelectorAll('a[href*="menu-a4.pdf"]')) {
     link.href = guestLanguage.link('./print-live.html' + (config.preview ? '?preview=1' : ''));
   }
-  setupGuestViews(app);
+  if(!draftMode)setupGuestViews(app);
+  else {
+    for(const a of app.querySelectorAll('a:not([href^="#"])')){
+      a.removeAttribute('href');a.setAttribute('aria-disabled','true');
+    }
+    app.querySelector('#guest-language').disabled=true;
+    app.querySelector('.fixed-cart').hidden=true;
+    app.querySelector('.fixed-cart').style.display='none';
+    for(const btn of app.querySelectorAll('[data-add],#nutrition-add,#hero-cart'))btn.disabled=true;
+  }
   const selections = {};
   const cartKey = config.listing?'taco-cart:'+config.listing:config.preview ? 'taco-preview-cart-v1' : 'taco-guest-cart-v1';
   const selectionKey=(id,omit=[])=>JSON.stringify([id,[...omit].sort()]);
   let savedFilter='all', menuChanged=false;
   try {
-    const saved=JSON.parse(sessionStorage.getItem(cartKey)||'{}');
+    const saved=draftMode?{}:JSON.parse(sessionStorage.getItem(cartKey)||'{}');
     savedFilter=saved.filter||'all';
     const entries=saved.selections?Object.values(saved.selections):Object.entries(saved.quantities||{}).map(([id,qty])=>({id,qty,omit:[]}));
     menuChanged=Boolean(saved.revision&&saved.revision!==config.revision&&entries.length);
@@ -467,7 +481,7 @@ async function menu() {
     guestLanguage.use(languageSelect.value);
   });
   let request = null;
-  let busy = false;
+  let busy = false, refreshAvailable=()=>{};
   const newRequest = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2,'0')).join('');
   const dialog = document.querySelector('#cart');
   dialog.addEventListener('click',closeOnBackdrop);
@@ -490,6 +504,7 @@ async function menu() {
   const omissionMarkup=line=>line.omit.length?`<small class="order-omissions">${escape(gt('Sin: {ingredients}',{ingredients:omissionText(line)}))}</small>`:'';
 
   function saveCart(){
+    if(draftMode)return;
     try{
       if(config.listing){
         if(Object.keys(selections).length)sessionStorage.setItem('active-cart',config.listing);
@@ -514,6 +529,9 @@ async function menu() {
     count.toggleAttribute('data-empty', itemCount===0);
     const lines = getLines();
     const total = lines.reduce((sum,d) => sum + d.price * d.qty, 0);
+    const quantities=new Map();
+    for(const d of lines)quantities.set(d.id,(quantities.get(d.id)||0)+d.qty);
+    const excess=config.dishes.filter(d=>quantities.get(d.id)>d.stock);
     cartValue.textContent = money(total);
     if(heroCart)heroCart.querySelector('b').textContent=itemCount?itemCount+' · '+money(total):'';
     cart.innerHTML = lines.length ? `<div class="cart-pickup"><b>${gt('Recoge en la ventanilla')}</b>
@@ -524,7 +542,8 @@ async function menu() {
       `
       <p class="cart-total"><b>${config.point?.cash?pickupText('Total','Total','Итого'):gt('Total de muestra')}</b><b>${money(total)}</b></p>
       ${config.listing?cashInstructions(config.point):''}
-      <button id="send-order" ${config.syncNotice||config.point&&!config.point.accepting ? 'disabled' : ''}>${config.point&&!config.point.accepting?pickupText('Sin pedidos','Orders closed','Прием закрыт'):config.point?.cash?pickupText('Enviar a cocina','Send to kitchen','Отправить на кухню'):gt('Mandar pedido de prueba')}</button>` : `<p>${gt('Agrega algo del menú y aquí aparecerá tu pedido.')}</p>`;
+      ${excess.map(d=>`<p role="alert"><b>${escape(d.name)}</b> · ${d.stock?pickupText('Quedan','Left','Осталось')+' '+d.stock:gt('Agotado')}</p>`).join('')}
+      <button id="send-order" ${excess.length||config.syncNotice||config.point&&!config.point.accepting ? 'disabled' : ''}>${config.point&&!config.point.accepting?pickupText('Sin pedidos','Orders closed','Прием закрыт'):config.point?.cash?pickupText('Enviar a cocina','Send to kitchen','Отправить на кухню'):gt('Mandar pedido de prueba')}</button>` : `<p>${gt('Agrega algo del menú y aquí aparecerá tu pedido.')}</p>`;
   }
   function change(id, delta, omit=[]) {
     if(busy)return;
@@ -532,7 +551,7 @@ async function menu() {
     const quantity=Math.max(0,Math.min(20,(selections[key]?.qty||0)+delta));
     const other=Object.values(selections).filter(line=>line.id===id&&selectionKey(id,line.omit)!==key).reduce((sum,line)=>sum+line.qty,0);
     if(quantity+other>20||(delta>0&&quantity===selections[key]?.qty))return false;
-    if(quantity+other>config.dishes.find(d=>d.id===id)?.stock){feedback.textContent=gt('Agotado');return}
+    if(delta>0&&quantity+other>config.dishes.find(d=>d.id===id)?.stock){feedback.textContent=gt('Agotado');return}
     if(quantity)selections[key]={id,qty:quantity,omit:[...omit]};
     else delete selections[key];
     request = null;
@@ -584,7 +603,7 @@ async function menu() {
       recalculate();
       detailsContent.scrollTop=0;
       detailsAdd.dataset.dish = dish.id;
-      detailsAdd.disabled=dish.stock===0;
+      detailsAdd.disabled=draftMode||dish.stock===0;
       detailsAdd.textContent=gt(dish.stock===0?'Agotado':'Agregar al carrito');
       detailsAdd.setAttribute('aria-label', gt('Agregar al carrito: {name}', {name:dish.name}));
       details.showModal();detailsContent.scrollTop=0;
@@ -620,7 +639,7 @@ async function menu() {
       location.replace(url);
     }
     if (button.id === 'close-cart') dialog.close();
-    if (button.id === 'send-order' && !busy) {
+    if (button.id === 'send-order' && !busy && !draftMode) {
       busy = true;
       button.disabled = true;
       status.textContent = gt('Mandando el pedido…');
@@ -641,12 +660,7 @@ async function menu() {
           <p class="cart-total"><b>${config.point?.cash?pickupText('Total','Total','Итого'):gt('Total de muestra')}</b><b>${money(total)}</b></p>`;
         if(config.listing){
           status.textContent='';dialog.close();history.replaceState(null,'',location.pathname+location.search+'#tickets');showPickup(order);document.getElementById('tickets').scrollIntoView({block:'start'});
-          readLiveMenu().then(fresh=>{if(fresh.revision===config.revision){for(const d of config.dishes)d.stock=fresh.dishes.find(row=>row.id===d.id)?.stock??0;
-            for(const btn of app.querySelectorAll('[data-add]')){
-             const soldOut=!config.dishes.find(d=>d.id===btn.dataset.add)?.stock;
-             btn.disabled=soldOut;if(soldOut)btn.textContent=gt('Agotado');
-            }
-            render()}}).catch(()=>{});
+          setTimeout(refreshAvailable,0);
         }else status.textContent = gt('Pedido simulado. Folio {id}.',{id:order.id});
       } catch (error) {
         status.textContent = error.message;
@@ -665,11 +679,12 @@ async function menu() {
     target.scrollIntoView({block:'center'});
     if(!details.open)target.click();
   }
-  window.addEventListener('guest-open-dish',e=>openRequestedDish(e.detail));
+  window.addEventListener('guest-open-dish',e=>{openRequestedDish(e.detail);refreshAvailable()});
   const requestedDish=new URLSearchParams(location.search).get('dish');
   if(requestedDish)openRequestedDish(requestedDish);
 
   render();
+  if(draftMode){draftEvent('menu-shown');return}
   if(config.listing){
     let checking=false,expired=false;
     const countdown=()=>showClosing(config,()=>{
@@ -690,28 +705,52 @@ async function menu() {
       checking=true;
       try{
         const fresh=await readLiveMenu();
-        if((expired||fresh.revision!==config.revision)&&(config.closing||fresh.closing)&&
-           fresh.revision.split(':closing-')[0]===config.revision.split(':closing-')[0]&&
-           config.dishes.length===fresh.dishes.length&&config.dishes.every((d,i)=>d.id===fresh.dishes[i].id&&d.stock===fresh.dishes[i].stock)){
+        if(busy)return;
+        const stockChanged=fresh.dishes.some((d,i)=>d.stock!==config.dishes[i]?.stock);
+        const priceChanged=fresh.dishes.some((d,i)=>d.price!==config.dishes[i]?.price);
+        const revisionChanged=fresh.revision!==config.revision;
+        const sameMenu=fresh.revision.split(':',2).join(':')===config.revision.split(':',2).join(':');
+        const specialChanged=config.special?.id!==fresh.special?.id||config.special?.price!==fresh.special?.price;
+        if((expired||revisionChanged||stockChanged||priceChanged||!!config.closing!==!!fresh.closing||specialChanged)&&
+           sameMenu&&
+           config.dishes.length===fresh.dishes.length&&config.dishes.every((d,i)=>d.id===fresh.dishes[i].id)){
           clearDeal();expired=false;
           config.dishes.forEach((d,i)=>{
-            const r=fresh.dishes[i];d.price=r.price;d.original=r.original;d.closingPercent=r.closingPercent;
+            const r=fresh.dishes[i];d.stock=r.stock;d.price=r.price;d.original=r.original;d.closingPercent=r.closingPercent;
           });
-          Object.assign(config,{point:fresh.point,revision:fresh.revision,closing:fresh.closing});
-          const special=app.querySelector('.daily-offer');
-          if(special)special.hidden=!fresh.special;
-          paintPrices();clearDeal=countdown();request=null;
-          if(getLines().length)status.textContent=gt('El menú cambió. Revisa los platillos y precios de tu pedido.');
+          Object.assign(config,{point:fresh.point,revision:fresh.revision,closing:fresh.closing,special:fresh.special});
+          for(const btn of app.querySelectorAll('[data-add],#nutrition-add')){
+            const item=config.dishes.find(d=>d.id===(btn.dataset.add||btn.dataset.dish));
+            if(!item)continue;
+            clearTimeout(btn.resetLabel);btn.classList.remove('added');
+            btn.disabled=item.stock===0;
+            btn.textContent=btn.disabled?gt('Agotado'):(btn.dataset.add?'＋ ':'')+gt('Agregar al carrito');
+            btn.setAttribute('aria-label',(btn.disabled?gt('Agotado')+' · '+item.name:gt('Agregar al carrito: {name}',{name:item.name})));
+          }
+          if(specialChanged){
+            app.querySelector('.daily-offer')?.remove();
+            const hero=app.querySelector('.store-hero');
+            hero.insertAdjacentHTML('afterend',dailyCard(config,hero.classList.contains('comic-cover')));
+          }
+          paintPrices();clearDeal=countdown();
+          if(revisionChanged)request=null;
+          if(getLines().length&&(priceChanged||getLines().some(l=>l.qty>l.stock)))status.textContent=gt('El menú cambió. Revisa los platillos y precios de tu pedido.');
           reload.hidden=true;render();return;
         }
         if(fresh.revision!==config.revision||fresh.point?.accepting!==config.point?.accepting||fresh.dishes.some((d,i)=>config.dishes[i]?.stock!==d.stock)){
           if(!document.querySelector('.order-review form')&&!serviceAlerts.enabled()&&![...receipts.values()].some(t=>t.state<3)&&!document.querySelector('dialog[open]')&&app.querySelector('audio')?.paused&&!getLines().length){location.reload();return}
+          if(config.closing&&!fresh.closing){
+            clearDeal();config.closing=null;
+            for(const d of config.dishes)if(d.closingPercent){d.price=d.original;delete d.closingPercent}
+            paintPrices();config.point.accepting=false;render();
+          }
           if(!document.querySelector('.refresh-point')){
             const link=document.createElement('button');link.className='refresh-point';link.textContent=gt('Ver precios actualizados');link.onclick=()=>location.reload();app.prepend(link)
           }
         }
       }catch{}finally{checking=false}
     }
+    refreshAvailable=recheck;
     addEventListener('pageshow',e=>{if(e.persisted)recheck()});
     document.addEventListener('visibilitychange',recheck);
     setInterval(recheck,30000);

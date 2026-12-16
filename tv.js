@@ -58,7 +58,10 @@ function update() {
   pageText.textContent = tvText('Página {n} de {total}',{n:index+1,total:pages});
 }
 
+let endDeal,refreshing=false;
 async function refresh() {
+  if(refreshing)return;
+  refreshing=true;
   try {
     const next=await readLiveMenu();
     qrSrc ||= await pointQR();
@@ -66,17 +69,25 @@ async function refresh() {
     document.title=next.name+' | '+tvText('Menú para TV');
     returnLink.href=guestLanguage.link('./'+(next.preview?'?preview=1':''));
     if(!Array.isArray(next.dishes) || !next.dishes.length) throw new Error();
-    const snapshot=next.revision+'|'+next.dishes.map(d=>d.stock===0?1:0).join('')+'|'+(next.syncNotice?'cached':'live');
+    const snapshot=next.revision+'|'+(next.closing?.percent||0)+'|'+next.dishes.map(d=>d.stock===0?1:0).join('')+'|'+(next.syncNotice?'cached':'live');
     if(snapshot===refreshed) return;
     config = {...next,boards:boardPages(next.dishes.map(guestDishes),guestDishes.isCosta(next))};
     refreshed = snapshot;
+    clearTimeout(endDeal);
+    if(next.closing)endDeal=setTimeout(()=>{
+      // Never keep a stale sale price on a TV when the connection drops.
+      for(const row of config.boards.flat())for(const item of row.items)if(item.closingPercent){
+        item.price=item.original;delete item.closingPercent;
+      }
+      config.closing=null;refreshed='';update();refresh();
+    },next.closing.seconds*1000);
     pages = config.boards.length;
     index = Math.min(index,pages-1);
     update();
   } catch {
     if(config)status.textContent=tvText('No se pudo cargar el menú. Recarga la página.');
     if (!config) frame.textContent = tvText('No se pudo cargar el menú. Recarga la página.');
-  }
+  } finally {refreshing=false}
 }
 
 function move(step) {
@@ -108,4 +119,5 @@ document.addEventListener('fullscreenchange',()=>{
 });
 refresh();
 setInterval(refresh,30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 setInterval(()=>{ if(!reducedMotion.matches && !document.hidden && !track.contains(document.activeElement)) move(1); },18000);
