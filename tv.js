@@ -47,12 +47,13 @@ function sectionLabel(category) {
 function update() {
   const sections = config.boards[index];
   frame.className = 'tv-stage ' + (config.theme === 'night' ? 'tv-night' : 'tv-day');
+  menuIdentity(frame,config);
   frame.innerHTML = `<header class="tv-heading"><div class="tv-tenant">${config.logo ? `<img class="tenant-logo" src="${esc(config.logo)}" alt="">` : ''}<div><p>${config.point?.number?'#'+config.point.number+' · ':''}${esc(tvText(config.location))}</p><h1>${esc(config.name)}</h1></div></div><div class="tv-menu-title">${tvText('Menú')}</div></header>
     <div class="tv-sections${guestDishes.isCosta(config)?' costa-board':''}" style="--columns:${sections.length}">${sections.map(section=>`<section class="tv-section">
         ${section.items[0].photo?`<img class="tv-section-photo" src="${esc(section.items[0].photo)}" alt="">`:''}
         <h2 class="tv-category">${esc(config.listing&&!config.point?.sample?section.name:sectionLabel(section.name))}</h2>
         ${section.items.map(dish=>`<div class="tv-line"><span><small>${dish.displayNumber?'#'+esc(dish.displayNumber):''}</small> ${esc(dish.name)}${dish.stock===0?' · '+tvText('Agotado'):''}</span><b>${usd.format(dish.price/100)}</b></div>`).join('')}</section>`).join('')}</div>
-    <footer class="tv-footer"><div><b>${tvText('Escanea para ver el menú')}</b><small>${config.listing&&!guestDishes.isCosta(config)?'USD':tvText('Menú de muestra · Precios en USD')}</small></div><img src="${qrSrc}" alt="${tvText('Código QR del menú')}"></footer>`;
+    <footer class="tv-footer"><div><b>${tvText('Escanea para ver el menú')}</b><small>${config.listing&&!config.point?.sample?'USD':tvText('Menú de muestra · Precios en USD')}</small></div><img src="${qrSrc}" alt="${tvText('Código QR del menú')}"></footer>`;
   track.hidden = pages < 2;
   pageText.textContent = tvText('Página {n} de {total}',{n:index+1,total:pages});
 }

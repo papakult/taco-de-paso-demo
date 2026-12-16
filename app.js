@@ -342,7 +342,7 @@ function storefront(config, compact = false) {
   };
   const featured = config.dishes.find(dish=>dish.id===config.special?.id);
   const isJefe=config.point?.sample&&config.point.number==='07';
-  const poster=!compact&&(config.point?.sample||(!config.listing&&config.name==='El Jefe Tacos'));
+  const poster=!config.point?.previewOnly&&!compact&&(config.point?.sample||(!config.listing&&config.name==='El Jefe Tacos'));
   const front=isJefe&&!config.locationPhotos?.length?{...config,hero:'./assets/visit/el-jefe-night.jpg',heroGallery:['./assets/visit/el-jefe-window.jpg','./assets/visit/el-jefe-artwork.jpg']}:config;
   const slogan=guestDishes.isCosta(config)?pickupText('¡A la parrilla!','Fresh off the grill.','Прямо с гриля!'):gt('Tacos para el antojo.');
   const mainId = compact ? 'preview-items' : 'menu-items';
@@ -357,7 +357,7 @@ function storefront(config, compact = false) {
         </div>
       </div>
       <p class="holiday-label" hidden></p><h${compact ? '3' : '1'}>${poster?escape(slogan):config.listing?escape(config.truck?.cuisine||gt('El menú')):escape(gt(config.headline))}</h${compact ? '3' : '1'}>
-       ${compact ? '' : `<p class="pickup-line">${poster?pickupText('Pide aquí y recoge en ventanilla.','Order here. Pick up at the window.','Закажите здесь и заберите у окна.'):config.listing?escape(config.location):gt(['Pide desde el cel y recoge en la ventanilla.','Se te antoja algo rico. Pídelo desde el cel.','Escoge lo que se te antoje y recógelo en la ventanilla.'][Number((config.day||dailySpecial.dayKey()).slice(-2))%3])}</p><a class="button gold" href="#menu-items">${gt('Ver el menú')} <span aria-hidden="true">↓</span></a>`}
+       ${compact ? '' : `<p class="pickup-line">${config.point?.previewOnly?pickupText('Menú preliminar. Precios por confirmar. Sin pedidos.','Preview only. Prices pending confirmation. Orders closed.','Предварительное меню. Цены на согласовании, приём заказов отключён.'):poster?pickupText('Pide aquí y recoge en ventanilla.','Order here. Pick up at the window.','Закажите здесь и заберите у окна.'):config.listing?escape(config.location):gt(['Pide desde el cel y recoge en la ventanilla.','Se te antoja algo rico. Pídelo desde el cel.','Escoge lo que se te antoje y recógelo en la ventanilla.'][Number((config.day||dailySpecial.dayKey()).slice(-2))%3])}</p><a class="button gold" href="#menu-items">${gt('Ver el menú')} <span aria-hidden="true">↓</span></a>`}
     </div>${cover(front)}</div>
     ${!compact&&featured ? `<section class="daily-offer${poster?' comic-special':''}" aria-labelledby="daily-title">
       <h2 id="daily-title">${gt('Especial del día')}</h2>
@@ -420,6 +420,7 @@ async function menu() {
     if(config.truck)app.querySelector('.store').classList.add('branded-truck');
     if(!config.hero&&!config.locationPhotos?.length&&!config.dishes.some(d=>d.photo))app.querySelector('.store-hero').classList.add('text-only');
   }
+  menuIdentity(app.querySelector('.store'),config);
   mountGuestLocal(config);
   mountHistory(app,config.point?.day);
   const trivia=app.querySelector('.comic-cover .history-card');

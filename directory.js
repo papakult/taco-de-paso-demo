@@ -51,6 +51,7 @@ if(window.L){
 }else{$('#map').hidden=true;fallback()}
 const norm=t=>t.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/[-#,№]+/g,' ').trim();
 function distance(a){
+ if(a.previewOnly)return Infinity;
  const k=Math.PI/180;
  return 7918*Math.asin(Math.min(1,Math.sqrt(Math.sin((coords.latitude-a.lat)*k/2)**2+Math.cos(coords.latitude*k)*Math.cos(a.lat*k)*Math.sin((coords.longitude-a.lng)*k/2)**2)));
 }
@@ -60,7 +61,7 @@ function select(a,fromPin){
  const marker=markers.get(a.id);
  marker?.getElement()?.classList.add('current');
  if(fromPin)card.scrollIntoView({block:'nearest'});
- else if(map){map.setView([a.lat,a.lng],16);$('#map').scrollIntoView({block:'nearest'})}
+ else if(map&&!a.previewOnly){map.setView([a.lat,a.lng],16);$('#map').scrollIntoView({block:'nearest'})}
 }
 function confirmSwitch(a){return e=>{
    try{
@@ -91,15 +92,15 @@ function render(){
  const points=[];
  for(const a of rows){
   const pos=[a.lat,a.lng],card=document.createElement('article');
-  points.push(pos);card.id='p'+a.number;
-  const dist=coords?' · '+distance(a).toFixed(1)+' mi':'';
-  const hours=(a.next===null?'':a.next===0?x('Hoy ','Today ','Сегодня '):x('Mañana ','Tomorrow ','Завтра '))+(a.start===a.end?x('24 h','24 h','24 ч'):a.start+'–'+a.end);
+  if(!a.previewOnly)points.push(pos);card.id='p'+a.number;
+  const dist=coords&&!a.previewOnly?' · '+distance(a).toFixed(1)+' mi':'';
+  const hours=a.previewOnly?x('Menú preliminar','Menu preview','Предварительное меню'):(a.next===null?'':a.next===0?x('Hoy ','Today ','Сегодня '):x('Mañana ','Tomorrow ','Завтра '))+(a.start===a.end?x('24 h','24 h','24 ч'):a.start+'–'+a.end);
   const price=a.price?' · '+x('Desde','From','От')+' $'+(a.price/100).toFixed(2):'';
-  const photo=a.sample?`<img class="pic" alt="" src="./assets/${a.number==='07'?'visit/el-jefe-night.jpg':'costa/01.webp'}">`:`<span class="pic">#${a.number}</span>`;
+  const photo=a.sample?`<img class="pic" alt="" src="./assets/${a.previewOnly?'kitchens/lc4.webp':a.number==='07'?'visit/el-jefe-night.jpg':'costa/01.webp'}">`:`<span class="pic">#${a.number}</span>`;
   card.innerHTML=`${photo}<div><div class="tags">#${a.number} ${a.sample?'<b>'+x('Demo','Demo','Демо')+'</b>':''}<span class="${a.accepting?'':'off'}">${a.accepting?x('Abierto','Open','Открыто'):a.paused?x('En pausa','Paused','Пауза'):x('Cerrado','Closed','Закрыто')}</span></div>
   <h2>${esc(a.name)}</h2><small class="menu-code">${esc(a.code)}</small><p>${esc(a.address)}${dist}</p><p>${esc(a.cuisine||x('Comida','Food','Еда'))} · ${hours}${price}</p>
   <a class="go" href="./?listing=${encodeURIComponent(a.id)}&amp;lang=${lang}">${x('Ver menú','View menu','В меню')}</a>
-  ${map?'<button class="loc">'+x('Mapa','Map','На карте')+'</button>':''}
+  ${map&&!a.previewOnly?'<button class="loc">'+x('Mapa','Map','На карте')+'</button>':''}
   ${a.sample?'':`<a class="route" href="https://www.google.com/maps/dir/?api=1&amp;destination=${pos.join(',')}" rel="noopener" target="_blank">${x('Ruta','Directions','Маршрут')}</a>`}</div>`;
   list.append(card);
   if(!a.sample){
@@ -119,7 +120,7 @@ function render(){
    observer.observe(ph);card.release=()=>observer.disconnect();
   }
   card.querySelector('.go').onclick=confirmSwitch(a);
-  if(map){
+  if(map&&!a.previewOnly){
    const title=a.number+' '+a.name;
    const marker=L.marker(pos,{title,icon:L.divIcon({className:'pin',html:'#'+a.number,iconSize:[Math.max(52,22+a.number.length*10),38]})}).addTo(pins);
    marker.getElement().setAttribute('aria-label',title);

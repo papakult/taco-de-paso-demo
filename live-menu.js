@@ -15,6 +15,17 @@ async function pointQR(){
  code.addData(url.href);code.make();
  return code.createDataURL(5,20);
 }
+// One palette for the storefront, both print layouts and the TV screen.
+// Blend the owner's exact paints with ink and paper for readable small labels.
+function menuIdentity(target,doc){
+ const car=doc.truck||({'07':{body:'#ffcf69',accent:'#932621',awning:'#fcaf33',rim:'#28715b'},'12':{body:'#89dcdb',accent:'#006278',awning:'#ed8245',rim:'#166661'}}[doc.point?.number]);
+ if(!car){target.classList.remove('has-paint');return}
+ for(const key of ['body','accent','awning','rim']){
+  if(!/^#[a-f0-9]{6}$/i.test(car[key]))return;
+  target.style.setProperty('--paint-'+key,car[key]);
+ }
+ target.classList.add('has-paint');
+}
 async function readLiveMenu(){
  if(pointId!==null){
   if(!/^[a-f0-9-]{36}$/.test(pointId))throw Error('Invalid listing');
@@ -25,7 +36,7 @@ async function readLiveMenu(){
   for(const d of doc.dishes)if(d.photo)d.photo=new URL(d.photo,ownerURL+'/studio/').href;
   if(doc.truck){
    await import('./truck-images.js?v=truck14');
-   doc.hero=truckImage(doc.truck,doc.name);doc.logo=doc.logo||truckImage(doc.truck,doc.name,false);
+   doc.hero=truckImage(doc.truck,doc.name);doc.logo=doc.logo||doc.truck.logo||truckImage(doc.truck,doc.name,false);
   }
   if(doc.hero&&doc.locationPhotos?.length)doc.locationPhotos=[doc.hero,...doc.locationPhotos];
   return drinksLast(doc);
