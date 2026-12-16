@@ -20,4 +20,8 @@
 .near-offers p[role]:not(:empty){margin-top:10px}
 .near-offers p[role=alert]{color:#8f340f}
 @media(max-width:350px){.near-offers .near-choices{display:grid;grid-template-columns:100%}.near-offers .near-choices label{display:flex;align-items:center;justify-content:space-between}.near-offers .near-choices select{width:55%}}
+.near-offers .near-trial{margin-top:14px;padding-top:12px;border-top:1px solid #d5dac5}
+.near-offers .near-trial p{font-size:15px;font-weight:450}
+.near-offers button.near-check{width:100%;margin-top:10px;color:#164b39;border:1px solid #58826e;background:#f3f8e9}
+.near-offers .near-trial [role=status]{background:#e2efd9;color:#134534;padding:10px;border-radius:10px;font-weight:650}
 .near-offers button:disabled{opacity:.65;cursor:progress}

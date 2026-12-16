@@ -7,7 +7,9 @@ self.addEventListener('push',e=>{
  const owner=d.role==='owner',lang=['en','ru','es'].includes(d.lang)?d.lang:'en';
  const tr=(es,en,ru)=>({es,en,ru})[lang];
  const deal=d.kind==='deal'&&d.role==='guest';
- if(deal&&(!d.listing||!Number.isInteger(d.percent)||d.percent<1||d.percent>90||!(d.expires>Date.now()/1000)))return;
+ const expired=deal&&!(d.expires>Date.now()/1000);
+ const preview=deal&&d.preview===true;
+ if(deal&&(!d.listing||!Number.isInteger(d.percent)||d.percent<1||d.percent>90))return;
  const chat=d.kind==='message'||d.kind==='invite';
  const target=new URL(owner?(chat?'messenger.html':'studio/'):(chat?'messenger/index.html':'./'),self.registration.scope);
  target.searchParams.set('lang',lang);
@@ -29,10 +31,12 @@ self.addEventListener('push',e=>{
   invite:tr('Te invitaron a probar un platillo','Tasting invitation','Приглашение на дегустацию')
  };
  const action=chat?tr('Abrir chats','Open chats','Открыть чаты'):owner?tr('Ver pedidos','View orders','Открыть заказы'):tr('Abrir menú','Open menu','Открыть меню');
- const title=titles[d.kind]||action;
- const tag=[d.role,d.listing,deal?'deal':chat?'chat':d.order||'test'].join(':');
+ const title=expired?d.name+' · '+tr('Oferta terminada','Offer ended','Акция завершилась'):titles[d.kind]||action;
+ const detail=preview?tr('Solo una prueba. No aplica el descuento.','Test only. No discount applies.','Это проверка. Цена в меню не меняется.'):
+  expired?'':tr('Hasta las ','Until ','До ')+d.end+tr(' hora local',' local time',' по местному времени');
+ const tag=[d.role,d.listing,preview?'trial':deal?'deal':chat?'chat':d.order||'test'].join(':');
  e.waitUntil(self.registration.showNotification(title+(d.order?' #'+d.order:''),{
-  body:deal?tr('Hasta las ','Until ','До ')+d.end+tr(' hora local',' local time',' по местному времени')+' · '+action:[d.name,action].filter(Boolean).join(' · '),lang,tag,renotify:true,data:{url:target.href}
+  body:deal?[detail,action].filter(Boolean).join(' · '):[d.name,action].filter(Boolean).join(' · '),lang,tag,renotify:true,data:{url:target.href}
  }));
 });
 self.addEventListener('notificationclick',e=>{

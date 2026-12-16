@@ -4,7 +4,7 @@ window.nearbyDeals=(()=>{
  const deviceKey='offers:'+base.pathname,storageKey=deviceKey+':last';
  const onPhone=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
  const install=onPhone&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches;
- const supported=isSecureContext&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&'geolocation' in navigator;
+ const supported=isSecureContext&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
  function device(){
   let key=localStorage.getItem(deviceKey);
   if(!key){
@@ -49,6 +49,11 @@ window.nearbyDeals=(()=>{
   const on=add('button',form),off=add('button',card,t('Desactivar ofertas','Turn off deal alerts','Отключить скидки рядом'));
   on.type=off.type='button';off.className='near-off';
   const info=add('p',card);info.setAttribute('role','status');
+  const trial=add('div',card);trial.className='near-trial';
+  add('p',trial,t('Recibe dos avisos de prueba sin compartir tu ubicación. No se activan ofertas.','Get two test alerts without sharing your location or signing up for deals.','Два тестовых уведомления без геолокации и подписки на скидки.'));
+  const check=add('button',trial,t('Probar los dos lugares','Test both locations','Проверить обе точки'));
+  check.className='near-check';check.type='button';
+  const notice=add('p',trial);notice.setAttribute('role','status');
   const message=add('p',card);message.setAttribute('role','alert');
   const hint=install?t('En Safari, toca Compartir y Agregar a Inicio. Abre la app desde su ícono y activa las ofertas.','In Safari, tap Share, then Add to Home Screen. Open the app from its icon and turn on deals.','В Safari нажмите Поделиться, затем На экран Домой. Откройте приложение с иконки и включите скидки.'):!supported?t('Usa un navegador con notificaciones y ubicación.','Use a browser with push and location support.','Нужен браузер с поддержкой уведомлений и геолокации.'):'';
   let busy=false,state={};
@@ -57,7 +62,8 @@ window.nearbyDeals=(()=>{
    const enabled=state.enabled&&state.expires>Date.now()/1000;
    summary.textContent=label+(enabled?' · '+state.radius+t(' mi',' mi',state.radius===1?' миля':state.radius===3?' мили':' миль'):'');
    on.textContent=enabled?t('Actualizar zona','Update area','Обновить район'):t('Activar por 24 h','Turn on for 24h','Включить на 24 ч');
-   on.disabled=off.disabled=select.disabled=busy;
+   on.disabled=off.disabled=select.disabled=check.disabled=busy;
+   trial.hidden=!!hint;
    off.hidden=!enabled;form.hidden=!!hint;
    info.textContent=busy?t('Un momento…','One moment…','Секунду…'):enabled?[
     state.matches?t('Lugares','Places','Точек рядом')+' '+state.matches:t('Aún no hay lugares cerca. Prueba otro radio.','No places nearby. Try another radius.','Точек рядом нет. Попробуйте увеличить радиус.'),
@@ -66,16 +72,25 @@ window.nearbyDeals=(()=>{
   }
   async function run(action){
    if(busy)return;
-   busy=true;message.textContent='';paint();
+   busy=true;message.textContent='';if(action!=='status')notice.textContent='';paint();
    try{
     let args;
-    if(action==='enable'){
+    if(action==='enable'||action==='check'){
      if(hint)return;
      device();
      if(Notification.permission!=='granted'&&await Notification.requestPermission()!=='granted')throw Error('permission');
-     const pos=await currentPosition();
+     if(action==='enable'&&!navigator.geolocation)throw Error('gps');
+     const pos=action==='enable'?await currentPosition():null;
      info.textContent=t('Conectando. Mantén abierta esta página.','Connecting. Keep this page open.','Подключаю уведомления. Оставьте страницу открытой.');
      const subscription=await Promise.race([channel(),new Promise((_,fail)=>setTimeout(()=>fail(Error('timeout')),75000))]);
+     if(action==='check'){
+      const result=await request('check',{lang,subscription:subscription.toJSON()});
+      notice.textContent=result.fast?
+       t('Listo. Cierra la app y bloquea la pantalla. Enviaremos los dos avisos en 15 segundos.','Ready. Close the app and lock the screen. We’ll send both alerts in 15 seconds.','Готово. Закройте приложение и заблокируйте экран. Отправим оба уведомления через 15 секунд.'):
+       t('Cierra la app. Los avisos se enviarán en la próxima revisión.','Close the app. Both alerts are queued for the next check.','Закройте приложение. Оба уведомления уйдут при следующей проверке.');
+      notice.scrollIntoView({block:'nearest'});
+      return;
+     }
      args={lat:pos.latitude,lng:pos.longitude,radius:+select.value,lang,subscription:subscription.toJSON()};
     }
     state=await request(action,args);
@@ -94,7 +109,8 @@ window.nearbyDeals=(()=>{
     if(action==='off')message.textContent=t('Avisos de ofertas desactivados.','Deal alerts are off.','Уведомления о скидках отключены.');
     if(state.enabled&&window.Notification?.permission!=='granted')message.textContent=t('Permite los avisos en Ajustes y actualiza tu zona.','Allow notifications in settings and update your area.','Разрешите уведомления в настройках и обновите район.');
    }catch(e){
-    message.textContent=e.message==='gps'?t('Activa tu ubicación e inténtalo otra vez.','Allow location access and try again.','Разрешите доступ к геолокации и повторите.'):
+    message.textContent=e.message==='rate'?t('Espera un minuto y vuelve a intentarlo.','Wait a minute and try again.','Подождите минуту и попробуйте снова.'):
+     e.message==='gps'?t('Activa tu ubicación e inténtalo otra vez.','Allow location access and try again.','Разрешите доступ к геолокации и повторите.'):
      e.message==='permission'?t('Permite notificaciones en Ajustes.','Allow notifications in Settings.','Разрешите уведомления в настройках.'):
      t('No se pudo confirmar. Vuelve a intentarlo.','Could not confirm. Try again.','Сервер не подтвердил изменения. Повторите попытку.');
    }finally{busy=false;paint()}
@@ -105,7 +121,7 @@ window.nearbyDeals=(()=>{
    try{if(localStorage.getItem(deviceKey))run('status')}catch{}
   };
   if(state.radius)select.value=String(state.radius);
-  on.onclick=()=>run('enable');off.onclick=()=>run('off');
+  check.onclick=()=>run('check');on.onclick=()=>run('enable');off.onclick=()=>run('off');
   root.append(panel);paint();
   if(location.hash==='#nearby'){panel.open=true;panel.scrollIntoView({block:'center'})}
  };
