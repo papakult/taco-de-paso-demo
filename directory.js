@@ -5,6 +5,7 @@ const $=s=>document.querySelector(s),params=new URLSearchParams(location.search)
 const lang=['es','en','ru'].includes(params.get('lang'))?params.get('lang'):'es',x=(es,en,ru)=>({es,en,ru})[lang];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.documentElement.lang=lang;
+window.nearbyDeals?.($('#nearby'),lang);
 document.title=$('h1').textContent=x('¿Dónde comemos?','Where to eat?','Где поедим?');
 $('#logo').href='./?lang='+lang;
 $('#owner').href=root+'/studio/?lang='+lang;

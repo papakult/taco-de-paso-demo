@@ -1,0 +1,21 @@
+name: Check closing discounts
+on:
+  schedule:
+    - cron: '2-57/5 * * * *'
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: nearby-deals
+  cancel-in-progress: false
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check active offers on the menu server
+        run: |
+          set -euo pipefail
+          curl --silent --show-error --fail --proto '=https' --max-time 35 --retry 1 \
+            -H 'Content-Type: application/json' --data '{}' \
+            https://taco-de-paso-menu-owner.zanystarling6.chatgpt.site/api/deals/tick \
+            | jq -e '.ok == true' > /dev/null

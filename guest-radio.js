@@ -1,6 +1,8 @@
 'use strict';
 
+const ftsSong='./assets/radio/fts-barrio.mp3';
 const guestStations = [
+  ['FTS Radio',ftsSong],
   ['Latina Reggaeton','https://latinareggaeton.ice.infomaniak.ch/latinareggaeton.mp3'],
   ['Clásicos Reggaeton 24/7','https://stream.zeno.fm/2g1qkn4cbpeuv'],
   ['KCRW 89.9','https://streams.kcrw.com/kcrw_mp3'],
@@ -10,6 +12,7 @@ const guestStations = [
 
 function setupGuestRadio(app) {
   const button = app.querySelector('#guest-radio');
+  if(!button)return;
   const player = app.querySelector('#guest-radio-stream');
   const status = app.querySelector('#guest-radio-status');
   const stationName = app.querySelector('#guest-radio-name');
@@ -20,16 +23,82 @@ function setupGuestRadio(app) {
     const path=two?'M11 6l-6 6 6 6 M19 6l-6 6 6 6':'M15 6l-6 6 6 6';
     b.innerHTML='<svg class="step-mark" aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'" transform="'+(forward?'rotate(180 12 12)':'rotate(0)')+'"/></svg>';
   }
-  let station=0,requested=false,generation=0;
-  function updateLabel(){stationName.textContent=guestStations[station][0]}
+  const ad=document.createElement('span');
+  ad.className='fts-spot';ad.hidden=true;ad.setAttribute('role','status');
+  tools.append(ad);
+  const x=(es,en,ru)=>({es,en,ru})[guestLanguage.code]||es;
+  let station=0,requested=false,generation=0,channel={},fallback=false;
+  let showTimer,hideTimer,streamTimer,speech,volume;
+  const live=()=>station===0&&requested&&!player.paused;
+  function updateLabel(){
+    stationName.textContent=guestStations[station][0]+(station===0&&fallback?x(' · Música local',' · Local mix',' · Локальный микс'):'');
+  }
+  function hideSpot(){
+    clearTimeout(hideTimer);ad.hidden=true;ad.textContent='';
+    if(speech){speech.onend=speech.onerror=null;speech=null;window.speechSynthesis.cancel()}
+    if(volume!==undefined){player.volume=volume;volume=undefined}
+  }
+  function clearSpots(){
+    clearTimeout(showTimer);showTimer=null;hideSpot();
+  }
+  function scheduleSpot(ms){
+    if(!live()||!channel.text||showTimer)return;
+    showTimer=setTimeout(()=>{
+      showTimer=null;
+      if(!live())return;
+      scheduleSpot(channel.interval*60000);
+      if(document.hidden||player.muted||!player.volume)return;
+      ad.lang=channel.lang;
+      ad.textContent=channel.text;ad.hidden=false;
+      hideTimer=setTimeout(hideSpot,18000);
+      const synth=window.speechSynthesis;
+      if(!synth||synth.speaking||synth.pending||!window.SpeechSynthesisUtterance)return;
+      const voice=synth.getVoices().find(v=>v.localService&&v.lang.slice(0,2)===channel.lang.slice(0,2));
+      if(!voice)return;
+      const line=new SpeechSynthesisUtterance(channel.text);
+      line.lang=channel.lang;line.voice=voice;
+      line.onstart=()=>{if(speech===line){volume=player.volume;player.volume=volume*.18}};
+      line.onend=line.onerror=()=>{
+        if(speech!==line)return;
+        speech=null;
+        if(volume!==undefined){player.volume=volume;volume=undefined}
+      };
+      speech=line;
+      try{synth.speak(line)}catch{line.onerror()}
+    },ms);
+  }
+  if(typeof pointId==='string'&&pointId&&typeof ownerURL==='string'){
+    fetch(ownerURL+'/api/radio?listing='+encodeURIComponent(pointId),{
+      credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(6000)
+    }).then(r=>r.ok?r.json():null).then(data=>{
+      if(!data||data.listing!==pointId)return;
+      channel=data;
+      // Do not switch a station that the guest has already started.
+      scheduleSpot(6000);
+    }).catch(()=>{});
+  }
   function stop(){
     ++generation;requested=false;button.setAttribute('aria-pressed','false');
+    clearTimeout(streamTimer);clearSpots();
     player.pause();player.removeAttribute('src');player.load();
+    fallback=false;updateLabel();
   }
-  function fail(){stop();status.hidden=false;status.textContent=guestLanguage.tr('La radio no está disponible. Toca para volver a intentar.')}
+  function fail(){
+    if(!requested)return;
+    if(station===0&&!fallback&&player.getAttribute('src')!==ftsSong){
+      fallback=true;clearSpots();updateLabel();play();return;
+    }
+    stop();status.hidden=false;status.textContent=guestLanguage.tr('La radio no está disponible. Toca para volver a intentar.');
+  }
   async function play(){
     status.hidden=true;const id=++generation;requested=true;
-    const src = guestStations[station][1];
+    // Some browsers only populate local voices asynchronously after the first request.
+    if(station===0)window.speechSynthesis?.getVoices();
+    const custom=station===0&&!fallback&&channel.stream?.startsWith('https://');
+    const src=custom?channel.stream:guestStations[station][1];
+    clearTimeout(streamTimer);
+    if(custom)streamTimer=setTimeout(()=>{if(id===generation)fail()},12000);
+    player.loop=src===ftsSong;
     if(player.getAttribute('src')!==src)player.src=src;
     button.setAttribute('aria-pressed','true');
     try{await player.play()}catch{if(id===generation)fail()}
@@ -41,6 +110,8 @@ function setupGuestRadio(app) {
     status.hidden=true;updateLabel();
     if(resume)play();
   }
+  player.onplaying=()=>{clearTimeout(streamTimer);scheduleSpot(6000)};
+  player.onpause=()=>{if(player.paused)clearSpots()};
   player.onerror=()=>{if(requested&&player.error)fail()};
   player.onended=()=>{if(requested)fail()};
   button.onclick=()=>requested?stop():play();

@@ -27,6 +27,7 @@ function mountPickup(config){
  label.textContent=x('Avisos','Alerts','Уведомления');
  settings.append(label);bar.append(settings);
  app.prepend(bar);if(pt)trackPickup(bar);
+ window.nearbyDeals?.(bar,guestLanguage.code);
  serviceAlerts.watch({
   language:()=>guestLanguage.code,listing:pointId,endpoint:ownerURL+'/api/chat',token:()=>sessionStorage.getItem('naproboo-token'),
   controls:settings,chat:'.guest-chat-link',
@@ -47,7 +48,8 @@ async function ticketRequest(action,data){
  const x=pickupText;
  let response,t;
  try{
-  response=await fetch(ownerURL+'/api/pickup/'+action,{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(13000)});
+  const token=action==='review'&&sessionStorage.getItem('naproboo-token');
+  response=await fetch(ownerURL+'/api/pickup/'+action,{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(data),signal:AbortSignal.timeout(13000)});
   t=await response.json();
  }catch{throw Error(x('Sin conexión. Reintenta el mismo pedido.','Connection lost. Retry the same order.','Связь прервалась. Повторите тот же заказ.'))}
  if(!response.ok){

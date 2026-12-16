@@ -16,9 +16,9 @@ Restaurant conversations and private chats by nickname. This web module uses the
 
 - This is a web release, not an App Store/Google Play submission.
 - No end-to-end encryption. Server-side membership checks protect access; this is not a completed independent security audit.
-- One verified restaurant owner uses the existing protected owner account. Guest nicknames cannot acquire owner privileges. Multi-restaurant onboarding, additional owner accounts and separate owner group chats are not part of this release.
-- Digital badges track distinct confirmed restaurant visits. Only the connected restaurant is currently available; goals of 5/10 places require more restaurant onboarding. No claim that a physical pin can already be ordered.
-- Recent messages and visits are capped at 100 in the current UI. No push notifications, general group chats, media messages, personalized audience campaigns, closing-time food distribution or charity integrations yet.
+- For a published listing, the server checks the owner account before allowing restaurant actions. Demo listings cannot enable physical rewards.
+- Digital badges count distinct places with verified tastings or signed-in reviews of paid pickups. The daily mandala includes anonymous reviews too. Demo activity does not qualify for physical pins. Owners enable handoff in Visits. Guests claim one pin per milestone at a visited counter in Badges, then show a one-use code valid for 24 hours. No shipping or supply orders.
+- Recent messages and visits are capped at 100 in the current UI. Push alerts for messages and nearby closing deals require separate opt-ins. No general group chats, media messages, personalized audience campaigns, closing-time food distribution or charity integrations yet.
 - Guest recovery requires the saved recovery code. Account deletion and export need completion before store submission/public-scale launch.
 
 ## Design source
