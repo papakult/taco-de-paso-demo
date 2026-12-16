@@ -77,11 +77,20 @@ async function submitPickup(listing,{request,revision,items,preparations,payment
  try{localStorage.setItem(ticketKey(),JSON.stringify([request,...storedTickets().filter(s=>s!==request)].slice(0,12)));sessionStorage.removeItem(key)}catch{}
  return result;
 }
-function cashInstructions(point){
+function orderButton(point,total){
+ const x=pickupText;
+ const label=x('Pedir','Place order','Заказать')+' · '+money(total);
+ const hint=total===0?x('Sin costo','No charge','Без оплаты'):point.zelle?
+  x('Efectivo o Zelle al recoger','Cash or Zelle at pickup','Наличные или Zelle при получении'):
+  x('Efectivo al recoger','Cash at pickup','Наличными при получении');
+ return label+'<small>'+hint+'</small>';
+}
+function cashInstructions(point,total){
  const x=pickupText;
  if(!point?.cash&&!point?.sample)return '';
  if(point.sample)return '<p class="cash-note">'+x('Demo de pago en efectivo en ventanilla. No tienes que pagar.','Cash pickup demo. No payment needed.','Пробный расчет наличными у окна. Платить не нужно.')+'</p>';
- if(point.zelle)return '<p class="cash-note">'+x('Paga en efectivo o elige Zelle cuando el pedido esté listo. Espera a estar en la ventanilla.','Pay cash or choose Zelle when your order is ready. Wait until you are at the pickup window.','Наличные или Zelle. Дождитесь готовности и подойдите к окну выдачи, чтобы выбрать перевод.')+'</p>';
+ if(total===0)return '';
+ if(point.zelle)return '<p class="cash-note">'+x('Cuando esté listo, puedes elegir Zelle en la ventanilla. Haz el pago en la app de tu banco. La caja confirma el depósito.','When your order is ready, you can choose Zelle at the window. Send the payment in your bank app. The cashier will confirm it.','Когда заказ будет готов, у окна можно выбрать Zelle. Перевод сделайте в приложении банка. Кассир проверит зачисление.')+'</p>';
  return '<p class="cash-note">'+
  x('Paga en efectivo al recoger. Muestra tu número en la ventanilla.','Pay cash at pickup. Show your order number at the window.','Оплата наличными у окна. Покажите номер заказа при получении.')+'</p>';
 }
@@ -93,7 +102,7 @@ function ticketPayment(t){
   if(t.state===3)return '<div class="cash-note">'+x('Zelle recibido','Zelle received','Получено через Zelle')+receipt+'</div>';
   if(!t.zelle)return '<div class="cash-note">'+receipt+x('Los datos cambiaron. No envíes dinero. Habla con la caja.','Details changed. Do not send money. Check with the cashier.','Реквизиты изменились. Не переводите деньги, уточните у кассира.')+'</div>';
   const {account,recipient,qr}=t.zelle;
-  return `<div class="cash-note bank-details"><strong>Zelle · ${x('Por verificar','Awaiting verification','Ждем проверки кассиром')}</strong>${receipt}
+  return `<div class="cash-note bank-details"><strong>Zelle · ${t.zelle.reportedAt?x('Por verificar','Awaiting verification','Ждем проверки кассиром'):x('Pago en la app de tu banco','Pay in your bank app','Перевод в приложении банка')}</strong>${receipt}
    <p>${x('Verifica el nombre en tu banco antes de enviar.','Check the recipient in your bank before sending.','Сверьте получателя в приложении банка перед переводом.')}</p>
    <strong>${escape(recipient)}</strong><div dir="ltr">${escape(account)}</div>
    <button type="button" class="copy-amount">${x('Copiar monto','Copy amount','Скопировать сумму')} · ${(t.total/100).toFixed(2)}</button>
@@ -104,7 +113,7 @@ function ticketPayment(t){
   </div>`;
  }
  if(!['cash','demo'].includes(t.payment))return '';
- const label=t.zelleAvailable?x('Efectivo o Zelle','Cash or Zelle','Наличные или Zelle'):t.state<3?(t.sample?x('Total de prueba','Demo total','Пробная сумма'):x('Efectivo en ventanilla','Cash at pickup','Наличными у окна')):
+ const label=t.total===0&&t.payment==='cash'?x('Sin costo','No charge','Без оплаты'):t.zelleAvailable||t.zelleAtPickup?x('Efectivo o Zelle','Cash or Zelle','Наличные или Zelle'):t.state<3?(t.sample?x('Total de prueba','Demo total','Пробная сумма'):x('Efectivo en ventanilla','Cash at pickup','Наличными у окна')):
    t.sample?x('Entrega de prueba','Demo pickup','Пробная выдача'):x('Efectivo recibido','Cash received','Наличные получены');
  return `<div class="cash-note">${t.sample?x('Demo sin cobro','Demo · no charge','Демо без оплаты'):''}
  <strong>${label} · ${money(t.total)}</strong>
@@ -118,8 +127,9 @@ function showPickup(t){
  if(previous){
   if(previous.state>t.state)return;
   if(previous.state===t.state){
-   if(t.state!==2||previous.payment==='zelle'&&t.payment!=='zelle')return;
-   if(previous.payment===t.payment&&previous.zelleAvailable===t.zelleAvailable&&
+   if(previous.zelle?.reportedAt&&!t.zelle?.reportedAt&&t.zelle)return;
+   if(t.state!==2&&previous.zelleAtPickup===t.zelleAtPickup||previous.payment==='zelle'&&t.payment!=='zelle')return;
+   if(previous.payment===t.payment&&previous.zelleAvailable===t.zelleAvailable&&previous.zelleAtPickup===t.zelleAtPickup&&
       previous.zelle?.account===t.zelle?.account&&previous.zelle?.reportedAt===t.zelle?.reportedAt&&previous.zelle?.qr===t.zelle?.qr)return;
   }
  }

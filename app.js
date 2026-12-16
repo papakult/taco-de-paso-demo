@@ -370,7 +370,10 @@ function dailyCard(config,poster) {
       ${choice.photo?image(choice.photo,'','promo-photo'):''}
       <div><h2 id="daily-title">${combo?pickupText('Combo','Combo','Комбо'):gt('Especial del día')}</h2>
       <p><span>${escape(choice.name)}</span> ${percent?`<del>${money(saving)}</del>`:''} <b>${money(choice.price)}</b> ${percent?`<small>−${percent}%</small>`:''}</p></div>
-      <button type="button" data-nutrition="${escape(choice.id)}" aria-haspopup="dialog">${gt('Ver detalles')}</button>
+      <div class="promo-actions">
+        <button class="promo-details" type="button" data-nutrition="${escape(choice.id)}" aria-haspopup="dialog">${gt('Ver detalles')}</button>
+        ${config.point?.previewOnly||draftMode||config.preview||config.syncNotice||config.point&&!config.point.accepting?'':`<button class="promo-add" type="button" data-standard="${escape(choice.id)}" aria-label="${escape(gt('Agregar al carrito: {name}',{name:choice.name}))}">＋ ${gt('Agregar al carrito')}</button>`}
+      </div>
     </section>` : '';
 }
 function storefront(config, compact = false) {
@@ -414,7 +417,7 @@ function storefront(config, compact = false) {
        <p id="dish-result" role="status" hidden></p>
        <button id="find-reset" hidden type="button">${pickupText('Ver todo','Show all','Показать все')}</button>
       </div>`}
-      ${compact ? '' : `<label class="category-picker"><span>${gt('Categoría')}</span><select id="category-picker"><option value="all">${gt('Todo')}</option>${categories.map(c=>`<option value="${escape(c)}">${categoryTitle(c)}</option>`).join('')}</select></label><div class="filter-row" aria-label="${gt('Filtrar el menú')}"><button type="button" data-filter="all" aria-pressed="true">${gt('Todo')}</button>${categories.map(c=>`<button type="button" data-filter="${escape(c)}" aria-pressed="false">${categoryTitle(c)}</button>`).join('')}</div>`}
+      ${compact ? '' : `<label class="category-picker"><span>${gt('Categoría')}</span><select id="category-picker"><option value="all">${gt('Todo')}</option>${categories.map(c=>`<option value="${escape(c)}">${categoryTitle(c)}</option>`).join('')}</select></label><div class="filter-row" role="group" aria-label="${gt('Filtrar el menú')}"><button type="button" data-filter="all" aria-pressed="true">${gt('Todo')}</button>${categories.map(c=>`<button type="button" data-filter="${escape(c)}" aria-pressed="false">${categoryTitle(c)}</button>`).join('')}</div>`}
       <div class="grid menu-grid">${config.dishes.map(dish => `<article class="dish" data-category="${escape(categoryOf(dish))}">
         ${dish.displayNumber ? `<span class="dish-number">№ ${escape(dish.displayNumber)}</span>` : ''}
         ${compact ? `<div class="dish-picture">${image(dish.photo, dish.name, 'dish-photo')}</div>` : `<button type="button" class="dish-picture nutrition-trigger" data-nutrition="${escape(dish.id)}" aria-haspopup="dialog" aria-label="${escape(gt('Ver detalles de {name}',{name:dish.name}))}">${image(dish.photo, '', 'dish-photo')}<span>${gt('Ver detalles')}</span></button>`}<div class="dish-content"><div class="dish-topline">
@@ -440,7 +443,8 @@ function closeOnBackdrop(event) {
 async function menu() {
   const config = await api('menu');
   config.dishes = config.dishes.map(dish=>({...guestDishes(dish),originalIngredients:dish.ingredients||[],allowedOmissions:config.listing?(dish.removable||[]):dish.category==="bebidas"?[]:(dish.ingredients||[])}));
-  document.title = config.name + ' | ' + gt('Menú');
+  if(window.menuHead)window.menuHead.update(config.name,config.dishes.find(d=>d.photo)?.photo);
+  else document.title=config.name+' | '+gt('Menú');
   const notice = gt(config.preview ? 'Vista previa del editor · Cambios de este navegador' : (config.syncNotice || ''));
   app.innerHTML = (notice ? `<p class="demo-message" role="status">${escape(notice)}</p>` : '') + storefront(config) + `<div class="fixed-cart"><button id="cart-open">${icon('shopping-bag')} <span>${gt('Mi pedido')}</span><b id="count">0</b><strong id="cart-value">$0.00</strong></button></div>
     <div id="menu-feedback" class="screen-reader-only" role="status"></div>
@@ -471,7 +475,7 @@ async function menu() {
   mountHistory(app,config.point?.day);
   const trivia=app.querySelector('.comic-cover .history-card');
   if(trivia)app.querySelector('.pickup-panel').after(trivia);
-  if(!draftMode)mountPickup(config);
+  if(!draftMode){mountPickup(config);if(!config.preview&&!config.point?.previewOnly)window.installMenuSharing?.(config)}
   setupGuestRadio(app);
   if(config.locationPhotos?.length){
     const gallery=document.createElement('div');gallery.className='location-photos';
@@ -580,12 +584,28 @@ async function menu() {
   const words=config.dishes.map(d=>fold([d.name,d.description,d.displayNumber,...(d.ingredients||[]),...(d.removable||[]),...(d.removable||[]).map(guestDishes.ingredient),...(d.extras||[]).map(e=>e.name)].join(' ')));
   find.oninput=()=>filterMenu(savedFilter);
   reset.onclick=()=>{find.value='';filterMenu('all');find.focus()};
-  categoryPicker.addEventListener('change',()=>filterMenu(categoryPicker.value));
+  categoryPicker.addEventListener('change',()=>chooseCategory(categoryPicker.value));
+  const strip=app.querySelector('.filter-row');
+  function chooseCategory(category){
+    // Filter in place. If the bar is pinned, start at the first new result.
+    const pinned=strip.getBoundingClientRect().top<=1;
+    filterMenu(category);
+    if(pinned){
+      const target=hits.hidden?cards:hits;
+      window.scrollBy({top:target.getBoundingClientRect().top-(hits.hidden?strip.offsetHeight+12:8),behavior:'instant'});
+    }
+  }
   function filterMenu(category){
     const filters=[...app.querySelectorAll('[data-filter]')];
     savedFilter=filters.some(filter=>filter.dataset.filter===category)?category:'all';
     categoryPicker.value=savedFilter;
     filters.forEach(filter=>filter.setAttribute('aria-pressed',String(filter.dataset.filter===savedFilter)));
+    const active=filters.find(el=>el.getAttribute('aria-pressed')==='true');
+    if(active && strip.clientWidth){
+      const gap=active.getBoundingClientRect().left-strip.getBoundingClientRect().left;
+      if(gap<0||gap+active.offsetWidth>strip.clientWidth)
+        strip.scrollLeft+=gap-(strip.clientWidth-active.offsetWidth)/2;
+    }
     const tokens=fold(find.value).trim().split(/\s+/).filter(Boolean);
     let count=0;
     cards.querySelectorAll('[data-category]').forEach((el,i)=>{
@@ -616,16 +636,18 @@ async function menu() {
       `
       <p class="cart-total"><b>${config.point?.cash?pickupText('Total','Total','Итого'):gt('Total de muestra')}</b><b>${money(total)}</b></p>
       ${etaLabel(config.point)}
-      ${config.listing?cashInstructions(config.point):''}
+      ${config.listing?cashInstructions(config.point,total):''}
       ${excess.map(d=>`<p role="alert"><b>${escape(d.name)}</b> · ${d.stock?pickupText('Quedan','Left','Осталось')+' '+d.stock:gt('Agotado')}</p>`).join('')}
-      <button id="send-order" ${excess.length||config.syncNotice||config.point&&!config.point.accepting ? 'disabled' : ''}>${config.point&&!config.point.accepting?pickupText('Sin pedidos','Orders closed','Прием закрыт'):config.point?.cash?pickupText('Enviar a cocina','Send to kitchen','Отправить на кухню'):gt('Mandar pedido de prueba')}</button>` : `<p>${gt('Agrega algo del menú y aquí aparecerá tu pedido.')}</p>`;
+      <button id="send-order" ${excess.length||config.syncNotice||config.point&&!config.point.accepting ? 'disabled' : ''}>${config.point&&!config.point.accepting?pickupText('Sin pedidos','Orders closed','Прием закрыт'):config.point?.cash?orderButton(config.point,total):gt('Mandar pedido de prueba')}</button>` : `<p>${gt('Agrega algo del menú y aquí aparecerá tu pedido.')}</p>`;
   }
   function change(id, delta, omit=[], addOns=[], heat='') {
     if(busy)return;
     const key=selectionKey(id,omit,addOns,heat);
     const quantity=Math.max(0,Math.min(20,(selections[key]?.qty||0)+delta));
     const other=Object.values(selections).filter(line=>line.id===id&&selectionKey(id,line.omit,line.addOns,line.heat)!==key).reduce((sum,line)=>sum+line.qty,0);
-    if(quantity+other>20||(delta>0&&quantity===selections[key]?.qty))return false;
+    if(quantity+other>20||(delta>0&&quantity===selections[key]?.qty)){
+      feedback.textContent=pickupText('Máximo 20 por platillo.','Up to 20 per dish.','До 20 порций одного блюда.');return false;
+    }
     if(delta>0&&quantity+other>config.dishes.find(d=>d.id===id)?.stock){feedback.textContent=gt('Agotado');return}
     if(quantity)selections[key]={id,qty:quantity,omit:[...omit],addOns:[...addOns].sort(),heat};
     else delete selections[key];
@@ -699,10 +721,12 @@ async function menu() {
       return;
     }
     if (button.dataset.filter) {
-      filterMenu(button.dataset.filter);
+      chooseCategory(button.dataset.filter);
     }
-    if (button.dataset.add && !busy) {
-      const dish=config.dishes.find(row=>row.id===button.dataset.add);
+    if ((button.dataset.add || button.dataset.standard) && !busy && !draftMode) {
+      // The special has a dedicated one-tap path. No extras or previous edits carry over.
+      if(button.dataset.standard&&(config.syncNotice||config.point&&!config.point.accepting))return;
+      const dish=config.dishes.find(row=>row.id===(button.dataset.standard||button.dataset.add));
       if(!dish||!change(dish.id,1))return;
       button.classList.add('added');
       button.innerHTML = `<span aria-hidden="true">✓</span> ${gt('Agregado')}`;
@@ -779,9 +803,8 @@ async function menu() {
     const countdown=()=>showClosing(config,()=>{
       expired=true;
       for(const d of config.dishes)if(d.closingPercent){d.price=d.original;delete d.closingPercent}
-      paintPrices();
+      config.point.accepting=false;paintPrices();
       reload.hidden=false;status.textContent=gt('El menú cambió. Revisa los platillos y precios de tu pedido.');
-      config.point.accepting=false;
       if(!busy)render();
       recheck();
     });
@@ -830,7 +853,7 @@ async function menu() {
           if(config.closing&&!fresh.closing){
             clearDeal();config.closing=null;
             for(const d of config.dishes)if(d.closingPercent){d.price=d.original;delete d.closingPercent}
-            paintPrices();config.point.accepting=false;render();
+            config.point.accepting=false;paintPrices();render();
           }
           if(!document.querySelector('.refresh-point')){
             const link=document.createElement('button');link.className='refresh-point';link.textContent=gt('Ver precios actualizados');link.onclick=()=>location.reload();app.prepend(link)
@@ -854,4 +877,11 @@ async function menu() {
   }
 }
 
-menu().catch(error => { app.textContent = gt(pointId!==null?'Este menú no está disponible.':'El demo no se pudo abrir.'); });
+menu().catch(() => {
+  const box=document.createElement('section'),message=document.createElement('p'),retry=document.createElement('button');
+  box.className='menu-retry';message.setAttribute('role','alert');
+  message.textContent=gt(pointId!==null?'Este menú no está disponible.':'El demo no se pudo abrir.');
+  retry.type='button';retry.textContent=pickupText('Intentar de nuevo','Try again','Загрузить ещё раз');
+  retry.onclick=()=>location.reload();
+  box.append(message,retry);app.replaceChildren(box);
+});

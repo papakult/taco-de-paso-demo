@@ -1,9 +1,11 @@
 <!doctype html>
-<html lang="es-US"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>El Jefe Tacos | Menú para TV</title><link rel="stylesheet" href="./style.css?v=fts62"><script defer src="./guest-i18n.js?v=costa36"></script><script defer src="./guest-dishes.js?v=menus16"></script><script defer src="./daily-special.js?v=1"></script>
-<script defer src="./truck-art.js?v=truck14"></script><script defer src="./live-menu.js?v=fts58"></script><script defer src="./tv.js?v=fts62"></script><link rel="stylesheet" href="./identity.css?v=menus16"></head>
+<html lang="es-US"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>El Jefe Tacos | Menú para TV</title>
+<script src="./menu-head.js?v=fts63"></script>
+<link rel="stylesheet" href="./style.css?v=fts62"><script defer src="./guest-i18n.js?v=costa36"></script><script defer src="./guest-dishes.js?v=menus16"></script><script defer src="./daily-special.js?v=1"></script>
+<script defer src="./truck-art.js?v=truck14"></script><script defer src="./live-menu.js?v=fts58"></script><script defer src="./tv.js?v=fts63"></script><link rel="stylesheet" href="./identity.css?v=menus16"></head>
 <body class="tv-page"><main class="tv-shell" id="tv-shell">
   <div class="tv-toolbar"><a href="./" class="tv-exit">Volver al menú</a><span>TV · 16:9</span><button id="tv-full" type="button">Pantalla completa</button></div>
-  <div class="tv-stage" id="tv-stage" aria-label="Menú en formato 16:9"><p class="tv-loading">Cargando el menú…</p></div>
+  <div class="tv-stage" id="tv-stage" aria-label="Menú en formato 16:9"><p class="tv-loading" data-menu-loading></p></div>
   <div class="tv-controls" id="tv-controls" hidden><button id="tv-prev" type="button">Anterior</button><span id="tv-pagination"></span><button id="tv-next" type="button">Siguiente</button></div>
   <p id="tv-notice" class="tv-notice" role="status"></p>
-</main></body></html>
+</main><script>window.menuHead?.paint()</script></body></html>

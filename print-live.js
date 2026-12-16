@@ -59,7 +59,7 @@ async function showPrintMenu() {
   const qr=menu.listing&&!draftMode?await pointQR():null;
   if(menu.pdfLayout==='large')format.value='large';
   if(draftMode){returnMenu.hidden=true;document.querySelector('#print').hidden=true}
-  document.title=menu.name+' | '+printText('Menú para imprimir');
+  if(window.menuHead)window.menuHead.update(menu.name);else document.title=menu.name+' | '+printText('Menú para imprimir');
   returnMenu.href=guestLanguage.link('./'+(menu.preview?'?preview=1':''));
   menu.dishes=menu.dishes.map(guestDishes);
   if (menu.syncNotice) throw new Error(printText(menu.syncNotice));
@@ -137,7 +137,7 @@ async function showPrintMenu() {
     button.disabled=format.disabled=true;
     try{
       const fresh=await readLiveMenu();
-      if(fresh.revision!==menu.revision||fresh.dishes.length!==menu.dishes.length||fresh.dishes.some((d,i)=>d.stock!==menu.dishes[i]?.stock||d.price!==menu.dishes[i]?.price)){menu=fresh;menu.dishes=menu.dishes.map(guestDishes);document.title=menu.name+' | '+printText('Menú para imprimir');await renderFormat()}
+      if(fresh.revision!==menu.revision||fresh.dishes.length!==menu.dishes.length||fresh.dishes.some((d,i)=>d.stock!==menu.dishes[i]?.stock||d.price!==menu.dishes[i]?.price)){menu=fresh;menu.dishes=menu.dishes.map(guestDishes);if(window.menuHead)window.menuHead.update(menu.name);else document.title=menu.name+' | '+printText('Menú para imprimir');await renderFormat()}
       printSheets();
     }catch{button.textContent=printText('No se pudo cargar el menú. Recarga la página.')}
     finally{button.disabled=format.disabled=false}

@@ -928,3 +928,57 @@ dialog.nutrition-panel::backdrop{background:rgba(6,13,16,.91);-webkit-backdrop-f
 .store .menu-grid.quick-list .dish .dish-content :is(h3,.dish-price,.dish-foot){grid-row:auto;font-size:1.03rem;line-height:1.17}
 .store .menu-grid.quick-list .dish .dish-content p,.store .menu-grid.quick-list .dish .dish-picture span{display:none}
 .store .menu-grid.quick-list .dish-foot button{font-size:.92rem;padding:.42rem}
+
+/* The first paint follows the menu grid. It contains no sample dishes or prices. */
+.menu-loading,.menu-retry{max-width:1300px;margin:auto;padding:2rem clamp(1rem,3vw,2rem);text-align:center;min-height:100svh;color:#172b25;font:600 1rem/1.5 system-ui}
+.loading-night body[data-page=menu]:has(.menu-loading),.loading-night .menu-loading,.menu-night .menu-retry{background:#1d3028;color:#f9edd6}
+.loading-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1rem,4vw,2.2rem);margin-block:2rem}
+.loading-cards i{display:block;position:relative;aspect-ratio:1/1.05;border-radius:20px;opacity:.11;background:radial-gradient(circle closest-side,currentColor 96%,transparent 100%) center 0 / 100% 70% no-repeat,linear-gradient(currentColor 0 0) center 81% / 74% 6% no-repeat,linear-gradient(currentColor 0 0) center 94% / 42% 5% no-repeat}
+@media(max-width:820px){.loading-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:no-preference){.loading-cards i{animation:wait-menu 1.65s ease-in-out infinite alternate}}
+@keyframes wait-menu{to{opacity:.055}}
+.menu-retry button{margin-top:1rem;background:#194b3b;color:white;min-height:48px;border-radius:2rem;border:1px solid currentColor;padding:.75rem 1.25rem}
+/* Let the category strip scroll on its own, without moving the dish grid sideways. */
+.store:not(.compact) .category-picker{display:none}
+.store:not(.compact) .filter-row{
+ display:flex;flex-flow:row nowrap;justify-content:flex-start;align-items:center;
+ position:sticky;top:0;z-index:2;gap:.45rem;
+ background:var(--sand);color:var(--text);border-bottom:1px solid var(--menu-rule);
+ overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;
+ padding:.5rem .3rem;margin:.5rem auto .75rem;max-width:100%;
+}
+.store:not(.compact) .filter-row button{min-height:44px;flex:none;max-width:min(80vw,26rem);overflow-wrap:anywhere;padding:.5rem .95rem;font:650 .96rem/1.2 system-ui}
+.store .filter-row button:first-child{margin-left:auto}
+.store .filter-row button:last-child{margin-right:auto}
+.store .filter-row button:focus-visible{outline-offset:1px;outline-color:var(--text)}
+.store:not(.compact) .menu-grid .dish{scroll-margin-block:5rem 7rem}
+.store .daily-offer .promo-actions{display:flex;flex-direction:column-reverse;justify-content:center;align-items:stretch;gap:.2rem;max-width:100%}
+.store .plate-promo button{font:700 1rem/1.25 system-ui;min-height:44px;padding:.6rem 1.1rem;overflow-wrap:anywhere}
+.store .plate-promo button.promo-add{background:#194b3b;color:#fff;border:2px solid #163b30;min-height:50px}
+.store .plate-promo button.promo-add:hover,.store .plate-promo button.added{background:#265e47}
+.store .plate-promo button.promo-details{color:#62301d;background:transparent;text-decoration:underline;text-underline-offset:.2rem;border:0}
+.store .plate-promo button.promo-details:hover{background:#f5e1b5}
+@media(max-width:650px){
+ .store .daily-offer.plate-promo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.65rem .75rem;width:min(calc(100% - 1.5rem),32rem);padding:1rem .85rem}
+ .store .plate-promo img{width:clamp(4.5rem,23vw,7.5rem);height:auto;aspect-ratio:1}
+ .store .plate-promo div:only-of-type,.store .plate-promo>div:first-child,.store .plate-promo .promo-actions{grid-column:1/-1;width:100%}
+ .store .plate-promo h2{font-size:clamp(1rem,4.6vw,1.3rem);letter-spacing:0;line-height:1.13}
+ .store .plate-promo p{font-size:1rem}
+ .store .plate-promo p>span{width:100%}
+ .store .plate-promo .promo-actions{display:flex;flex-direction:row;align-items:center;gap:.4rem}
+ .store .plate-promo .promo-actions .promo-details{padding-inline:.38rem;font-size:.94rem;min-width:0}
+ .store .plate-promo .promo-actions .promo-add{padding-inline:.65rem;flex:1 0 58%}
+}
+#cart #send-order{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:.85rem 1.2rem;min-height:50px;gap:.25rem;white-space:normal;line-height:1.22}
+#cart #send-order small{font-size:.92rem;font-weight:550}
+.store .pickup-panel .share-menu{border:1px solid currentColor;color:inherit;background:transparent;min-height:44px;padding:.45rem .8rem;font:600 1rem/1.3 system-ui;border-radius:2rem}
+.store .pickup-panel .share-result{flex-basis:100%;margin:.3rem 0;text-align:center;overflow-wrap:anywhere}
+.store .pickup-panel .share-result:empty{display:none}
+.store .pickup-actions .share-menu,.store .pickup-actions .share-result{grid-column:1/-1;color:var(--text)}
+.store .pickup-panel .pickup-actions{row-gap:.65rem}
+.store .pickup-actions .share-result a{overflow-wrap:anywhere;display:block;width:100%;margin-top:.35rem}
+
+@media(max-width:350px){
+ .store:not(.compact) .menu-grid:not(.quick-list) .dish .dish-topline h3{font-size:1.04rem;line-height:1.18}
+}
+.store .filter-row,.store .plate-promo,#app .pickup-actions{scroll-margin-block:4.7rem 7rem}

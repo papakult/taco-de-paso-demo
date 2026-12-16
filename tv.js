@@ -70,7 +70,7 @@ async function refresh() {
     const next=await readLiveMenu();
     if(!draftMode)qrSrc ||= await pointQR();
     status.textContent=tvText(next.syncNotice||'');
-    document.title=next.name+' | '+tvText('Menú para TV');
+    if(window.menuHead)window.menuHead.update(next.name);else document.title=next.name+' | '+tvText('Menú para TV');
     returnLink.href=guestLanguage.link('./'+(next.preview?'?preview=1':''));
     if(!Array.isArray(next.dishes) || !next.dishes.length) throw new Error();
     const snapshot=next.revision+'|'+(next.closing?.percent||0)+'|'+next.dishes.map(d=>d.stock===0?1:0).join('')+'|'+(next.syncNotice?'cached':'live');
