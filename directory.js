@@ -73,7 +73,12 @@ function confirmSwitch(a){return e=>{
     }
    }catch{}
   };}
+const dealNotice=document.createElement('p');
+dealNotice.setAttribute('role','status');notice.after(dealNotice);
 function render(){
+ const nearby=coords?stores.filter(a=>a.closing&&distance(a)<=Number(radius.value||5)).sort((a,b)=>distance(a)-distance(b)):[];
+ dealNotice.hidden=!nearby.length;
+ dealNotice.textContent=nearby.length?x('Ofertas cerca de ti','Nearby deals','Скидки рядом')+' · '+nearby.map(a=>a.name+' −'+a.closing.percent+'%').join(' · '):'';
  const exact=exactStore();
  match.hidden=!exact;
  if(exact){
@@ -99,6 +104,7 @@ function render(){
   const photo=a.sample?`<img class="pic" alt="" src="./assets/${a.previewOnly?'kitchens/lc4.webp':a.number==='07'?'visit/el-jefe-night.jpg':'costa/01.webp'}">`:`<span class="pic">#${a.number}</span>`;
   card.innerHTML=`${photo}<div><div class="tags">#${a.number} ${a.sample?'<b>'+x('Demo','Demo','Демо')+'</b>':''}<span class="${a.accepting?'':'off'}">${a.accepting?x('Abierto','Open','Открыто'):a.paused?x('En pausa','Paused','Пауза'):x('Cerrado','Closed','Закрыто')}</span></div>
   <h2>${esc(a.name)}</h2><small class="menu-code">${esc(a.code)}</small><p>${esc(a.address)}${dist}</p><p>${esc(a.cuisine||x('Comida','Food','Еда'))} · ${hours}${price}</p>
+  ${a.closing?'<p><b>−'+a.closing.percent+'% '+x('hasta las ','until ','до ')+esc(a.closing.end)+'</b></p>':''}
   <a class="go" href="./?listing=${encodeURIComponent(a.id)}&amp;lang=${lang}">${x('Ver menú','View menu','В меню')}</a>
   ${map&&!a.previewOnly?'<button class="loc">'+x('Mapa','Map','На карте')+'</button>':''}
   ${a.sample?'':`<a class="route" href="https://www.google.com/maps/dir/?api=1&amp;destination=${pos.join(',')}" rel="noopener" target="_blank">${x('Ruta','Directions','Маршрут')}</a>`}</div>`;
@@ -141,21 +147,32 @@ near.onclick=()=>{
   render();
  },fail,{timeout:8000});
 };
-async function load(){
+let loadingList=false,lastList='';
+async function load(refresh=false){
+ if(loadingList||document.hidden&&refresh)return;
+ loadingList=true;
  try{
-  let after=0;
+  let after=0;const next=[];
   do{
    const res=await fetch(root+'/api/directory?after='+after,{cache:'no-store',signal:AbortSignal.timeout(12000)});
    if(!res.ok)throw Error();
-   const data=await res.json();stores.push(...data.stores);after=data.after;
+   const data=await res.json();next.push(...data.stores);after=data.after;
   }while(after);
+  const sig=JSON.stringify(next.map(({clock,closing,...a})=>[a,closing?.percent,closing?.end]));
+  if(refresh&&sig===lastList)return;
+  lastList=sig;stores=next;failed=false;
+  const prev=kind.value;kind.replaceChildren();
   kind.add(new Option(x('Toda la comida','All cuisines','Все кухни'),''));
   for(const v of new Set(stores.map(a=>a.cuisine).filter(Boolean)))kind.add(new Option(v,v));
+  if([...kind.options].some(o=>o.value===prev))kind.value=prev;
   radius.onchange=()=>radius.value&&!coords?near.click():render();q.oninput=budget.onchange=kind.onchange=$('#open').onchange=render;
   notice.textContent='';render();
+  if(refresh)return;
   const active=stores.find(a=>a.id===params.get('listing'));
   if(active&&markers.has(active.id))select(active,false);
- }catch{failed=true;notice.textContent=x('No se pudo cargar la lista.','Could not load places.','Не удалось загрузить точки.');const btn=document.createElement('button');btn.textContent=x('Reintentar','Retry','Повторить');btn.onclick=()=>location.reload();notice.append(btn)}
+ }catch{if(refresh)return;failed=true;notice.textContent=x('No se pudo cargar la lista.','Could not load places.','Не удалось загрузить точки.');const btn=document.createElement('button');btn.textContent=x('Reintentar','Retry','Повторить');btn.onclick=()=>location.reload();notice.append(btn)}finally{loadingList=false}
 }
+setInterval(()=>load(true),30000);
+document.addEventListener('visibilitychange',()=>load(true));
 notice.textContent=x('Buscando…','Searching…','Ищу точки…');load();
 })();

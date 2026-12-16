@@ -372,7 +372,7 @@ function storefront(config, compact = false) {
       <div class="grid menu-grid">${config.dishes.map(dish => `<article class="dish" data-category="${escape(categoryOf(dish))}">
         ${dish.displayNumber ? `<span class="dish-number">№ ${escape(dish.displayNumber)}</span>` : ''}
         ${compact ? `<div class="dish-picture">${image(dish.photo, dish.name, 'dish-photo')}</div>` : `<button type="button" class="dish-picture nutrition-trigger" data-nutrition="${escape(dish.id)}" aria-haspopup="dialog" aria-label="${escape(gt('Ver detalles de {name}',{name:dish.name}))}">${image(dish.photo, '', 'dish-photo')}<span>${gt('Ver detalles')}</span></button>`}<div class="dish-content"><div class="dish-topline">
-        <h${compact ? '5' : '3'}>${escape(dish.name)}</h${compact ? '5' : '3'}><strong class="dish-price">${money(dish.price)}</strong></div>
+        <h${compact ? '5' : '3'}>${escape(dish.name)}</h${compact ? '5' : '3'}><strong class="dish-price">${closingPrice(dish)}</strong></div>
         <p>${escape(dish.description)}</p><div class="dish-foot">
         ${compact ? '' : `<button ${dish.stock===0?'disabled':''} data-add="${escape(dish.id)}"  aria-label="${escape(gt('Agregar al carrito: {name}',{name:dish.name}))}">${dish.stock===0?gt('Agotado'):'＋ '+gt('Agregar al carrito')}</button>`}</div>
       </div></article>`).join('')}</div>
@@ -671,14 +671,41 @@ async function menu() {
 
   render();
   if(config.listing){
-    let checking=false;
+    let checking=false,expired=false;
+    const countdown=()=>showClosing(config,()=>{
+      expired=true;
+      for(const d of config.dishes)if(d.closingPercent){d.price=d.original;delete d.closingPercent}
+      paintPrices();
+      reload.hidden=false;status.textContent=gt('El menú cambió. Revisa los platillos y precios de tu pedido.');
+      config.point.accepting=false;
+      if(!busy)render();
+      recheck();
+    });
+    function paintPrices(){
+      app.querySelectorAll('.menu-grid .dish-price').forEach((el,i)=>{if(config.dishes[i])el.innerHTML=closingPrice(config.dishes[i])});
+    }
+    let clearDeal=countdown();
     async function recheck(){
       if(document.hidden||checking||busy)return;
       checking=true;
       try{
         const fresh=await readLiveMenu();
+        if((expired||fresh.revision!==config.revision)&&(config.closing||fresh.closing)&&
+           fresh.revision.split(':closing-')[0]===config.revision.split(':closing-')[0]&&
+           config.dishes.length===fresh.dishes.length&&config.dishes.every((d,i)=>d.id===fresh.dishes[i].id&&d.stock===fresh.dishes[i].stock)){
+          clearDeal();expired=false;
+          config.dishes.forEach((d,i)=>{
+            const r=fresh.dishes[i];d.price=r.price;d.original=r.original;d.closingPercent=r.closingPercent;
+          });
+          Object.assign(config,{point:fresh.point,revision:fresh.revision,closing:fresh.closing});
+          const special=app.querySelector('.daily-offer');
+          if(special)special.hidden=!fresh.special;
+          paintPrices();clearDeal=countdown();request=null;
+          if(getLines().length)status.textContent=gt('El menú cambió. Revisa los platillos y precios de tu pedido.');
+          reload.hidden=true;render();return;
+        }
         if(fresh.revision!==config.revision||fresh.point?.accepting!==config.point?.accepting||fresh.dishes.some((d,i)=>config.dishes[i]?.stock!==d.stock)){
-          if(!serviceAlerts.enabled()&&![...receipts.values()].some(t=>t.state<3)&&!document.querySelector('dialog[open]')&&app.querySelector('audio')?.paused&&!getLines().length){location.reload();return}
+          if(!document.querySelector('.order-review form')&&!serviceAlerts.enabled()&&![...receipts.values()].some(t=>t.state<3)&&!document.querySelector('dialog[open]')&&app.querySelector('audio')?.paused&&!getLines().length){location.reload();return}
           if(!document.querySelector('.refresh-point')){
             const link=document.createElement('button');link.className='refresh-point';link.textContent=gt('Ver precios actualizados');link.onclick=()=>location.reload();app.prepend(link)
           }

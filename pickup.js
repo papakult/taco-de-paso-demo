@@ -15,6 +15,11 @@ function mountPickup(config){
   info.textContent=[pt.sample?x('Demo','Demo','Демо'):'',pt.number?'#'+pt.number:'',pt.address,pt.window?x('Ventanilla ','Window ','Окно ')+pt.window:'',pt.configured?(pt.start===pt.end?x('24 h','24 h','24 ч'):(pt.next==null?'':pt.next===0?x('Hoy ','Today ','Сегодня '):x('Mañana ','Tomorrow ','Завтра '))+pt.start+'–'+pt.end+' '+pt.zone.split('/')[1].replaceAll('_',' ')):'',pt.paused?x('En pausa','Paused','Прием на паузе'):pt.accepting&&pt.cash?x('Efectivo en ventanilla','Cash at pickup','Наличные у окна'):pt.accepting?x('Solo pruebas','Test orders only','Только пробные заказы'):x('Sin pedidos','Orders closed','Прием заказов закрыт')].filter(Boolean).join(' · ');
   info.className='point-summary';
   bar.append(info);
+  if(config.rating?.n){
+   const label=document.createElement('strong');
+   label.textContent=config.rating.stars+' / 5 · '+x('Pedidos calificados','Rated orders','Оценок за заказы')+' '+config.rating.n;
+   bar.append(label);
+  }
  }
  const settings=document.createElement('details');
  settings.className='guest-alert-settings';
@@ -118,6 +123,7 @@ function showPickup(t){
  ${t.state===0?`<div><button type="button" class="cancel-ticket">${x('Cancelar pedido','Cancel order','Отменить заказ')}</button><small class="cancel-help">${x('Solo antes de empezar a cocinar.','Only before cooking starts.','Пока кухня не начала готовить.')}</small></div>`:''}
  ${t.sample&&t.state<3?refusalForm(x,t.seq,t.state,true):''}
  ${t.state>=3?`<button>${x('Ocultar','Hide','Скрыть')}</button>`:''}<span role="status"></span>`;
+ if(t.state===3)mountReview(t,card);
  if(!previous){holder.prepend(card);holder.scrollTop=0}
  const link=document.getElementById('showTickets');
  link.hidden=false;
@@ -178,4 +184,68 @@ function trackPickup(bar){
   }finally{checking=false}
  };
  check();setInterval(check,5000);document.addEventListener('visibilitychange',check);
+}
+
+function mountReview(ticket,card){
+ const x=pickupText,box=document.createElement('div');
+ box.className='order-review';
+ card.insertBefore(box,card.querySelector(':scope > button'));
+ function done(r){
+  ticket.review=r;
+  box.innerHTML='<b>'+x('Gracias por tu opinión','Thanks for your review','Спасибо за отзыв')+' · '+r.stars+'/5</b>';
+  if(r.note){const p=document.createElement('p');p.textContent=r.note;box.append(p)}
+ }
+ if(ticket.review)return done(ticket.review);
+ box.innerHTML=`<form>
+  <b>${x('¿Cómo estuvo tu pedido?','How was your order?','Как вам заказ?')}</b>
+  <div class="order-stars">${[1,2,3,4,5].map(i=>`<button type="button" aria-label="${i} / 5" aria-pressed="false" data-rate="${i}">★</button>`).join('')}</div>
+  <label>${x('Comentario opcional para el dueño','Optional note for the owner','Комментарий для владельца по желанию')}<textarea maxlength="400" rows="2"></textarea></label>
+  <button type="submit" disabled>${x('Enviar reseña','Send review','Отправить отзыв')}</button>
+  <p role="status"></p></form>`;
+ const form=box.querySelector('form'),submit=form.querySelector('button[type=submit]'),buttons=form.querySelectorAll('[data-rate]');
+ let stars=0;
+ for(const b of buttons)b.onclick=()=>{
+  stars=Number(b.dataset.rate);submit.disabled=false;
+  for(const s of buttons){
+   s.classList.toggle('filled',Number(s.dataset.rate)<=stars);
+   s.setAttribute('aria-pressed',String(Number(s.dataset.rate)===stars));
+  }
+ };
+ form.onsubmit=async ev=>{
+  ev.preventDefault();if(!stars||submit.disabled)return;
+  submit.disabled=true;const msg=form.querySelector('p');msg.textContent='…';
+  const data={listing:pointId,request:ticket.request};
+  try{
+   const r=await ticketRequest('review',{...data,stars,note:form.querySelector('textarea').value.trim()});
+   done(r.review);
+  }catch(err){
+   try{const t=await ticketRequest('status',data);if(t.review)return done(t.review)}catch{}
+   msg.textContent=x('Revisa la conexión y vuelve a intentar.','Check your connection and retry.','Проверьте связь и попробуйте снова.');
+   submit.disabled=false;
+  }
+ };
+}
+function closingPrice(dish){
+ return (dish.closingPercent?`<small class="was"><del>${money(dish.original)}</del> −${dish.closingPercent}%</small>`:'')+money(dish.price);
+}
+function showClosing(config,expired){
+ const deal=config.closing,x=pickupText;
+ document.querySelector('.closing-price')?.remove();
+ if(!deal)return ()=>{};
+ const panel=document.createElement('section');
+ panel.className='closing-price';
+ const title=document.createElement('strong'),time=document.createElement('time');
+ title.textContent=x('Antes del cierre','Closing special','Перед закрытием')+' · −'+deal.percent+'%';
+ panel.append(title,time);
+ document.querySelector('.store-hero').after(panel);
+ const end=Date.now()+deal.seconds*1000;
+ const paint=()=>{
+  const seconds=Math.max(0,Math.ceil((end-Date.now())/1000));
+  if(!seconds){
+   clearInterval(timer);panel.remove();expired();return;
+  }
+  time.textContent=x('Hasta las ','Until ','До ')+deal.end+' · '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+ };
+ const timer=setInterval(paint,1000);paint();
+ return ()=>{clearInterval(timer);panel.remove()};
 }

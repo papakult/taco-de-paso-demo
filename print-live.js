@@ -36,7 +36,7 @@ const safe = value => String(value ?? '').replace(/[&<>"']/g, char => ({
 
 function printItem(dish) {
   return `<section class="print-item">
-    <p class="print-number">${dish.displayNumber ? '№ '+safe(dish.displayNumber) : ''}</p>
+    <p class="print-number">${dish.closingPercent?'−'+dish.closingPercent+'% · ':''}${dish.displayNumber ? '№ '+safe(dish.displayNumber) : ''}</p>
     <h2>${safe(dish.name)}${dish.stock===0?' · '+printText('Agotado'):''}</h2>
     <b class="print-price">${usd.format(dish.price/100)}</b>
     <div class="print-photo">${dish.photo ? `<img src="${safe(dish.photo)}" alt="">` : ''}</div>
@@ -75,7 +75,9 @@ async function showPrintMenu() {
       const items = menu.dishes.slice(start, start+pageSize);
       const content = items.map(printItem).join('');
       const dates = new Intl.DateTimeFormat(guestLanguage.locale,{timeZone:'UTC',month:'short',day:'numeric',year:'numeric'});
-      const priceNote=menu.day&&items.some(dish=>dish.id===menu.special?.id)
+      const priceNote=menu.closing&&items.some(i=>i.closingPercent)
+        ? ({ru:'Скидка до ',es:'Oferta hasta ',en:'Offer until '}[guestLanguage.code]||'Offer until ')+menu.closing.end+' · '+menu.day
+        :menu.day&&items.some(dish=>dish.id===menu.special?.id)
         ? printText('Especial del día válido el {date}',{date:dates.format(new Date(menu.day+'T00:00:00Z'))})
         : menu.listing&&!menu.point?.sample?'USD':printText('Precios de muestra en USD');
       pages.push(`<article class="page ${menu.dishes.length<=3?'short-menu':''} ${overview ? 'sheet' : 'large'} ${start===0?'opening-page':''}">
