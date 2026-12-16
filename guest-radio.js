@@ -29,9 +29,23 @@ function setupGuestRadio(app) {
   const x=(es,en,ru)=>({es,en,ru})[guestLanguage.code]||es;
   let station=0,requested=false,generation=0,channel={},fallback=false;
   let showTimer,hideTimer,streamTimer,speech,volume;
-  const live=()=>station===0&&requested&&!player.paused;
+  let buffering=false;
+  const live=()=>station===0&&requested&&!player.paused&&!buffering;
+  const join=document.createElement('button');
+  join.className='radio-join';join.type='button';join.hidden=true;
+  join.textContent=x('Escuchar la estación del negocio','Play this location’s stream','Включить эфир заведения');
+  tools.append(join);
+  join.onclick=()=>{stop();station=0;play()};
+  function watchdog(){
+    const id=generation;
+    if(!requested||streamTimer)return;
+    streamTimer=setTimeout(()=>{streamTimer=null;if(id===generation)fail()},12000);
+  }
+  function disarm(){clearTimeout(streamTimer);streamTimer=null}
   function updateLabel(){
-    stationName.textContent=guestStations[station][0]+(station===0&&fallback?x(' · Música local',' · Local mix',' · Локальный микс'):'');
+    const own=!station&&!fallback&&!!channel.stream&&(!requested||player.getAttribute('src')===channel.stream);
+    join.hidden=!(!station&&requested&&channel.stream&&!own);
+    stationName.textContent=(own?x('FTS · En vivo','FTS · Live','FTS · Свой эфир'):guestStations[station][0])+(station===0&&fallback?x(' · Música local',' · Local mix',' · Локальный микс'):'');
   }
   function hideSpot(){
     clearTimeout(hideTimer);ad.hidden=true;ad.textContent='';
@@ -73,13 +87,14 @@ function setupGuestRadio(app) {
     }).then(r=>r.ok?r.json():null).then(data=>{
       if(!data||data.listing!==pointId)return;
       channel=data;
-      // Do not switch a station that the guest has already started.
+      // If the guest started the local mix during loading, offer an explicit switch.
+      updateLabel();
       scheduleSpot(6000);
     }).catch(()=>{});
   }
   function stop(){
     ++generation;requested=false;button.setAttribute('aria-pressed','false');
-    clearTimeout(streamTimer);clearSpots();
+    disarm();buffering=false;clearSpots();
     player.pause();player.removeAttribute('src');player.load();
     fallback=false;updateLabel();
   }
@@ -96,11 +111,10 @@ function setupGuestRadio(app) {
     if(station===0)window.speechSynthesis?.getVoices();
     const custom=station===0&&!fallback&&channel.stream?.startsWith('https://');
     const src=custom?channel.stream:guestStations[station][1];
-    clearTimeout(streamTimer);
-    if(custom)streamTimer=setTimeout(()=>{if(id===generation)fail()},12000);
+    disarm();buffering=true;watchdog();
     player.loop=src===ftsSong;
     if(player.getAttribute('src')!==src)player.src=src;
-    button.setAttribute('aria-pressed','true');
+    updateLabel();button.setAttribute('aria-pressed','true');
     try{await player.play()}catch{if(id===generation)fail()}
   }
   function step(n){
@@ -110,7 +124,9 @@ function setupGuestRadio(app) {
     status.hidden=true;updateLabel();
     if(resume)play();
   }
-  player.onplaying=()=>{clearTimeout(streamTimer);scheduleSpot(6000)};
+  player.onplaying=()=>{disarm();buffering=false;updateLabel();scheduleSpot(6000)};
+  player.onwaiting=()=>{if(requested){buffering=true;clearSpots();watchdog()}};
+  player.onstalled=()=>{if(player.readyState<3)player.onwaiting()};
   player.onpause=()=>{if(player.paused)clearSpots()};
   player.onerror=()=>{if(requested&&player.error)fail()};
   player.onended=()=>{if(requested)fail()};
@@ -172,7 +188,7 @@ function setupGuestViews(app) {
     if(next==='print'){
       const css=document.createElement('link');
       css.rel='stylesheet'; css.media='print'; css.id='guest-print-styles';
-      css.href='./print-live.css?v=cash15';
+      css.href='./print-live.css?v=fts62';
       document.head.append(css);
     }
     frame.src = source;

@@ -12,7 +12,7 @@ function mountPickup(config){
  play.textContent=x('Jugar','Play','Игра');play.setAttribute('aria-label','Truck Studio · '+play.textContent);bar.append(play);
  if(pt){
   const info=document.createElement('span');
-  info.textContent=[pt.sample?x('Demo','Demo','Демо'):'',pt.number?'#'+pt.number:'',pt.address,pt.window?x('Ventanilla ','Window ','Окно ')+pt.window:'',pt.configured?(pt.start===pt.end?x('24 h','24 h','24 ч'):(pt.next==null?'':pt.next===0?x('Hoy ','Today ','Сегодня '):x('Mañana ','Tomorrow ','Завтра '))+pt.start+'–'+pt.end+' '+pt.zone.split('/')[1].replaceAll('_',' ')):'',pt.paused?x('En pausa','Paused','Прием на паузе'):pt.accepting&&pt.cash?x('Efectivo en ventanilla','Cash at pickup','Наличные у окна'):pt.accepting?x('Solo pruebas','Test orders only','Только пробные заказы'):x('Sin pedidos','Orders closed','Прием заказов закрыт')].filter(Boolean).join(' · ');
+  info.textContent=[pt.sample?x('Demo','Demo','Демо'):'',pt.number?'#'+pt.number:'',pt.address,pt.window?x('Ventanilla ','Window ','Окно ')+pt.window:'',pt.configured?(pt.start===pt.end?x('24 h','24 h','24 ч'):(pt.next==null?'':pt.next===0?x('Hoy ','Today ','Сегодня '):x('Mañana ','Tomorrow ','Завтра '))+pt.start+'–'+pt.end+' '+pt.zone.split('/')[1].replaceAll('_',' ')):'',pt.paused?x('En pausa','Paused','Прием на паузе'):pt.accepting&&pt.zelle?x('Efectivo o Zelle al recoger','Cash or Zelle at pickup','Наличные или Zelle у окна'):pt.accepting&&pt.cash?x('Efectivo en ventanilla','Cash at pickup','Наличные у окна'):pt.accepting?x('Solo pruebas','Test orders only','Только пробные заказы'):x('Sin pedidos','Orders closed','Прием заказов закрыт')].filter(Boolean).join(' · ');
   info.className='point-summary';
   bar.append(info);
   if(config.rating?.n){
@@ -81,24 +81,48 @@ function cashInstructions(point){
  const x=pickupText;
  if(!point?.cash&&!point?.sample)return '';
  if(point.sample)return '<p class="cash-note">'+x('Demo de pago en efectivo en ventanilla. No tienes que pagar.','Cash pickup demo. No payment needed.','Пробный расчет наличными у окна. Платить не нужно.')+'</p>';
+ if(point.zelle)return '<p class="cash-note">'+x('Paga en efectivo o elige Zelle cuando el pedido esté listo. Espera a estar en la ventanilla.','Pay cash or choose Zelle when your order is ready. Wait until you are at the pickup window.','Наличные или Zelle. Дождитесь готовности и подойдите к окну выдачи, чтобы выбрать перевод.')+'</p>';
  return '<p class="cash-note">'+
  x('Paga en efectivo al recoger. Muestra tu número en la ventanilla.','Pay cash at pickup. Show your order number at the window.','Оплата наличными у окна. Покажите номер заказа при получении.')+'</p>';
 }
 function ticketPayment(t){
  const x=pickupText;
  if(t.state>=4)return '<p>'+x('No hay que pagar.','Nothing due.','Платить не нужно.')+'</p>';
+ if(t.payment==='zelle'){
+  const receipt='<strong>#'+escape(t.id)+' · '+money(t.total)+'</strong>';
+  if(t.state===3)return '<div class="cash-note">'+x('Zelle recibido','Zelle received','Получено через Zelle')+receipt+'</div>';
+  if(!t.zelle)return '<div class="cash-note">'+receipt+x('Los datos cambiaron. No envíes dinero. Habla con la caja.','Details changed. Do not send money. Check with the cashier.','Реквизиты изменились. Не переводите деньги, уточните у кассира.')+'</div>';
+  const {account,recipient,qr}=t.zelle;
+  return `<div class="cash-note bank-details"><strong>Zelle · ${x('Por verificar','Awaiting verification','Ждем проверки кассиром')}</strong>${receipt}
+   <p>${x('Verifica el nombre en tu banco antes de enviar.','Check the recipient in your bank before sending.','Сверьте получателя в приложении банка перед переводом.')}</p>
+   <strong>${escape(recipient)}</strong><div dir="ltr">${escape(account)}</div>
+   <button type="button" class="copy-amount">${x('Copiar monto','Copy amount','Скопировать сумму')} · ${(t.total/100).toFixed(2)}</button>
+   <button type="button" class="copy-zelle" >${x('Copiar correo o etiqueta','Copy email or tag','Скопировать почту или тег')}</button>
+   ${qr?`<img width="220" src="${escape(qr)}" alt="Zelle QR">`:''}
+   <p>${x('En tu banco, agrega el número de pedido en la nota. Si ya pagaste, no vuelvas a enviar dinero. La caja confirma el depósito.','In your bank app, put the order number in the memo. If you already paid, do not send again. The cashier verifies the deposit.','Укажите номер заказа в сообщении к переводу. Если уже оплатили, не отправляйте деньги повторно. Кассир проверит зачисление.')}</p>
+   ${t.zelle.reportedAt?`<p role="status">${x('Avisaste a la caja. Espera la verificación.','Cashier notified. Wait for verification.','Кассир видит вашу отметку. Дождитесь проверки.')}</p>`:`<button type="button" class="mark-sent">${x('Ya envié el pago','I sent the payment','Я отправил перевод')}</button>`}
+  </div>`;
+ }
  if(!['cash','demo'].includes(t.payment))return '';
- const label=t.state<3?(t.sample?x('Total de prueba','Demo total','Пробная сумма'):x('Efectivo en ventanilla','Cash at pickup','Наличными у окна')):
+ const label=t.zelleAvailable?x('Efectivo o Zelle','Cash or Zelle','Наличные или Zelle'):t.state<3?(t.sample?x('Total de prueba','Demo total','Пробная сумма'):x('Efectivo en ventanilla','Cash at pickup','Наличными у окна')):
    t.sample?x('Entrega de prueba','Demo pickup','Пробная выдача'):x('Efectivo recibido','Cash received','Наличные получены');
  return `<div class="cash-note">${t.sample?x('Demo sin cobro','Demo · no charge','Демо без оплаты'):''}
  <strong>${label} · ${money(t.total)}</strong>
- ${t.state===2?x('Muestra este número','Show this number','Покажите этот номер')+' <b>#'+escape(t.id)+'</b>':''}</div>`;
+ ${t.state===2?x('Muestra este número','Show this number','Покажите этот номер')+' <b>#'+escape(t.id)+'</b>':''}
+ ${t.zelleAvailable?`<button type="button" class="choose-zelle">${x('Elegir Zelle en ventanilla','Choose Zelle at the window','Выбрать Zelle у окна')}</button>`:''}</div>`;
 }
 function showPickup(t){
  const x=pickupText,holder=document.getElementById('tickets');
  if(!holder)return;
  const previous=receipts.get(t.request);
- if(previous&&previous.state>=t.state)return;
+ if(previous){
+  if(previous.state>t.state)return;
+  if(previous.state===t.state){
+   if(t.state!==2||previous.payment==='zelle'&&t.payment!=='zelle')return;
+   if(previous.payment===t.payment&&previous.zelleAvailable===t.zelleAvailable&&
+      previous.zelle?.account===t.zelle?.account&&previous.zelle?.reportedAt===t.zelle?.reportedAt&&previous.zelle?.qr===t.zelle?.qr)return;
+  }
+ }
  receipts.set(t.request,t);
  const focusTicket=()=>{
   const panel=document.querySelector('.guest-view[open]');
@@ -119,8 +143,8 @@ function showPickup(t){
  card.innerHTML=`<strong>#${escape(t.id)} · ${steps[t.state]}</strong>${t.state<4?`<progress max="4" value="${t.state+1}" aria-label="${steps[t.state]}"></progress>`:t.state===5?`<p>${refusalReasons(x)[t.reason]||''}</p>`:''}
  <p>${escape(t.location)} · ${escape(t.address)} ${t.window?' · '+x('Ventanilla','Window','Окно')+' '+escape(t.window):''}</p>
  ${ticketPayment(t)}
- <a class="receipt-link" href="#tickets">${x('Estado en este navegador','Status in this browser','Статус в этом браузере')}</a><details><summary>${money(t.total)} · ${t.payment==='test'?x('Prueba sin cobro','Test · no charge','Тест без оплаты'):x('Ver pedido','Order details','Состав заказа')}</summary>${t.lines.map(l=>`<p>${l.qty} × ${escape(l.name)} · ${money(l.qty*l.price)}${l.omit?.length?`<strong class="order-omissions">${escape(gt('Sin: {ingredients}',{ingredients:l.omit.map(v=>t.sample?guestDishes.ingredient(v):v).join(', ')}))}</strong>`:''}</p>`).join('')}</details>
- ${t.sample&&t.lines.some(l=>l.omit?.length)?`<div class="sample-preps">${t.lines.map(l=>`<p>${l.qty} × ${escape(l.name)} · <b>${l.omit?.length?escape(gt('Sin: {ingredients}',{ingredients:l.omit.map(guestDishes.ingredient).join(', ')})):x('Normal','Regular','Обычная порция')}</b></p>`).join('')}</div>`:''}
+ <a class="receipt-link" href="#tickets">${x('Estado en este navegador','Status in this browser','Статус в этом браузере')}</a><details><summary>${money(t.total)} · ${t.payment==='test'?x('Prueba sin cobro','Test · no charge','Тест без оплаты'):x('Ver pedido','Order details','Состав заказа')}</summary>${t.lines.map(l=>`<p>${l.qty} × ${escape(l.name)} · ${money(l.qty*l.price)}${addOnMarkup(l)}${l.omit?.length?`<strong class="order-omissions">${escape(gt('Sin: {ingredients}',{ingredients:l.omit.map(v=>t.sample?guestDishes.ingredient(v):v).join(', ')}))}</strong>`:''}</p>`).join('')}</details>
+ ${t.sample&&t.lines.some(l=>l.omit?.length||l.addOns?.length||l.heat)?`<div class="sample-preps">${t.lines.map(l=>`<p>${l.qty} × ${escape(l.name)} · <b>${l.omit?.length?escape(gt('Sin: {ingredients}',{ingredients:l.omit.map(guestDishes.ingredient).join(', ')})):l.heat||l.addOns?.length?'':x('Normal','Regular','Обычная порция')}</b>${addOnMarkup(l)}</p>`).join('')}</div>`:''}
  ${t.sample&&t.state<3?`<button>${x('Cocina demo','Demo kitchen','Демо-кухня')} · ${acts[t.state]}</button>`:''}
  ${t.state===0?`<div><button type="button" class="cancel-ticket">${x('Cancelar pedido','Cancel order','Отменить заказ')}</button><small class="cancel-help">${x('Solo antes de empezar a cocinar.','Only before cooking starts.','Пока кухня не начала готовить.')}</small></div>`:''}
  ${t.sample&&t.state<3?refusalForm(x,t.seq,t.state,true):''}
@@ -143,6 +167,34 @@ function showPickup(t){
    card.querySelector('span').textContent=e.message;buttons.forEach(b=>b.disabled=false);
   }
  }
+ const choose=card.querySelector('.choose-zelle'),copy=card.querySelector('.copy-zelle');
+ const amount=card.querySelector('.copy-amount');
+ if(amount)amount.onclick=async()=>{
+  const text=(t.total/100).toFixed(2);
+  try{await navigator.clipboard.writeText(text);amount.textContent=x('Copiado','Copied','Скопировано')+' · '+text}
+  catch{amount.textContent=text;amount.style.userSelect='all'}
+ };
+ const sent=card.querySelector('.mark-sent');
+ if(sent)sent.onclick=async()=>{
+  if(sent.disabled)return;
+  sent.disabled=true;
+  try{showPickup(await ticketRequest('zelle',{listing:pointId,request:t.request,orderId:t.id,amount:t.total,reportSent:true}))}
+  catch(e){if(sent.isConnected){card.querySelector('span').textContent=e.message;sent.disabled=false}}
+ };
+ if(choose)choose.onclick=async()=>{
+  if(choose.disabled)return;
+  choose.disabled=true;
+  const key={listing:pointId,request:t.request};
+  try{showPickup(await ticketRequest('zelle',{...key,orderId:t.id,amount:t.total}))}
+  catch(e){
+   try{showPickup(await ticketRequest('status',key))}catch{}
+   if(choose.isConnected){card.querySelector('span').textContent=e.message;choose.disabled=false}
+  }
+ };
+ if(copy)copy.onclick=async()=>{
+  try{await navigator.clipboard.writeText(t.zelle.account);copy.textContent=x('Copiado','Copied','Скопировано')}
+  catch{copy.textContent=x('Mantén pulsado el texto para copiar','Press and hold the text to copy','Удерживайте текст, чтобы скопировать')}
+ };
  if(cancel)cancel.onclick=()=>{
   if(confirm(x('¿Cancelar el pedido','Cancel order','Отменить заказ')+' #'+t.id+'?'))closeTicket('cancel');
  };

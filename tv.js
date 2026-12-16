@@ -48,12 +48,16 @@ function update() {
   const sections = config.boards[index];
   frame.className = 'tv-stage ' + (config.theme === 'night' ? 'tv-night' : 'tv-day');
   menuIdentity(frame,config);
+  const pattern=['16','178','172'].includes(config.tvFrame)?config.tvFrame:'';
+  frame.classList.toggle('tv-trim',!!pattern);
+  frame.style.setProperty('--trim',pattern?'url("./assets/header/mandala-'+pattern+'.webp")':'none');
   frame.innerHTML = `<header class="tv-heading"><div class="tv-tenant">${config.logo ? `<img class="tenant-logo" src="${esc(config.logo)}" alt="">` : ''}<div><p>${config.point?.number?'#'+config.point.number+' · ':''}${esc(tvText(config.location))}</p><h1>${esc(config.name)}</h1></div></div><div class="tv-menu-title">${config.closing?'−'+config.closing.percent+'% · '+esc(config.closing.end):tvText('Menú')}</div></header>
     <div class="tv-sections${guestDishes.isCosta(config)?' costa-board':''}" style="--columns:${sections.length}">${sections.map(section=>`<section class="tv-section">
         ${section.items[0].photo?`<img class="tv-section-photo" src="${esc(section.items[0].photo)}" alt="">`:''}
         <h2 class="tv-category">${esc(config.listing&&!config.point?.sample?section.name:sectionLabel(section.name))}</h2>
         ${section.items.map(dish=>`<div class="tv-line"><span><small>${dish.displayNumber?'#'+esc(dish.displayNumber):''}</small> ${esc(dish.name)}${dish.stock===0?' · '+tvText('Agotado'):''}</span><b>${dish.closingPercent?'−'+dish.closingPercent+'% · ':''}${usd.format(dish.price/100)}</b></div>`).join('')}</section>`).join('')}</div>
-    <footer class="tv-footer"><div><b>${tvText('Escanea para ver el menú')}</b><small>${config.listing&&!config.point?.sample?'USD':tvText('Menú de muestra · Precios en USD')}</small></div><img src="${qrSrc}" alt="${tvText('Código QR del menú')}"></footer>`;
+    <footer class="tv-footer"><div><b>${draftMode?tvText('Menú'):tvText('Escanea para ver el menú')}</b><small>${config.listing&&!config.point?.sample?'USD':tvText('Menú de muestra · Precios en USD')}</small></div>${qrSrc?`<img src="${qrSrc}" alt="${tvText('Código QR del menú')}">`:''}</footer>`;
+  if(draftMode){returnLink.hidden=true;expand.hidden=true;draftEvent('menu-shown')}
   track.hidden = pages < 2;
   pageText.textContent = tvText('Página {n} de {total}',{n:index+1,total:pages});
 }
@@ -64,7 +68,7 @@ async function refresh() {
   refreshing=true;
   try {
     const next=await readLiveMenu();
-    qrSrc ||= await pointQR();
+    if(!draftMode)qrSrc ||= await pointQR();
     status.textContent=tvText(next.syncNotice||'');
     document.title=next.name+' | '+tvText('Menú para TV');
     returnLink.href=guestLanguage.link('./'+(next.preview?'?preview=1':''));
@@ -90,10 +94,16 @@ async function refresh() {
   } finally {refreshing=false}
 }
 
-function move(step) {
+let rotation;
+function restartRotation(){
+  clearInterval(rotation);
+  rotation=setInterval(()=>{if(!reducedMotion.matches && !document.hidden)move(1,true)},18000);
+}
+function move(step, automatic=false) {
   if(!config || pages<2) return;
   index=(index+step+pages)%pages;
   update();
+  if(!automatic)restartRotation();
 }
 document.querySelector('#tv-prev').addEventListener('click',()=>move(-1));
 document.querySelector('#tv-next').addEventListener('click',()=>move(1));
@@ -119,5 +129,5 @@ document.addEventListener('fullscreenchange',()=>{
 });
 refresh();
 setInterval(refresh,30000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
-setInterval(()=>{ if(!reducedMotion.matches && !document.hidden && !track.contains(document.activeElement)) move(1); },18000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){refresh();restartRotation()}});
+restartRotation();

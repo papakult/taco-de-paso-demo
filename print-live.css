@@ -87,5 +87,18 @@ body {background:#e2ddd0;color:#172e24;font-family:var(--menu-font)}
 @media print{
  .page{break-inside:avoid;page-break-inside:avoid}
  .print-item,.print-photo,.print-item img{break-inside:avoid;page-break-inside:avoid}
- .page.large .print-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .page.large:not(.short-menu) .print-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* Print the artwork even if background graphics are disabled in the print dialog. */
+.page.framed{position:relative;overflow:clip}
+.page.framed>img{position:absolute;top:-11mm;width:22mm;height:22mm;pointer-events:none}
+.page.framed>.trim-left{left:-11mm}
+.page.framed>.trim-right{right:-11mm}
+.page.framed .print-header{padding-inline:6mm}
+.page.ink-choice{--paper-ink:color-mix(in srgb,var(--chosen-ink) 43%,#0a1116);--paper-light:color-mix(in srgb,var(--chosen-ink) 13%,white)}
+.page.ink-choice.ink-choice :is(.print-price,h1,.print-footer){color:var(--paper-ink)}
+.page.ink-choice.ink-choice :is(.print-header,.print-number){background:var(--paper-light);color:var(--paper-ink)}
+.page.ink-choice.ink-choice .print-header{border-bottom:1mm solid var(--chosen-ink)}
+.page.ink-choice.ink-choice .print-header:after{display:none}
+.page.ink-choice.ink-choice .print-footer{border-color:var(--chosen-ink)}

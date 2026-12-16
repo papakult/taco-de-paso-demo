@@ -40,12 +40,36 @@ function showFacts(container,dish,omit,portion,sample){
   container.classList.toggle('adjusted',changed&&Boolean(adjusted));
   container.nextElementSibling.textContent=note+(sample&&adjusted?' '+gt('Estimación de muestra. La receta y el tamaño de la porción pueden variar.'):'');
 }
+function spiceLabels(){
+ const x=pickupText;
+ return {'':x('Normal','Regular','Обычная'),none:x('Sin picante','No spice','Без остроты'),medium:x('Picante medio','Medium heat','Средняя острота'),hot:x('Muy picante','Hot','Острое')};
+}
+function addOnMarkup(line){
+ const charge=line.surcharge??(line.extras||[]).reduce((sum,e)=>sum+(line.addOns?.includes(e.name)?e.price:0),0);
+ const extraText=line.addOns?.length?'+ '+line.addOns.join(', ')+(charge?' (+'+money(charge*line.qty)+')':''):'';
+ const text=[extraText,line.heat?spiceLabels()[line.heat]:''].filter(Boolean).join(' · ');
+ return text?`<small class="order-omissions">${escape(text)}</small>`:'';
+}
+function extrasNutrition(){
+ return pickupText('Calorías y nutrientes sin extras.','Calories and macros exclude extras.','Калории и БЖУ указаны без добавок.');
+}
+function optionsMarkup(dish){
+ const x=pickupText;
+ const extras=dish.extras?.length?`<fieldset class="ingredient-options dish-options"><legend>${x('Extras por porción','Extras per serving','Добавки на порцию')}</legend>
+  ${dish.extras.map(({name,price})=>`<label><input type="checkbox" data-extra value="${escape(name)}"> <span>${escape(name)}</span><b>+${money(price)}</b></label>`).join('')}</fieldset>`:'';
+ const heat=dish.allowHeat?`<fieldset class="ingredient-options dish-options"><legend>${x('Picante','Spice level','Острота')}</legend>
+  ${Object.entries(spiceLabels()).map(([value,label])=>`<label><input type="radio" name="dish-heat" value="${value}" ${value?'':'checked'}> ${label}</label>`).join('')}</fieldset>`:'';
+ return extras+heat;
+}
+function unitCost(dish,addOns){
+ return dish.price+(dish.extras||[]).reduce((sum,e)=>sum+(addOns.includes(e.name)?e.price:0),0);
+}
 function cartNutrition(line){
-  if(!line.nutrition||!line.omit.length)return '';
+  if(!line.nutrition||!line.omit.length&&!line.addOns?.length)return '';
   const facts=adjustedNutrition(line,line.omit);
   if(!facts)return `<small class="cart-nutrition">${gt('Faltan datos para calcular tu porción.')}</small>`;
   const values=macroLabels.map((label,i)=>label+' '+formatAmount.format(facts[factKeys[i+1]])+' '+gt('g'));
-  return `<small class="cart-nutrition">${gt('Por porción')} · ${facts.kcal} ${gt('kcal')}<br>${values.join(' · ')}</small>`;
+  return `<small class="cart-nutrition">${gt('Por porción')} · ${facts.kcal} ${gt('kcal')}<br>${values.join(' · ')}${line.addOns?.length?'<br>'+extrasNutrition():''}</small>`;
 }
 
 async function api(path, data) {
@@ -331,12 +355,22 @@ function storeContact(phone) {
   </section>`;
 }
 
+function etaLabel(pt){
+  if(!pt?.prep||!pt.accepting)return '';
+  return '<small class="prep-time">'+pickupText('Preparación aprox. ','Prep about ','Приготовление около ')+Number(pt.prep)+pickupText(' min',' min',' мин')+'</small>';
+}
 function dailyCard(config,poster) {
   const featured=config.dishes.find(d=>d.id===config.special?.id&&d.stock!==0);
-  return featured ? `<section class="daily-offer${poster?' comic-special':''}" aria-labelledby="daily-title">
-      <h2 id="daily-title">${gt('Especial del día')}</h2>
-      <p><span>${escape(featured.name)}</span> <del>${money(config.special.original)}</del> <b>${money(featured.price)}</b> <small>−10%</small></p>
-      <button type="button" data-nutrition="${escape(featured.id)}" aria-haspopup="dialog">${gt('Ver detalles')}</button>
+  const combo=!featured&&config.dishes.find(d=>d.stock!==0&&/(?:combo|комбо)/i.test(d.name+' '+d.id));
+  const choice=featured||combo;
+  if(!choice)return '';
+  const saving=featured&&!featured.closingPercent?config.special.original:choice.original;
+  const percent=saving>choice.price?Math.round(100*(1-choice.price/saving)):0;
+  return choice ? `<section class="daily-offer plate-promo${poster?' comic-special':''}" aria-labelledby="daily-title">
+      ${choice.photo?image(choice.photo,'','promo-photo'):''}
+      <div><h2 id="daily-title">${combo?pickupText('Combo','Combo','Комбо'):gt('Especial del día')}</h2>
+      <p><span>${escape(choice.name)}</span> ${percent?`<del>${money(saving)}</del>`:''} <b>${money(choice.price)}</b> ${percent?`<small>−${percent}%</small>`:''}</p></div>
+      <button type="button" data-nutrition="${escape(choice.id)}" aria-haspopup="dialog">${gt('Ver detalles')}</button>
     </section>` : '';
 }
 function storefront(config, compact = false) {
@@ -373,6 +407,13 @@ function storefront(config, compact = false) {
     <section class="dish-area" id="${mainId}">
       <h${compact ? '4' : '2'}>${gt('El menú')}</h${compact ? '4' : '2'}>
       ${config.dishes.some(d => d.displayNumber) ? `<p class="catalog-note">${gt(guestDishes.isCosta(config)?'Fotos y precios de muestra. Valores nutricionales aproximados.':'Fotos ilustrativas.')}</p>` : ''}
+      ${compact?'':`<div class="fts-find">
+       <div>${etaLabel(config.point)}<button type="button" id="list-mode" aria-pressed="false">${pickupText('Lista compacta','Compact list','Короткий список')}</button></div>
+       <label for="dish-find">${pickupText('Busca por platillo o ingrediente','Find a dish or ingredient','Поиск по блюду или ингредиенту')}</label>
+       <input id="dish-find" type="search" autocomplete="off" maxlength="80" placeholder="${pickupText('Ej. pollo, salsa','Try chicken or salsa','Например, курица или соус')}">
+       <p id="dish-result" role="status" hidden></p>
+       <button id="find-reset" hidden type="button">${pickupText('Ver todo','Show all','Показать все')}</button>
+      </div>`}
       ${compact ? '' : `<label class="category-picker"><span>${gt('Categoría')}</span><select id="category-picker"><option value="all">${gt('Todo')}</option>${categories.map(c=>`<option value="${escape(c)}">${categoryTitle(c)}</option>`).join('')}</select></label><div class="filter-row" aria-label="${gt('Filtrar el menú')}"><button type="button" data-filter="all" aria-pressed="true">${gt('Todo')}</button>${categories.map(c=>`<button type="button" data-filter="${escape(c)}" aria-pressed="false">${categoryTitle(c)}</button>`).join('')}</div>`}
       <div class="grid menu-grid">${config.dishes.map(dish => `<article class="dish" data-category="${escape(categoryOf(dish))}">
         ${dish.displayNumber ? `<span class="dish-number">№ ${escape(dish.displayNumber)}</span>` : ''}
@@ -438,9 +479,16 @@ async function menu() {
     app.querySelector('.footer-location').after(gallery);
   }
   const ownerLink=document.createElement('a');ownerLink.href='./owner/';ownerLink.textContent=gt('Panel del dueño');
-  const businessLink=document.createElement('a');businessLink.href='https://taco-de-paso-menu-owner.zanystarling6.chatgpt.site/studio/';businessLink.textContent=gt('Mi negocio');
+  const businessLink=document.createElement('a');
+  businessLink.className='owner-entry';
+  businessLink.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.2 14.5a6.6 6.6 0 1 1 3.2 3.1L11 20H8v2H2v-5l6.6-6.6"/><circle cx="17.5" cy="6.5" r="1.25"/></svg>';
+  businessLink.append(document.createTextNode(gt('Acceso del dueño')));
   if(!config.listing)app.querySelector('.store-footer').append(ownerLink);
-  businessLink.href=ownerURL+'/studio/?lang='+guestLanguage.code+(config.listing&&!config.point?.sample?'&manage='+config.listing:'');
+  const target=new URL('/studio/',ownerURL);
+  target.searchParams.set('lang',guestLanguage.code);
+  target.searchParams.set('owner','1');
+  if(config.listing&&!config.point?.sample)target.searchParams.set('manage',config.listing);
+  businessLink.href=target.href;
   app.querySelector('.store-footer').append(businessLink);
   for (const link of app.querySelectorAll('a[href*="menu-a4.pdf"]')) {
     link.href = guestLanguage.link('./print-live.html' + (config.preview ? '?preview=1' : ''));
@@ -457,7 +505,7 @@ async function menu() {
   }
   const selections = {};
   const cartKey = config.listing?'taco-cart:'+config.listing:config.preview ? 'taco-preview-cart-v1' : 'taco-guest-cart-v1';
-  const selectionKey=(id,omit=[])=>JSON.stringify([id,[...omit].sort()]);
+  const selectionKey=(id,omit=[],addOns=[],heat='')=>JSON.stringify([id,[...omit].sort(),[...addOns].sort(),heat]);
   let savedFilter='all', menuChanged=false;
   try {
     const saved=draftMode?{}:JSON.parse(sessionStorage.getItem(cartKey)||'{}');
@@ -472,7 +520,11 @@ async function menu() {
         menuChanged=true;
         continue;
       }
-      selections[selectionKey(entry.id,entry.omit)]={id:entry.id,qty:entry.qty,omit:entry.omit};
+      const {addOns=[],heat=''}=entry;
+      if(!Array.isArray(addOns)||new Set(addOns).size!==addOns.length||
+         addOns.some(name=>!dish.extras?.some(e=>e.name===name)||entry.omit.some(s=>s.normalize().toLowerCase()===name.normalize().toLowerCase()))||
+         !(heat===''||dish.allowHeat&&['none','medium','hot'].includes(heat))){menuChanged=true;continue}
+      selections[selectionKey(entry.id,entry.omit,addOns,heat)]={id:entry.id,qty:entry.qty,omit:entry.omit,addOns,heat};
     }
   }catch{}
   const languageSelect=app.querySelector('#guest-language');
@@ -496,7 +548,10 @@ async function menu() {
   const reload = document.querySelector('#reload-menu');
   if(menuChanged)status.textContent=gt('El menú cambió. Revisa los platillos y precios de tu pedido.');
   if(config.syncNotice)reload.hidden=false;
-  const getLines=()=>Object.entries(selections).map(([key,line])=>({...config.dishes.find(d=>d.id===line.id),...line,key}));
+  const getLines=()=>Object.entries(selections).map(([key,line])=>{
+    const dish=config.dishes.find(d=>d.id===line.id);
+    return {...dish,...line,key,price:unitCost(dish,line.addOns)};
+  });
   const omissionText=line=>line.omit.map(value=>{
     const dish=config.dishes.find(d=>d.id===line.id);
     return dish.ingredients[dish.originalIngredients.indexOf(value)];
@@ -513,13 +568,32 @@ async function menu() {
       sessionStorage.setItem(cartKey,JSON.stringify({revision:config.revision,filter:savedFilter,selections}));}catch{}
   }
   const categoryPicker=app.querySelector('#category-picker');
+  const find=app.querySelector('#dish-find'),hits=app.querySelector('#dish-result'),reset=app.querySelector('#find-reset');
+  const mode=app.querySelector('#list-mode'),cards=app.querySelector('.menu-grid');
+  function layout(dense){
+   cards.classList.toggle('quick-list',dense);mode.setAttribute('aria-pressed',String(dense));
+   try{localStorage.setItem('fts-list-mode',dense?'1':'0')}catch{}
+  }
+  try{layout(localStorage.getItem('fts-list-mode')==='1')}catch{}
+  mode.onclick=()=>layout(!cards.classList.contains('quick-list'));
+  const fold=s=>String(s||'').toLowerCase().normalize('NFD').replace(/\p{M}/gu,'');
+  const words=config.dishes.map(d=>fold([d.name,d.description,d.displayNumber,...(d.ingredients||[]),...(d.removable||[]),...(d.removable||[]).map(guestDishes.ingredient),...(d.extras||[]).map(e=>e.name)].join(' ')));
+  find.oninput=()=>filterMenu(savedFilter);
+  reset.onclick=()=>{find.value='';filterMenu('all');find.focus()};
   categoryPicker.addEventListener('change',()=>filterMenu(categoryPicker.value));
   function filterMenu(category){
     const filters=[...app.querySelectorAll('[data-filter]')];
     savedFilter=filters.some(filter=>filter.dataset.filter===category)?category:'all';
     categoryPicker.value=savedFilter;
     filters.forEach(filter=>filter.setAttribute('aria-pressed',String(filter.dataset.filter===savedFilter)));
-    app.querySelectorAll('[data-category]').forEach(dish=>{dish.hidden=savedFilter!=='all'&&dish.dataset.category!==savedFilter;});
+    const tokens=fold(find.value).trim().split(/\s+/).filter(Boolean);
+    let count=0;
+    cards.querySelectorAll('[data-category]').forEach((el,i)=>{
+      el.hidden=savedFilter!=='all'&&el.dataset.category!==savedFilter||tokens.some(word=>!words[i].includes(word));
+      if(!el.hidden)count++;
+    });
+    hits.hidden=!tokens.length&&count>0;reset.hidden=hits.hidden;
+    hits.textContent=count?pickupText('Resultados: ','Matches: ','Найдено: ')+count:pickupText('No hay coincidencias.','No matches.','Ничего не найдено.');
     saveCart();
   }
   function render() {
@@ -536,23 +610,24 @@ async function menu() {
     if(heroCart)heroCart.querySelector('b').textContent=itemCount?itemCount+' · '+money(total):'';
     cart.innerHTML = lines.length ? `<div class="cart-pickup"><b>${gt('Recoge en la ventanilla')}</b>
       <p>${config.point?.number?'#'+escape(config.point.number)+' · '+escape(config.name)+' · ':''}${escape(gt(config.location))}</p>${config.hours ? `<small>${escape(gt(config.hours||''))}</small>` : ''}</div>` +
-      lines.map(d => `<div class="cart-line"><div><b>${d.displayNumber ? '№ '+escape(d.displayNumber)+' · ' : ''}${escape(d.name)}</b>${omissionMarkup(d)}${cartNutrition(d)}<br>${money(d.price * d.qty)}</div>
+      lines.map(d => `<div class="cart-line"><div><b>${d.displayNumber ? '№ '+escape(d.displayNumber)+' · ' : ''}${escape(d.name)}</b>${omissionMarkup(d)}${addOnMarkup(d)}${cartNutrition(d)}<br>${money(d.price * d.qty)}</div>
       <div class="quant"><button data-qty="${escape(d.key)}" data-delta="-1" aria-label="${escape(gt('Quitar una porción de {name}',{name:d.name}))}">−</button>
       <span>${d.qty}</span><button data-qty="${escape(d.key)}" data-delta="1" aria-label="${escape(gt('Agregar una porción de {name}',{name:d.name}))}">+</button></div></div>`).join('') +
       `
       <p class="cart-total"><b>${config.point?.cash?pickupText('Total','Total','Итого'):gt('Total de muestra')}</b><b>${money(total)}</b></p>
+      ${etaLabel(config.point)}
       ${config.listing?cashInstructions(config.point):''}
       ${excess.map(d=>`<p role="alert"><b>${escape(d.name)}</b> · ${d.stock?pickupText('Quedan','Left','Осталось')+' '+d.stock:gt('Agotado')}</p>`).join('')}
       <button id="send-order" ${excess.length||config.syncNotice||config.point&&!config.point.accepting ? 'disabled' : ''}>${config.point&&!config.point.accepting?pickupText('Sin pedidos','Orders closed','Прием закрыт'):config.point?.cash?pickupText('Enviar a cocina','Send to kitchen','Отправить на кухню'):gt('Mandar pedido de prueba')}</button>` : `<p>${gt('Agrega algo del menú y aquí aparecerá tu pedido.')}</p>`;
   }
-  function change(id, delta, omit=[]) {
+  function change(id, delta, omit=[], addOns=[], heat='') {
     if(busy)return;
-    const key=selectionKey(id,omit);
+    const key=selectionKey(id,omit,addOns,heat);
     const quantity=Math.max(0,Math.min(20,(selections[key]?.qty||0)+delta));
-    const other=Object.values(selections).filter(line=>line.id===id&&selectionKey(id,line.omit)!==key).reduce((sum,line)=>sum+line.qty,0);
+    const other=Object.values(selections).filter(line=>line.id===id&&selectionKey(id,line.omit,line.addOns,line.heat)!==key).reduce((sum,line)=>sum+line.qty,0);
     if(quantity+other>20||(delta>0&&quantity===selections[key]?.qty))return false;
     if(delta>0&&quantity+other>config.dishes.find(d=>d.id===id)?.stock){feedback.textContent=gt('Agotado');return}
-    if(quantity)selections[key]={id,qty:quantity,omit:[...omit]};
+    if(quantity)selections[key]={id,qty:quantity,omit:[...omit],addOns:[...addOns].sort(),heat};
     else delete selections[key];
     request = null;
     status.textContent = '';
@@ -565,16 +640,19 @@ async function menu() {
     }
     return true;
   }
+  const chosenExtras=()=>[...detailsContent.querySelectorAll('[data-extra]:checked')].map(el=>el.value);
   detailsAdd.addEventListener('click', () => {
     if (busy || !details.open) return;
     const omit=[...detailsContent.querySelectorAll('[data-omit]:checked')].map(input=>input.value);
     details.close();
-    change(detailsAdd.dataset.dish,1,omit);
+    change(detailsAdd.dataset.dish,1,omit,chosenExtras(),detailsContent.querySelector('[name=dish-heat]:checked')?.value||'');
   });
   app.addEventListener('click', async event => {
     const button = event.target.closest('button');
     if (!button) return;
-    const dishId = button.dataset.nutrition || button.dataset.coverDish;
+    let dishId = button.dataset.nutrition || button.dataset.coverDish;
+    const quick=button.dataset.add&&!busy&&config.dishes.find(item=>item.id===button.dataset.add);
+    if(quick&&(quick.allowHeat||quick.extras?.length))dishId=quick.id;
     if (dishId) {
       const dish = config.dishes.find(item => item.id === dishId);
       const info = dish.nutrition;
@@ -594,19 +672,30 @@ async function menu() {
       const recalculate=()=>{
         const omit=options?[...options.querySelectorAll('[data-omit]:checked')].map(el=>el.value):[];
         detailsContent.querySelectorAll('.recipe-ingredient').forEach((el,i)=>el.classList.toggle('removed',omit.includes(dish.originalIngredients[i])));
-        if(panel)showFacts(panel,dish,omit,portion,!config.listing||config.point?.sample);
+        for(const extra of detailsContent.querySelectorAll('[data-extra]')){
+          extra.disabled=omit.some(s=>s.normalize().toLowerCase()===extra.value.normalize().toLowerCase());
+          if(extra.disabled)extra.checked=false;
+        }
+        const addOns=chosenExtras();
+        if(panel){
+          showFacts(panel,dish,omit,portion,!config.listing||config.point?.sample);
+          if(addOns.length)panel.nextElementSibling.textContent=' '+extrasNutrition()+' '+panel.nextElementSibling.textContent;
+        }
+        if((dish.extras?.length||dish.allowHeat)&&dish.stock){
+          const price=money(unitCost(dish,addOns));
+          detailsAdd.textContent=gt('Agregar al carrito')+' · '+price;
+          detailsAdd.setAttribute('aria-label',gt('Agregar al carrito: {name}',{name:dish.name})+' · '+price);
+        }
       };
-      if(options){
-        detailsContent.append(options);
-        options.addEventListener('change',recalculate);
-      }
-      recalculate();
+      if(options)detailsContent.append(options);
+      detailsContent.insertAdjacentHTML('beforeend',optionsMarkup(dish));
+      detailsContent.onchange=recalculate;
       detailsContent.scrollTop=0;
       detailsAdd.dataset.dish = dish.id;
       detailsAdd.disabled=draftMode||dish.stock===0;
       detailsAdd.textContent=gt(dish.stock===0?'Agotado':'Agregar al carrito');
       detailsAdd.setAttribute('aria-label', gt('Agregar al carrito: {name}', {name:dish.name}));
-      details.showModal();detailsContent.scrollTop=0;
+      recalculate();details.showModal();detailsContent.scrollTop=0;
       return;
     }
     if (button.dataset.filter) {
@@ -627,7 +716,7 @@ async function menu() {
       const {qty,delta}=button.dataset;
       const line=selections[qty];
       if(!line)return;
-      change(line.id,Number(delta),line.omit);
+      change(line.id,Number(delta),line.omit,line.addOns,line.heat);
       const controls=[...cart.querySelectorAll('[data-qty]')];
       const next=controls.find(control=>control.dataset.qty===qty&&control.dataset.delta===delta);
       (next||controls[0]||dialog.querySelector('#close-cart')).focus({preventScroll:true});
@@ -648,11 +737,11 @@ async function menu() {
         const lines=getLines();
         const items={};
         for(const line of lines)items[line.id]=(items[line.id]||0)+line.qty;
-        const preparations=lines.map(({id,qty,omit})=>({id,qty,omit}));
+        const preparations=lines.map(({id,qty,omit,addOns,heat})=>({id,qty,omit,...(addOns.length?{addOns}:{}),...(heat?{heat}:{})}));
         const order = await api('order', {request, revision:config.revision, items,preparations,...(config.point?.cash?{payment:'cash'}:{})});
         const ordered = getLines();
         const total = ordered.reduce((sum,d)=>sum+d.price*d.qty,0);
-        const receipt = ordered.map(d=>`<li><span>${d.qty} × ${escape(d.name)}${omissionMarkup(d)}</span><b>${money(d.price * d.qty)}</b></li>`).join('');
+        const receipt = ordered.map(d=>`<li><span>${d.qty} × ${escape(d.name)}${omissionMarkup(d)}${addOnMarkup(d)}</span><b>${money(d.price * d.qty)}</b></li>`).join('');
         for (const key of Object.keys(selections)) delete selections[key];
         request = null;
         render();
@@ -675,7 +764,7 @@ async function menu() {
   function openRequestedDish(id) {
     const target=[...app.querySelectorAll('[data-nutrition]')].find(b=>b.dataset.nutrition===id);
     if(!target)return;
-    filterMenu('all');
+    find.value='';filterMenu('all');
     target.scrollIntoView({block:'center'});
     if(!details.open)target.click();
   }
@@ -697,6 +786,10 @@ async function menu() {
       recheck();
     });
     function paintPrices(){
+      app.querySelector('.daily-offer')?.remove();
+      const hero=app.querySelector('.store-hero');
+      hero.insertAdjacentHTML('afterend',dailyCard(config,hero.classList.contains('comic-cover')));
+      if(details.open)detailsContent.onchange?.();
       app.querySelectorAll('.menu-grid .dish-price').forEach((el,i)=>{if(config.dishes[i])el.innerHTML=closingPrice(config.dishes[i])});
     }
     let clearDeal=countdown();
@@ -726,11 +819,6 @@ async function menu() {
             btn.disabled=item.stock===0;
             btn.textContent=btn.disabled?gt('Agotado'):(btn.dataset.add?'＋ ':'')+gt('Agregar al carrito');
             btn.setAttribute('aria-label',(btn.disabled?gt('Agotado')+' · '+item.name:gt('Agregar al carrito: {name}',{name:item.name})));
-          }
-          if(specialChanged){
-            app.querySelector('.daily-offer')?.remove();
-            const hero=app.querySelector('.store-hero');
-            hero.insertAdjacentHTML('afterend',dailyCard(config,hero.classList.contains('comic-cover')));
           }
           paintPrices();clearDeal=countdown();
           if(revisionChanged)request=null;

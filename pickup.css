@@ -27,3 +27,8 @@
 #app .closing-price time{background:#371841;color:#fff;padding:6px 12px;border-radius:25px;font-variant-numeric:tabular-nums}
 #tickets:has(.order-review form){max-height:88svh}
 #tickets .order-review textarea{min-height:60px}
+
+.ticket .cash-note :is(.choose-zelle,.copy-zelle,.copy-amount,.mark-sent){display:block;max-width:100%;margin:12px auto 4px;background:#572688;color:#fff;white-space:normal}
+.ticket .bank-details{background:#f8f2ff;color:#35234b;overflow-wrap:anywhere}
+.ticket .bank-details img{display:block;max-width:100%;margin:12px auto;height:auto}
+.ticket .bank-details div[dir=ltr]{user-select:all;unicode-bidi:isolate}

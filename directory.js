@@ -6,10 +6,14 @@ const lang=['es','en','ru'].includes(params.get('lang'))?params.get('lang'):'es'
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.documentElement.lang=lang;
 window.nearbyDeals?.($('#nearby'),lang);
-document.title=$('h1').textContent=x('¿Dónde comemos?','Where to eat?','Где поедим?');
+document.title='Food Truck Stop | FTS Map';
+$('h1').textContent=x('¿Dónde comemos?','Where to eat?','Где поедим?');
 $('#logo').href='./?lang='+lang;
-$('#owner').href=root+'/studio/?lang='+lang;
-$('#owner').textContent=x('Mi negocio','My business','Моя точка');
+$('#owner').href=root+'/studio/?owner=1&lang='+lang;
+$('#owner').textContent=x('Dueño','Owner','Владельцу');
+$('#owner').insertAdjacentHTML('afterbegin','<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M10 15a6.4 6.4 0 1 1 4 3l-2 2H9v2H3v-4z"/><circle cx="16" cy="8" r="1"/></svg>');
+const cityFilter=$('#cityFilter');
+cityFilter.setAttribute('aria-label',x('Ciudad','City','Город'));
 $('#language').value=lang;
 $('#language').onchange=e=>{params.set('lang',e.target.value);location.search=params.toString()};
 const q=$('#q'),near=$('#near'),kind=$('#kind'),notice=$('#notice'),list=$('#cards');
@@ -27,7 +31,7 @@ const comparable=value=>value.trim().replace(/^[#№]\s*/,'').toUpperCase().repl
 function exactStore(){
  const input=comparable(q.value);
  if(!input)return null;
- return stores.find(a=>a.code===input||a.number===input||(/^\d+$/.test(input)&&String(Number(input))===String(Number(a.number))));
+ return stores.find(a=>a.code===input||a.ftsId&&norm(a.ftsId)===norm(q.value)||a.number===input||(/^\d+$/.test(input)&&String(Number(input))===String(Number(a.number))));
 }
 $('form').onsubmit=e=>{
  e.preventDefault();
@@ -41,6 +45,7 @@ for(const [field,label,choices] of [[budget,x('Precio','Price','Цена до'),
  field.add(new Option(label,''));
  for(const c of choices)field.add(new Option(x('Hasta ','Up to ','До ')+c,c.replace(/[^0-9]/g,'')));
 }
+const entry=window.ftsEntry?.({root,lang,x,params,refresh:()=>render()});
 const markers=new Map();
 const fallback=()=>$('#fallback').textContent=x('Mapa no disponible. Usa la lista.','Map unavailable. Use the list.','Карта недоступна. Выберите точку в списке.');
 if(window.L){
@@ -50,7 +55,7 @@ if(window.L){
  let loaded=false;
  tiles.on('tileload',()=>{loaded=true;$('#fallback').textContent=''}).on('load',()=>{if(!loaded)fallback()}).addTo(map);
 }else{$('#map').hidden=true;fallback()}
-const norm=t=>t.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/[-#,№]+/g,' ').trim();
+const norm=t=>t.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/[-#,№\s]+/g,' ').trim();
 function distance(a){
  if(a.previewOnly)return Infinity;
  const k=Math.PI/180;
@@ -111,12 +116,13 @@ function render(refresh=false){
   match.onclick=confirmSwitch(exact);
  }else{match.removeAttribute('href');match.onclick=null}
  const parts=norm(q.value).split(/\s+/);
- const rows=stores.filter(a=>exact?a.id===exact.id:(!budget.value||a.price!=null&&a.price<=100*Number(budget.value))&&(!radius.value||!coords||distance(a)<=Number(radius.value))&&(!kind.value||kind.value===a.cuisine)&&(!$('#open').checked||a.accepting)&&parts.every(t=>norm([a.name,a.address,a.number,a.cuisine,a.code].join(' ')).includes(t)));
+ const rows=stores.filter(a=>exact?a.id===exact.id:(!budget.value||a.price!=null&&a.price<=100*Number(budget.value))&&(!radius.value||!coords||distance(a)<=Number(radius.value))&&(!cityFilter.value||norm(a.city||'')===cityFilter.value)&&(!kind.value||kind.value===a.cuisine)&&(!$('#open').checked||a.accepting)&&parts.every(t=>norm([a.name,a.address,a.number,a.cuisine,a.code,a.ftsId].join(' ')).includes(t)));
  if(coords)rows.sort((a,b)=>distance(a)-distance(b));
+ if(!exact&&!q.value.trim())entry?.rank(rows);
  pins?.clearLayers();markers.clear();for(const card of list.children)card.release?.();list.replaceChildren();
  $('#count').textContent=x('Lugares','Places','Найдено')+' · '+rows.length;
  if(!rows.length&&!failed){
-  const btn=document.createElement('button');btn.textContent=x('Borrar filtros','Clear filters','Сбросить фильтры');btn.onclick=()=>{radius.value=budget.value=kind.value=q.value='';$('#open').checked=false;render()};list.append(btn);
+  const btn=document.createElement('button');btn.textContent=x('Borrar filtros','Clear filters','Сбросить фильтры');btn.onclick=()=>{radius.value=budget.value=cityFilter.value=kind.value=q.value='';$('#open').checked=false;render()};list.append(btn);
  }
  const points=[];
  for(const a of rows){
@@ -127,7 +133,7 @@ function render(refresh=false){
   const price=a.price!=null?' · '+x('Desde','From','От')+' $'+(a.price/100).toFixed(2):'';
   const photo=a.sample?`<img class="pic" alt="" src="./assets/${a.previewOnly?'kitchens/lc4.webp':a.number==='07'?'visit/el-jefe-night.jpg':'costa/01.webp'}">`:`<span class="pic">#${a.number}</span>`;
   card.innerHTML=`${photo}<div><div class="tags">#${a.number} ${a.sample?'<b>'+x('Demo','Demo','Демо')+'</b>':''}<span class="${a.accepting?'':'off'}">${a.accepting?x('Abierto','Open','Открыто'):a.paused?x('En pausa','Paused','Пауза'):x('Cerrado','Closed','Закрыто')}</span></div>
-  <h2>${esc(a.name)}</h2><small class="menu-code">${esc(a.code)}</small><p>${esc(a.address)}${dist}</p><p>${esc(a.cuisine||x('Comida','Food','Еда'))} · ${hours}${price}</p>
+  <h2>${esc(a.name)}</h2><small class="menu-code">${esc(a.ftsId||a.code)}</small><p>${esc(a.address)}${dist}</p><p>${esc(a.cuisine||x('Comida','Food','Еда'))} · ${hours}${price}</p>
   ${a.rating?.n?'<p>'+esc(a.rating.stars)+' / 5 · '+x('Pedidos calificados','Rated orders','Оценок за заказы')+' '+esc(a.rating.n)+'</p>':''}
   ${a.closing?'<p><b>−'+a.closing.percent+'% '+x('hasta las ','until ','до ')+esc(a.closing.end)+'</b></p>':''}
   <a class="go" href="./?listing=${encodeURIComponent(a.id)}&amp;lang=${lang}">${x('Ver menú','View menu','В меню')}</a>
@@ -199,11 +205,16 @@ async function load(refresh=false){
   const expired=expireOffers(false);
   if(unchanged&&!expired)return;
   lastList=expired?'':sig;failed=false;
+  const previousCity=cityFilter.value||(!refresh?norm(params.get('city')||''):'');
+  cityFilter.replaceChildren(new Option(x('Ciudades','All cities','Все города'),''));
+  const cities=new Map(stores.filter(a=>a.city).map(a=>[norm(a.city),a.city]));
+  for(const [key,name] of [...cities].sort((a,b)=>a[1].localeCompare(b[1],lang)))cityFilter.add(new Option(name,key));
+  if(cities.has(previousCity))cityFilter.value=previousCity;
   const prev=kind.value;kind.replaceChildren();
   kind.add(new Option(x('Toda la comida','All cuisines','Все кухни'),''));
   for(const v of new Set(stores.map(a=>a.cuisine).filter(Boolean)))kind.add(new Option(v,v));
   if([...kind.options].some(o=>o.value===prev))kind.value=prev;
-  radius.onchange=()=>radius.value&&!coords?near.click():render();q.oninput=budget.onchange=kind.onchange=$('#open').onchange=render;
+  radius.onchange=()=>radius.value&&!coords?near.click():render();q.oninput=budget.onchange=cityFilter.onchange=kind.onchange=$('#open').onchange=render;
   notice.textContent='';render(refresh);
   if(refresh)return;
   const active=stores.find(a=>a.id===params.get('listing'));

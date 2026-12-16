@@ -56,7 +56,9 @@ format.add(new Option(formatLabels[2],'large'));
 
 async function showPrintMenu() {
   let menu = await readLiveMenu();
-  const qr=menu.listing?await pointQR():null;
+  const qr=menu.listing&&!draftMode?await pointQR():null;
+  if(menu.pdfLayout==='large')format.value='large';
+  if(draftMode){returnMenu.hidden=true;document.querySelector('#print').hidden=true}
   document.title=menu.name+' | '+printText('Menú para imprimir');
   returnMenu.href=guestLanguage.link('./'+(menu.preview?'?preview=1':''));
   menu.dishes=menu.dishes.map(guestDishes);
@@ -90,7 +92,21 @@ async function showPrintMenu() {
       </article>`);
     }
     printMain.innerHTML = pages.join('');
-    for(const sheet of printMain.querySelectorAll('.page'))menuIdentity(sheet,menu);
+    for(const sheet of printMain.querySelectorAll('.page')){
+      menuIdentity(sheet,menu);
+      if(/^#[a-f0-9]{6}$/i.test(menu.pdfAccent)){
+        sheet.classList.add('ink-choice');
+        sheet.style.setProperty('--chosen-ink',menu.pdfAccent);
+      }
+      if(['16','178','172'].includes(menu.pdfFrame)){
+        sheet.classList.add('framed');
+        for(const edge of ['left','right']){
+          const img=new Image();img.alt='';img.className='trim-'+edge;
+          img.src='./assets/header/mandala-'+menu.pdfFrame+'.webp';
+          sheet.append(img);
+        }
+      }
+    }
     await Promise.all([...printMain.querySelectorAll('img')].map(async img => {
       try {
         await img.decode();
@@ -110,6 +126,7 @@ async function showPrintMenu() {
     }));
     if(version!==renderVersion)return;
     await prepareSheets();
+    if(draftMode)draftEvent('menu-shown');
     if(version===renderVersion)button.disabled=false;
   }
   renderFormat();
@@ -120,7 +137,7 @@ async function showPrintMenu() {
     button.disabled=format.disabled=true;
     try{
       const fresh=await readLiveMenu();
-      if(fresh.revision!==menu.revision||fresh.dishes.some((d,i)=>d.stock!==menu.dishes[i]?.stock)){menu=fresh;menu.dishes=menu.dishes.map(guestDishes);document.title=menu.name+' | '+printText('Menú para imprimir');await renderFormat()}
+      if(fresh.revision!==menu.revision||fresh.dishes.length!==menu.dishes.length||fresh.dishes.some((d,i)=>d.stock!==menu.dishes[i]?.stock||d.price!==menu.dishes[i]?.price)){menu=fresh;menu.dishes=menu.dishes.map(guestDishes);document.title=menu.name+' | '+printText('Menú para imprimir');await renderFormat()}
       printSheets();
     }catch{button.textContent=printText('No se pudo cargar el menú. Recarga la página.')}
     finally{button.disabled=format.disabled=false}

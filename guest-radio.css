@@ -5,3 +5,5 @@
 }
 .guest-view-bar:has(.fts-spot:not([hidden])){max-height:55dvh;overflow:auto;overscroll-behavior:contain}
 @media print{.fts-spot{display:none!important}}
+.guest-radio-tools .radio-join{min-height:44px;max-width:min(16rem,70vw);background:#fff3d4;color:#292219;padding:.4rem .8rem;border:1px solid currentColor;border-radius:1rem;font:600 .94rem/1.26 system-ui;white-space:normal}
+.guest-radio-tools .radio-join[hidden]{display:none}

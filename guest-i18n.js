@@ -79,6 +79,7 @@ const guestLanguage = (() => {
     'Llamar':['Call','Позвонить'],
     'Escribir por WhatsApp':['Message on WhatsApp','Написать в WhatsApp'],
     'Volver arriba':['Back to top','Наверх','返回顶部','맨 위로'],
+    'Acceso del dueño':['Owner sign-in','Вход для владельца','店主登录','점주 로그인'],
     'Mi negocio':['My business','Моя точка','我的店铺','내 매장'],
     'Panel del dueño':['Owner dashboard','Кабинет владельца','店主管理面板','점주 대시보드'],
     'Vista previa':['Preview','Предпросмотр','预览','미리보기'],

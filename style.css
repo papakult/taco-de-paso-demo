@@ -565,6 +565,10 @@ body:has(.guest-view[open]) { overflow: hidden; }
 .ingredient-options { border: 1px solid #b6bfa9; border-radius: .8rem; padding: .7rem; margin: .8rem 0; }
 .ingredient-options legend { font-weight: 600; padding: 0 .25rem; }
 .ingredient-options p { margin: 0 0 .3rem; }
+.nutrition-panel .dish-options{min-width:0;overflow-wrap:anywhere}
+.nutrition-panel .dish-options label b{margin-inline-start:auto;white-space:nowrap;font-size:.95em}
+.nutrition-panel .dish-options label:has(input:checked){box-shadow:inset 0 0 0 2px currentColor;border-radius:.65rem}
+.nutrition-panel .dish-options label:has(input:disabled){opacity:.5}
 .ingredient-options label { display: flex; align-items: center; gap: .6rem; min-height: 44px; cursor: pointer; }
 .ingredient-options input { width: 20px; height: 20px; accent-color: #244736; flex: none; }
 .order-omissions { display: block; font-size: .95rem; font-weight: 600; margin: .3rem 0; }
@@ -681,7 +685,7 @@ body:has(.guest-view[open]) { overflow: hidden; }
 .guest-radio-tools>small:not([hidden]){color:inherit;font-size:.7rem}
 @media(max-width:560px){.nutrition-panel{max-height:90dvh;overflow:hidden;overscroll-behavior:contain}.nutrition-panel .dialog-dismiss{position:sticky;top:0;z-index:3;display:flex;justify-content:flex-end;pointer-events:none}.dialog-dismiss button{pointer-events:auto}.store .dish-card{min-width:0;overflow-wrap:anywhere}.guest-view-bar .music-options{left:auto;right:0;transform:none}}
 .tv-category{text-transform:uppercase;font-weight:700;letter-spacing:.07em}
-.tv-sections{min-height:0;display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:1.1cqw;padding:.8cqw 2.3cqw;align-items:stretch}.tv-section{min-width:0;padding:.5cqw 1cqw;background:#fffcf4;color:#173a2d;border-radius:.8cqw}.tv-section:nth-child(even){background:#e4ecd9}.tv-section-photo{display:block;height:8.4cqw;width:100%;object-fit:contain}.tv-section .tv-category{margin:.25cqw 0 .5cqw;font-size:1.5cqw;line-height:1.2;color:#385a37}.tv-line{padding:.65cqw 0;display:flex;align-items:baseline;justify-content:space-between;gap:.5cqw;border-top:1px solid #b4c5ac;font-size:1.65cqw;line-height:1.12;font-weight:650;overflow-wrap:anywhere}.tv-line small{font-size:1.05cqw;font-weight:550}.tv-line b{font-variant-numeric:tabular-nums;color:#81351e;white-space:nowrap}.tv-night .tv-section{background:#1b332b;color:white}.tv-night .tv-category,.tv-night .tv-line b{color:#ffd386}
+.tv-sections{min-height:0;display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:1.1cqw;padding:.8cqw 2.3cqw;align-items:stretch}.tv-section{min-width:0;padding:.5cqw 1cqw;background:#fffcf4;color:#173a2d;border-radius:.8cqw}.tv-section-photo{display:block;height:8.4cqw;width:100%;object-fit:contain}.tv-section .tv-category{margin:.25cqw 0 .5cqw;font-size:1.5cqw;line-height:1.2;color:#385a37}.tv-line{padding:.65cqw 0;display:flex;align-items:baseline;justify-content:space-between;gap:.5cqw;border-top:1px solid #b4c5ac;font-size:1.65cqw;line-height:1.12;font-weight:650;overflow-wrap:anywhere}.tv-line small{font-size:1.05cqw;font-weight:550}.tv-line b{font-variant-numeric:tabular-nums;color:#81351e;white-space:nowrap}.tv-night .tv-section{background:#1b332b;color:white}.tv-night .tv-category,.tv-night .tv-line b{color:#ffd386}
 .tv-section-photo{height:11.5cqw}.tv-section .tv-category{font-size:1.7cqw}.tv-line{font-size:1.95cqw;line-height:1.12;padding:.78cqw 0}.tv-line b{font-size:2.1cqw}.tv-line small{font-size:1.2cqw}
 .store-top-radio:has(.music-library[open]) .guest-radio-tools{display:flex;flex-direction:column;align-items:center}
 .music-library[open]>.music-options{position:static;transform:none;width:min(16rem,80vw);max-height:45dvh;overflow-y:auto;margin:.25rem auto}
@@ -759,7 +763,8 @@ body:has(.guest-view[open]) { overflow: hidden; }
   .store:not(.compact) .menu-grid .dish:nth-child(3n+1 of .dish:not([hidden])):not(:has(~ .dish:not([hidden]))) {grid-column:2}
 }
 #nutrition-detail .ingredient-options{min-width:0;overflow-wrap:anywhere}
-#nutrition-detail .ingredient-options label:has(input:checked){font-weight:700;text-decoration:line-through}
+#nutrition-detail .ingredient-options label:has(input:checked){font-weight:700}
+#nutrition-detail .ingredient-options label:has([data-omit]:checked){text-decoration:line-through}
 #cart .order-omissions{display:block;overflow-wrap:anywhere}
 #nutrition-detail .recipe-ingredient.removed{text-decoration:line-through;opacity:.72}
 @media(max-width:430px){
@@ -890,3 +895,36 @@ body:has(.guest-view[open]) { overflow: hidden; }
 .store .comic-special button,#hero-cart{min-height:52px;border-radius:16px}
 .store .comic-special del,.store .comic-special b{white-space:nowrap}
 dialog.nutrition-panel::backdrop{background:rgba(6,13,16,.91);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+
+.store .store-footer a.owner-entry{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;min-height:46px;max-width:100%;padding:.55rem .95rem;text-decoration:none;border:1px solid currentColor;border-radius:1.75rem;font:600 1rem/1.3 system-ui,sans-serif;overflow-wrap:anywhere}
+.store-footer .owner-entry svg{flex:none}
+.store-footer .owner-entry:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+
+/* Keep the decoration strictly inside the bands, away from dishes and the QR code. */
+.tv-stage.tv-trim :is(.tv-heading,.tv-footer){padding-inline:7cqw;background-image:var(--trim),var(--trim);background-repeat:no-repeat;background-size:12cqw 12cqw;background-position:left -6cqw top -6cqw,right -6cqw top -6cqw}
+.tv-stage.tv-trim .tv-footer{background-position:left -6cqw bottom -6cqw,right -6cqw bottom -6cqw}
+.tv-tenant,.tv-tenant>div{min-width:0}
+.tv-tenant :is(p,h1){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tv-menu-title{flex:none}
+.fts-find{max-width:38rem;margin:0 auto 1rem;text-align:center;padding:0 .2rem}
+.fts-find>div{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.45rem 1rem;margin-bottom:.75rem}
+.fts-find button,.fts-find input{font:inherit;border:1px solid currentColor;border-radius:.9rem;min-height:44px;background:transparent;color:inherit;padding:.45rem .8rem}
+.fts-find button[aria-pressed=true]{color:white;background:#185541}
+.fts-find label{font-size:.94rem;font-weight:650;display:block;margin-bottom:.32rem}
+.fts-find input{font-size:16px;background:white;color:#1b352d;width:100%;margin-bottom:.4rem}
+.fts-find p{margin:.25rem auto .5rem}
+.fts-find [hidden],.store .menu-grid .dish[hidden]{display:none!important}
+.prep-time{font-size:.98rem;display:block;text-align:center;line-height:1.35}
+.store .daily-offer.plate-promo{display:flex;align-items:center;justify-content:center;gap:.75rem;flex-wrap:wrap;padding:1rem;text-align:center}
+.plate-promo img{width:clamp(5rem,15vw,9rem);height:clamp(5rem,15vw,9rem);object-fit:contain;border-radius:20%}
+.plate-promo>div{max-width:24rem;overflow-wrap:anywhere}
+.plate-promo h2{margin-bottom:.3rem}
+.store:not(.compact) .menu-grid.quick-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,28rem),1fr));gap:.5rem;grid-auto-rows:auto;align-items:stretch}
+.store:not(.compact) .menu-grid.quick-list .dish:not([hidden]){display:grid;grid-column:auto;grid-row:auto;grid-template-rows:auto auto;grid-template-columns:minmax(65px,27%) minmax(0,1fr);align-content:center;align-items:center;gap:.25rem .6rem;padding:.65rem}
+.store .menu-grid.quick-list .dish .dish-number{grid-area:1/1}
+.store .menu-grid.quick-list .dish .dish-picture{grid-area:2/1;min-width:0;height:auto;align-self:start;margin:0;width:100%}
+.store .menu-grid.quick-list .dish .dish-photo{width:100%;height:auto;max-height:92px;aspect-ratio:1;object-fit:contain}
+.store:not(.compact) .menu-grid.quick-list .dish .dish-content{display:grid;grid-area:1/2/3/3;width:100%;gap:.3rem;grid-template-rows:auto auto auto}
+.store .menu-grid.quick-list .dish .dish-content :is(h3,.dish-price,.dish-foot){grid-row:auto;font-size:1.03rem;line-height:1.17}
+.store .menu-grid.quick-list .dish .dish-content p,.store .menu-grid.quick-list .dish .dish-picture span{display:none}
+.store .menu-grid.quick-list .dish-foot button{font-size:.92rem;padding:.42rem}
