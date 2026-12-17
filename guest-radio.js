@@ -27,6 +27,7 @@ function setupGuestRadio(app) {
   ad.className='fts-spot';ad.hidden=true;ad.setAttribute('role','status');
   tools.append(ad);
   const x=(es,en,ru)=>({es,en,ru})[guestLanguage.code]||es;
+  const ornaments=setupRadioOptions(stationName,stop,x);
   let station=0,requested=false,generation=0,channel={},fallback=false;
   let showTimer,hideTimer,streamTimer,speech,volume;
   let buffering=false;
@@ -94,6 +95,7 @@ function setupGuestRadio(app) {
   }
   function stop(){
     ++generation;requested=false;button.setAttribute('aria-pressed','false');
+    ornaments.pause();
     disarm();buffering=false;clearSpots();
     player.pause();player.removeAttribute('src');player.load();
     fallback=false;updateLabel();
@@ -124,16 +126,96 @@ function setupGuestRadio(app) {
     status.hidden=true;updateLabel();
     if(resume)play();
   }
-  player.onplaying=()=>{disarm();buffering=false;updateLabel();scheduleSpot(6000)};
-  player.onwaiting=()=>{if(requested){buffering=true;clearSpots();watchdog()}};
+  player.onplaying=()=>{if(!requested||player.paused)return;disarm();buffering=false;updateLabel();scheduleSpot(6000);ornaments.start()};
+  player.onwaiting=()=>{if(requested){buffering=true;clearSpots();ornaments.pause();watchdog()}};
   player.onstalled=()=>{if(player.readyState<3)player.onwaiting()};
-  player.onpause=()=>{if(player.paused)clearSpots()};
+  player.onpause=()=>{if(player.paused){clearSpots();ornaments.pause()}};
   player.onerror=()=>{if(requested&&player.error)fail()};
   player.onended=()=>{if(requested)fail()};
   button.onclick=()=>requested?stop():play();
   app.querySelector('#guest-radio-prev').onclick=()=>step(-1);
   app.querySelector('#guest-radio-next').onclick=()=>step(1);
   window.addEventListener('pagehide',()=>stop());updateLabel();
+}
+
+function setupRadioOptions(stationName,stop,x) {
+  const store=stationName.closest('.store');
+  const header=stationName.closest('.store-top');
+  const enabled=()=>store.dataset.ornament==='mandala'&&typeof weatherMandalas!=='undefined';
+  const key='fts-radio-mandala-minutes';
+  let minutes=matchMedia('(prefers-reduced-motion: reduce)').matches?0:5;
+  try{
+    const saved=localStorage.getItem(key);
+    if(['0','5','30'].includes(saved))minutes=Number(saved);
+  }catch{}
+  let playing=false,timer,loading;
+  function rotate(){
+    if(!enabled()||!header.isConnected){pause();return}
+    const sky=store.dataset.ornamentWeather;
+    const group=weatherMandalas[sky];
+    const current=getComputedStyle(header).getPropertyValue('--mandala-art');
+    const choices=(group?.length>1?group:Object.values(weatherMandalas).flat())
+      .filter(id=>!current.includes('mandala-'+id+'.webp'));
+    if(!choices.length)return;
+    const id=choices[Math.floor(Math.random()*choices.length)];
+    const image=loading=new Image();
+    image.onload=()=>{
+      if(image===loading&&enabled()&&sky===store.dataset.ornamentWeather)
+        header.style.setProperty('--mandala-art','url("./assets/header/mandala-'+id+'.webp")');
+    };
+    image.src='./assets/header/mandala-'+id+'.webp';
+  }
+  function pause(){
+    playing=false;
+    clearInterval(timer);timer=null;loading=null;
+    // Let the header inherit the owner's weather art again.
+    header.style.removeProperty('--mandala-art');
+  }
+  function start(){
+    playing=true;
+    if(minutes&&enabled()&&!timer)timer=setInterval(rotate,minutes*60000);
+  }
+  const title=x('Opciones de radio','Radio options','Настройки радио');
+  const trigger=document.createElement('button');
+  trigger.className='radio-options-trigger';trigger.type='button';
+  trigger.setAttribute('aria-haspopup','dialog');trigger.title=title;
+  trigger.setAttribute('aria-labelledby','guest-radio-name radio-options-title');
+  stationName.before(trigger);trigger.append(stationName);
+  const genres=[['latin','Latin'],['house','House'],['jazz','Jazz'],['lo-fi','Lo-Fi'],['reggae','Reggae']];
+  const panel=document.createElement('dialog');
+  panel.className='radio-options';
+  panel.setAttribute('aria-labelledby','radio-options-title');
+  panel.innerHTML=`
+    <header><h2 id="radio-options-title">${title}</h2><form method="dialog"><button type="submit" aria-label="${x('Cerrar','Close','Закрыть')}">×</button></form></header>
+    <fieldset>
+      <legend>${x('Cambiar mandalas mientras suena la radio','Shuffle mandalas while the radio plays','Менять узоры в шапке, пока играет радио')}</legend>
+      <div>${[[5,x('5 min','5 min','5 мин')],[30,x('30 min','30 min','30 мин')],[0,x('No','Off','Выкл.')]].map(([n,label])=>
+        `<label><input type="radio" name="mandalas" value="${n}" ${n===minutes?'checked':''}><span>${label}</span></label>`
+      ).join('')}</div>
+    </fieldset>
+    <h3>Tuneria</h3>
+    <p>${x('Elige un género. La radio se detiene y Tuneria se abre en otra pestaña.','Pick a genre to stop this radio and open Tuneria in a new tab.','Выберите жанр. Радио остановится, а Tuneria откроется в новой вкладке.')}</p>
+    <div class="radio-genres">${genres.map(([slug,label])=>`<a href="https://tuneria.fm/en/genre/${slug}" target="_blank" rel="noopener noreferrer">${label}<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16L16 4M5 4H16V15"/></svg></a>`).join('')}</div>`;
+  document.body.append(panel);
+  trigger.onclick=()=>{
+    panel.querySelector('fieldset').hidden=!enabled();
+    panel.showModal();
+  };
+  panel.onchange=event=>{
+    const resume=playing;
+    pause();
+    minutes=Number(event.target.value);
+    try{localStorage.setItem(key,String(minutes))}catch{}
+    if(resume)start();
+  };
+  panel.addEventListener('click',event=>{
+    if(event.target.closest('a')){stop();panel.close()}
+    if(event.target===panel){
+      const {top,left,bottom,right}=panel.getBoundingClientRect();
+      if(event.clientX<left||event.clientX>right||event.clientY<top||event.clientY>bottom)panel.close();
+    }
+  });
+  return {start,pause};
 }
 
 // Keep the guest menu document and its audio alive while showing related pages.

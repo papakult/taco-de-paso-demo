@@ -473,7 +473,7 @@ async function menu() {
   menuIdentity(app.querySelector('.store'),config);
   mountGuestLocal(config);
   mountHistory(app,config.point?.day);
-  const trivia=app.querySelector('.comic-cover .history-card');
+  const trivia=app.querySelector('.history-card');
   if(trivia)app.querySelector('.pickup-panel').after(trivia);
   if(!draftMode){mountPickup(config);if(!config.preview&&!config.point?.previewOnly)window.installMenuSharing?.(config)}
   setupGuestRadio(app);
@@ -482,17 +482,6 @@ async function menu() {
     for(const src of config.locationPhotos){const img=new Image();img.loading='lazy';img.src=src;img.alt=gt('Ubicación de la ventanilla');gallery.append(img)}
     app.querySelector('.footer-location').after(gallery);
   }
-  const ownerLink=document.createElement('a');ownerLink.href='./owner/';ownerLink.textContent=gt('Panel del dueño');
-  const businessLink=document.createElement('a');
-  businessLink.className='owner-entry';
-  businessLink.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.2 14.5a6.6 6.6 0 1 1 3.2 3.1L11 20H8v2H2v-5l6.6-6.6"/><circle cx="17.5" cy="6.5" r="1.25"/></svg>';
-  businessLink.append(document.createTextNode(gt('Acceso del dueño')));
-  if(!config.listing)app.querySelector('.store-footer').append(ownerLink);
-  const target=new URL('/studio/',ownerURL);
-  target.searchParams.set('lang',guestLanguage.code);
-  target.searchParams.set('owner','1');
-  if(config.listing&&!config.point?.sample)target.searchParams.set('manage',config.listing);
-  businessLink.href=target.href;
   const guestLink=document.createElement('a');
   guestLink.className='guest-entry';
   const signIn=new URL('./directory.html',location.href);
@@ -501,7 +490,8 @@ async function menu() {
   if(config.listing)signIn.searchParams.set('listing',config.listing);
   guestLink.href=signIn.href;
   guestLink.textContent=({ru:'Профиль гостя',en:'Guest profile',es:'Perfil de cliente'})[guestLanguage.code]||'Perfil de cliente';
-  app.querySelector('.store-footer').append(guestLink,businessLink);
+  app.querySelector('.store-footer').append(guestLink);
+  setupRestaurantTools(app,config);
   for (const link of app.querySelectorAll('a[href*="menu-a4.pdf"]')) {
     link.href = guestLanguage.link('./print-live.html' + (config.preview ? '?preview=1' : ''));
   }
