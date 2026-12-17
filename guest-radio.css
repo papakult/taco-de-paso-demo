@@ -7,6 +7,12 @@
 @media print{.fts-spot{display:none!important}}
 .guest-radio-tools .radio-join{min-height:44px;max-width:min(16rem,70vw);background:#fff3d4;color:#292219;padding:.4rem .8rem;border:1px solid currentColor;border-radius:1rem;font:600 .94rem/1.26 system-ui;white-space:normal}
 .guest-radio-tools .radio-join[hidden]{display:none}
+.guest-radio-status button{
+ min-height:44px;max-width:min(100%,21rem);padding:.5rem .85rem;
+ font:600 .94rem/1.3 system-ui,sans-serif;white-space:normal;text-wrap:balance;
+ border:1px solid #ba9a68;border-radius:1rem;background:#fff3d4;color:#292219;cursor:pointer
+}
+.guest-radio-status button:focus-visible{outline:2px solid currentColor;outline-offset:-4px}
 .guest-radio-tools .radio-options-trigger {
  display:flex;width:fit-content;margin-inline:auto;align-items:center;justify-content:center;gap:.55rem;min-height:44px;
  max-width:100%;padding:.2rem .55rem;border:0;border-radius:.75rem;

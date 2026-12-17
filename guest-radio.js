@@ -11,8 +11,9 @@ const guestGenres = [
     backup:['La Explosión Latina','https://stream.zeno.fm/8qx33z9ccxhvv'],track:'723bbc26-3275-4a8a-8dde-9d41a2fd1dd8'},
   // https://cliamp.stream/ publishes both the House and Lo-Fi player URLs.
   {label:'House',station:['NCS House','https://radio.cliamp.stream/ncs-house/stream'],track:'3980e262-e19e-4ffc-bb41-f6384c8539d9'},
-  // https://www.jazz24.org/ways-to-listen/
-  {label:'Jazz',station:['Jazz24','https://knkx-live-a.edge.audiocdn.com/6285_128k'],track:'99413dc0-7252-4248-9038-a444aa06b4ac'},
+  // https://www.jazz24.org/ways-to-listen/ and https://www.radioswissjazz.ch/de/empfang/internet
+  {label:'Jazz',station:['Jazz24','https://knkx-live-a.edge.audiocdn.com/6285_128k'],
+    backup:['Radio Swiss Jazz','https://stream.srg-ssr.ch/srgssr/rsj/mp3/128'],track:'99413dc0-7252-4248-9038-a444aa06b4ac'},
   {label:'Lo-Fi',station:['CLIAMP Lofi','https://radio.cliamp.stream/lofi/stream'],track:'d04e61b8-8826-4471-86de-616cf1846bdb'},
   // https://developers.radiofrance.fr/doc/tutorial-by-example/list-locals-and-webradios
   {label:'Reggae',station:['FIP Reggae','https://icecast.radiofrance.fr/fipreggae-midfi.mp3?id=openapi'],track:'77dca8b7-2d83-4b82-8a69-794b084458bc'},
@@ -33,6 +34,11 @@ function setupGuestRadio(app) {
   if(!button)return;
   const player = app.querySelector('#guest-radio-stream');
   const status = app.querySelector('#guest-radio-status');
+  const retry=document.createElement('button');
+  retry.type='button';
+  retry.textContent=guestLanguage.tr('La radio no está disponible. Toca para volver a intentar.');
+  retry.onclick=()=>{if(!requested){button.focus({preventScroll:true});play()}};
+  status.append(retry);
   const stationName = app.querySelector('#guest-radio-name');
   const tools = button.closest('.guest-radio-tools');
   for(const b of app.querySelectorAll('.guest-radio-step,button[data-cover]')){
@@ -126,6 +132,7 @@ function setupGuestRadio(app) {
   }
   function stop(){
     ++generation;requested=false;button.setAttribute('aria-pressed','false');
+    status.hidden=true;
     ornaments.pause();
     disarm();buffering=false;clearSpots();
     player.pause();player.removeAttribute('src');player.load();
@@ -133,11 +140,11 @@ function setupGuestRadio(app) {
   }
   function fail(){
     if(!requested)return;
-    // Some guest Wi-Fi networks block the Latin station's port 1090.
+    // Only try an alternate once. A manual retry starts with the primary stream.
     if(!fallback&&((station===0&&player.getAttribute('src')!==ftsSong)||genre()?.backup)){
       fallback=true;clearSpots();play();return;
     }
-    stop();status.hidden=false;status.textContent=guestLanguage.tr('La radio no está disponible. Toca para volver a intentar.');
+    stop();status.hidden=false;
   }
   async function play(){
     ornaments.closeTrack();
@@ -150,7 +157,13 @@ function setupGuestRadio(app) {
     player.loop=src===ftsSong;
     if(player.getAttribute('src')!==src)player.src=src;
     updateLabel();button.setAttribute('aria-pressed','true');
-    try{await player.play()}catch{if(id===generation)fail()}
+    try{await player.play()}catch(error){
+      if(id!==generation)return;
+      // A pause during buffering rejects play() before the pause event arrives.
+      // It must cancel the user's request, not start the backup station.
+      if(error.name==='AbortError'&&player.paused&&!player.error){stop();return}
+      fail();
+    }
   }
   function step(n){
     const resume=requested;
@@ -162,7 +175,10 @@ function setupGuestRadio(app) {
   player.onplaying=()=>{if(!requested||player.paused)return;disarm();buffering=false;updateLabel();scheduleSpot(6000);ornaments.start()};
   player.onwaiting=()=>{if(requested){buffering=true;clearSpots();ornaments.pause();watchdog()}};
   player.onstalled=()=>{if(player.readyState<3)player.onwaiting()};
-  player.onpause=()=>{if(player.paused){clearSpots();ornaments.pause()}};
+  player.onpause=()=>{
+    // Ignore events from a previous source and let error/ended handle stream loss.
+    if(requested&&player.paused&&!player.error&&!player.ended)stop();
+  };
   player.onerror=()=>{if(requested&&player.error)fail()};
   player.onended=()=>{if(requested)fail()};
   button.onclick=()=>requested?stop():play();
@@ -273,6 +289,7 @@ function setupRadioOptions(stationName,stop,x,toggleStation) {
     panel.querySelector('[aria-expanded="true"]')?.setAttribute('aria-expanded','false');
   }
   panel.addEventListener('close',closeTrack);
+  window.addEventListener('popstate',()=>{if(panel.open)panel.close()});
   window.addEventListener('pagehide',closeTrack);
   for(const button of panel.querySelectorAll('[data-track]')){
     button.onclick=()=>{
