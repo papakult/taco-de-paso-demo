@@ -1,18 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="11 13 256 200" role="img" aria-label="Food Truck Stop">
  <defs>
   <g id="left">
-   <path fill="#42a578" d="M136 95C115 74 105 45 139 19V35Q118 55 136 95M111 51Q96 29 107 27C115 26 114 37 111 51M106 58Q80 47 88 39C95 33 102 48 106 58"/>
-   <path fill="#8220ab" d="M116 99Q114 101 112 96Q101 65 67 62Q68 83 88 99L77 102Q47 82 56 49Q114 48 116 99"/>
+   <path fill="#459b37" d="M136 95C115 74 105 45 139 19V35Q118 55 136 95M111 51Q96 29 107 27C115 26 114 37 111 51M106 58Q80 47 88 39C95 33 102 48 106 58"/>
+   <path fill="#8c2499" d="M116 99Q114 101 112 96Q101 65 67 62Q68 83 88 99L77 102Q47 82 56 49Q114 48 116 99"/>
    <path fill="#f28526" d="M54 92Q28 85 34 76C40 68 50 86 54 92M49 98Q27 105 32 94C35 89 44 94 49 98M64 117Q49 111 32 121Q39 133 59 135L58 144Q29 144 16 119Q38 97 71 106Q65 110 64 117"/>
    <path fill="#2262d3" d="M60 150Q47 163 42 178L58 176L58 185Q43 188 29 185Q32 156 60 150M46 152Q24 145 23 157C24 166 38 156 46 152"/>
   </g>
  </defs>
  <use xlink:href="#left"/>
  <use xlink:href="#left" transform="translate(277 0) scale(-1 1)"/>
- <g stroke="#c22560" fill="white" stroke-width="6.5" stroke-linejoin="round">
+ <g stroke="#64239f" fill="#64239f" stroke-width="6.5" stroke-linejoin="round">
   <path d="M66 177L69 122Q70 108 84 108H176Q187 108 191 119L203 149L211 155Q214 158 214 165V179Q214 187 207 187H74Q65 187 66 177Z"/>
-  <circle cx="98" cy="189" r="13.8"/><circle cx="180" cy="189" r="13.8"/>
+  <circle fill="#64239f" stroke="#fff" stroke-width="4" cx="98" cy="189" r="13.8"/><circle fill="#64239f" stroke="#fff" stroke-width="4" cx="180" cy="189" r="13.8"/>
+ <circle fill="white" stroke="none" cx="98" cy="189" r="5"/><circle fill="white" stroke="none" cx="180" cy="189" r="5"/>
  </g>
- <path fill="#c22560" d="M164 125Q164 123 167 123H178Q182 123 183 127L192 149Q193 152 190 152H166Q164 152 164 150Z"/>
- <path stroke="#c22560" stroke-width="8.3" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M84 158V130H100M84 143H97M108 130H127M117.5 130V158M151 133C137 122 127 138 142 143C160 149 148 165 134 155"/>
+ <path fill="#fff" d="M164 125Q164 123 167 123H178Q182 123 183 127L192 149Q193 152 190 152H166Q164 152 164 150Z"/>
+ <path stroke="#fff" stroke-width="8.3" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M84 158V130H100M84 143H97M108 130H127M117.5 130V158M151 133C137 122 127 138 142 143C160 149 148 165 134 155"/>
 </svg>

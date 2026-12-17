@@ -45,7 +45,7 @@
 @media screen {
  header #logo { grid-template-columns:auto auto;column-gap:9px;justify-content:start }
  header #logo:before,.faMount .faBrand:before,body.ownerBoard main>nav .mxLogo:before {
-   content:"";display:block;width:52px;height:44px;background:white url(./fts.svg) center/94% auto no-repeat;
+   content:"";display:block;width:52px;height:44px;background:white url(./fts.svg?v=fts74) center/94% auto no-repeat;
    flex:none;grid-row:1 / span 2;border-radius:11px;
  }
  #account .faMount .faBrand strong,.faMount .faBrand strong,body.ownerBoard main>nav .mxLogo svg {display:none!important}
