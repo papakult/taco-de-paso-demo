@@ -1,6 +1,8 @@
 'use strict';
 
 const ftsSong='./assets/radio/fts-barrio.mp3';
+// The station publishes this 24/7 URL for direct listening in audio players.
+const tuneriaStation=['Tuneria 24/7','https://tuneria.fm/flux/tuneria.mp3'];
 const guestStations = [
   ['FTS Radio',ftsSong],
   ['Latina Reggaeton','https://latinareggaeton.ice.infomaniak.ch/latinareggaeton.mp3'],
@@ -8,6 +10,7 @@ const guestStations = [
   ['KCRW 89.9','https://streams.kcrw.com/kcrw_mp3'],
   ['KXLU 88.9','https://kxlu.streamguys1.com/kxlu-hi'],
   ['Classical California KUSC','https://playerservices.streamtheworld.com/api/livestream-redirect/KUSCMP128.mp3'],
+  tuneriaStation,
 ];
 
 function setupGuestRadio(app) {
@@ -27,8 +30,15 @@ function setupGuestRadio(app) {
   ad.className='fts-spot';ad.hidden=true;ad.setAttribute('role','status');
   tools.append(ad);
   const x=(es,en,ru)=>({es,en,ru})[guestLanguage.code]||es;
-  const ornaments=setupRadioOptions(stationName,stop,x);
   let station=0,requested=false,generation=0,channel={},fallback=false;
+  function toggleTuneria(){
+    const listening=guestStations[station]===tuneriaStation&&requested;
+    if(requested)stop();
+    if(listening)return;
+    station=guestStations.indexOf(tuneriaStation);
+    play();
+  }
+  const ornaments=setupRadioOptions(stationName,stop,x,toggleTuneria);
   let showTimer,hideTimer,streamTimer,speech,volume;
   let buffering=false;
   const live=()=>station===0&&requested&&!player.paused&&!buffering;
@@ -44,6 +54,7 @@ function setupGuestRadio(app) {
   }
   function disarm(){clearTimeout(streamTimer);streamTimer=null}
   function updateLabel(){
+    ornaments.setLive(guestStations[station]===tuneriaStation&&requested);
     const own=!station&&!fallback&&!!channel.stream&&(!requested||player.getAttribute('src')===channel.stream);
     join.hidden=!(!station&&requested&&channel.stream&&!own);
     stationName.textContent=(own?x('FTS · En vivo','FTS · Live','FTS · Свой эфир'):guestStations[station][0])+(station===0&&fallback?x(' · Música local',' · Local mix',' · Локальный микс'):'');
@@ -139,7 +150,7 @@ function setupGuestRadio(app) {
   window.addEventListener('pagehide',()=>stop());updateLabel();
 }
 
-function setupRadioOptions(stationName,stop,x) {
+function setupRadioOptions(stationName,stop,x,toggleTuneria) {
   const store=stationName.closest('.store');
   const header=stationName.closest('.store-top');
   const enabled=()=>store.dataset.ornament==='mandala'&&typeof weatherMandalas!=='undefined';
@@ -192,7 +203,7 @@ function setupRadioOptions(stationName,stop,x) {
     ['reggae','Reggae','77dca8b7-2d83-4b82-8a69-794b084458bc'],
   ];
   const track=x('Canción','Track','Трек');
-  const radio=x('En vivo','Live','Эфир');
+  const radio=x('Género','Genre','Жанр');
   const panel=document.createElement('dialog');
   panel.className='radio-options';
   panel.setAttribute('aria-labelledby','radio-options-title');
@@ -204,8 +215,11 @@ function setupRadioOptions(stationName,stop,x) {
         `<label><input type="radio" name="mandalas" value="${n}" ${n===minutes?'checked':''}><span>${label}</span></label>`
       ).join('')}</div>
     </fieldset>
-    <h3>Tuneria</h3>
-    <p>${x('Elige una canción para escuchar aquí. La radio en vivo se abre en otra pestaña.','Pick a track to play here. Live radio opens in a new tab.','Выберите трек, чтобы послушать его здесь. Эфир откроется в новой вкладке.')}</p>
+    <button class="tuneria-live" type="button" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="listen" d="M5 3v18l15-9z"/><path class="halt" d="M5 5h14v14H5z"/></svg>
+      <strong>Tuneria 24/7</strong><span></span>
+    </button>
+    <p>${x('Escucha la estación aquí. Los enlaces por género abren Tuneria.','Listen live here. Genre links open Tuneria.','Общий эфир играет здесь. Ссылки на жанры открывают сайт Tuneria.')}</p>
     <div class="radio-genres">${genres.map(([slug,label],index)=>`
       <div class="radio-genre">
         <strong>${label}</strong>
@@ -215,6 +229,17 @@ function setupRadioOptions(stationName,stop,x) {
         <a href="https://tuneria.fm/en/genre/${slug}" target="_blank" rel="noopener noreferrer" aria-label="${radio} · ${label} · Tuneria">${radio}<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16L16 4M5 4H16V15"/></svg></a>
       </div>`).join('')}</div>`;
   document.body.append(panel);
+  const listen=panel.querySelector('.tuneria-live');
+  function setLive(on){
+    listen.setAttribute('aria-pressed',String(on));
+    listen.querySelector('span').textContent=on?x('Detener','Stop','Стоп'):x('En vivo','Live','Эфир');
+  }
+  setLive(false);
+  listen.onclick=()=>{
+    closeTrack();
+    toggleTuneria();
+    panel.close();
+  };
   function closeTrack(){
     panel.querySelector('iframe')?.remove();
     panel.querySelector('[aria-expanded="true"]')?.setAttribute('aria-expanded','false');
@@ -239,6 +264,7 @@ function setupRadioOptions(stationName,stop,x) {
     };
   }
   trigger.onclick=()=>{
+    panel.scrollTop=0;
     panel.querySelector('fieldset').hidden=!enabled();
     panel.showModal();
   };
@@ -256,7 +282,7 @@ function setupRadioOptions(stationName,stop,x) {
       if(event.clientX<left||event.clientX>right||event.clientY<top||event.clientY>bottom)panel.close();
     }
   });
-  return {start,pause,closeTrack};
+  return {start,pause,closeTrack,setLive};
 }
 
 // Keep the guest menu document and its audio alive while showing related pages.

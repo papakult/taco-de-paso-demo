@@ -40,8 +40,6 @@
 .la-cameras .camera-rotate[aria-pressed=true]::after {
   background:radial-gradient(circle at right .67rem center,#0e312c .43rem,transparent .47rem) #81ffce
 }
-.la-cameras .camera-note {margin:.7rem 0 0;color:#ffdd85;font:600 .95rem/1.2 system-ui}
-.la-cameras .camera-note[hidden] {display:none}
 .la-cameras a {display:inline-flex;align-items:center;min-height:48px;color:#ffdd85;padding:.5rem;font:600 .94rem/1.2 system-ui}
 #app .store>.pickup-panel,#app .store>.history-card {
   display:block;color:#fff4d9;background:#113d30;max-width:none;width:100%;
@@ -104,5 +102,10 @@
   content:"";position:absolute;inset:auto 12% -.45em auto;width:1.15em;height:.55em;
   background:#ffcd52;clip-path:polygon(0 0,100% 0,35% 100%,45% 24%)
 }
-.la-cameras .camera-backup:not([hidden]) {display:block;width:auto;max-width:95%;margin:.65rem auto 0;padding:.6rem;font-size:1rem}
-.la-cameras .camera-backup[hidden]{display:none}
+.la-cameras .camera-closeup:not([hidden]){
+ display:flex;gap:.45rem;align-items:center;justify-content:center;min-height:44px;
+ color:#87ffdb;border:1px solid #6a948d;background:#19453e;text-decoration:none;
+ margin:.6rem .65rem 0;border-radius:.75rem;line-height:1.2
+}
+.la-cameras .camera-closeup svg{width:1rem;height:1rem}
+.la-cameras .camera-closeup[hidden]{display:none}

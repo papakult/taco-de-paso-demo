@@ -41,9 +41,8 @@ function setupRestaurantTools(app,config) {
     ['Downtown LA · 57F','5OQkDgsIhHk','https://www.geowebcams.com/en/webcam/los-angeles-from-a-57th-floor'],
     ['Santa Monica · Pier','EMB_DDLQ00000228','https://pacpark.com/santa-monica-pier-live-cams/pier/'],
     ['Pacific Park','EMB_BJOF0000022D','https://pacpark.com/santa-monica-pier-live-cams/park/'],
-    // Pacific Park's live wheel player EMB_SPED0000020A stalls. The park's
-    // own recording is labelled separately and excluded from live rotation.
-    ['Pacific Wheel','c8Ze73fEF1Y','https://pacpark.com/santa-monica-pier-live-cams/wheel/',true],
+    // Explore's live beach view shows the pier and wheel. The park hosts the close-up.
+    ['Pacific Wheel · Pier','v97JpT3ZA0w','https://explore.org/livecams/santa-monica-beach','https://pacpark.com/santa-monica-pier-live-cams/wheel/'],
     ['Venice V Hotel','EO_1LWqsCNE','https://venicevhotel.com/webcam/'],
     ['Malibu Beach','E0TZTmTK-Ws','https://www.watchthiscam.com/cam/malibu-beach']
   ];
@@ -57,13 +56,12 @@ function setupRestaurantTools(app,config) {
       <select aria-label="${x('Cámara','Camera','Камера')}"></select>
       <button type="button" aria-label="${gt('Siguiente')}" data-step="1">›</button>
     </div>
-    <p class="camera-note" role="status" hidden>${x('Grabación de Pacific Park','Pacific Park recording','Запись с камеры Pacific Park')}</p>
-    <button class="camera-backup" type="button" hidden>${x('Ver el parque en vivo','Watch the park live','Прямой эфир из парка')}</button>
+    <a class="camera-closeup" hidden target="_blank" rel="noopener noreferrer">${x('Ver la rueda de cerca','Wheel close-up','Колесо крупным планом')}<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 16L16 4M5 4H16V15"/></svg></a>
     <button class="camera-rotate" type="button" aria-pressed="false">${x('Cambiar de vista cada 30 s','Switch views every 30 seconds','Менять вид каждые 30 с')}</button>
-    <a target="_blank" rel="noopener noreferrer">${x('Ver en el sitio de la cámara','Watch on the camera site','Открыть на сайте камеры')}</a>`;
+    <a class="camera-source" target="_blank" rel="noopener noreferrer">${x('Ver en el sitio de la cámara','Watch on the camera site','Открыть на сайте камеры')}</a>`;
   app.append(panel);
   const stage=panel.querySelector('.camera-stage'),picker=panel.querySelector('select');
-  const rotate=panel.querySelector('.camera-rotate'),note=panel.querySelector('.camera-note');
+  const rotate=panel.querySelector('.camera-rotate'),closeup=panel.querySelector('.camera-closeup');
   let timer;
   const rotating=()=>rotate.getAttribute('aria-pressed')==='true';
   function schedule(){
@@ -75,27 +73,28 @@ function setupRestaurantTools(app,config) {
       // Ozolio streams may carry sound. Only auto-start muted views over radio.
       const radioOn=app.querySelector('#guest-radio[aria-pressed=true]');
       const choices=sources.map((_,i)=>i).filter(i=>i!==picker.selectedIndex&&
-        !sources[i][3]&&!(radioOn&&sources[i][1].startsWith('EMB_')));
+        !(radioOn&&sources[i][1].startsWith('EMB_')));
       if(choices.length)show(choices[Math.floor(Math.random()*choices.length)],true);
     },30000);
   }
   sources.forEach(([name],i)=>picker.add(new Option(name,String(i))));
   function show(index,automatic=false){
     picker.selectedIndex=(index+sources.length)%sources.length;
-    const [name,id,url,recorded]=sources[picker.selectedIndex];
+    const [name,id,url,detailURL]=sources[picker.selectedIndex];
     const frame=document.createElement('iframe');
-    frame.title=recorded?note.textContent:name;frame.allowFullscreen=true;
+    frame.title=name;frame.allowFullscreen=true;
     frame.referrerPolicy='strict-origin-when-cross-origin';
     frame.allow=(id.startsWith('EMB_')?'':'autoplay; ')+'encrypted-media; picture-in-picture; fullscreen';
     frame.src=id.startsWith('EMB_')?'https://relay.ozolio.com/pub.api?cmd=embed&oid='+id:
       'https://www.youtube-nocookie.com/embed/'+id+'?playsinline=1&mute=1&rel=0'+(automatic?'&autoplay=1':'');
-    panel.querySelector('a').href=url;
-    panel.querySelector('.camera-backup').hidden=note.hidden=!recorded;
+    panel.querySelector('.camera-source').href=url;
+    closeup.hidden=!detailURL;
+    if(detailURL)closeup.href=detailURL;
+    else closeup.removeAttribute('href');
     stage.replaceChildren(frame);
     schedule();
   }
   rotate.onclick=()=>{rotate.setAttribute('aria-pressed',String(!rotating()));schedule()};
-  panel.querySelector('.camera-backup').onclick=()=>{show(3);picker.focus()};
   picker.onchange=()=>show(picker.selectedIndex);
   panel.querySelectorAll('[data-step]').forEach(button=>button.onclick=()=>show(picker.selectedIndex+Number(button.dataset.step)));
   open.onclick=()=>{panel.showModal();show(picker.selectedIndex)};

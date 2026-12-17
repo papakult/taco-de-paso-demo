@@ -54,7 +54,6 @@
 .radio-options input:checked+span,.radio-options a:is(:hover,:focus-visible),.radio-genre button:is([aria-expanded=true],:focus-visible){
  background:var(--option-active);color:var(--option-label);
 }
-.radio-options h3{margin-top:1rem;padding-top:.9rem;border-top:1px solid #ba9a6880;font-weight:750;font-size:1.15rem}
 .radio-options p{font-size:.95rem;margin:.25rem 0 .85rem}
 .radio-options .radio-genres{display:grid;gap:.45rem}
 .radio-genre{display:grid;align-items:center;gap:.4rem;grid-template-columns:minmax(0,1fr) 1.15fr 1fr;scroll-margin-top:4rem}
@@ -64,3 +63,14 @@
 .radio-genre iframe{grid-column:1/-1;width:100%;height:152px;border:0;border-radius:14px;min-width:0}
 @media(max-width:22rem){.radio-options{padding-inline:.75rem}.radio-genre button svg{display:none}}
 @media print{.radio-options{display:none!important}}
+
+.radio-options .tuneria-live {
+ display:flex;align-items:center;gap:.55rem;width:100%;margin:.9rem 0 .45rem;
+ padding:.68rem .72rem;min-height:50px;text-align:left;border:0;border-radius:.9rem;
+ font:inherit;background:var(--option-active);color:var(--option-label);cursor:pointer
+}
+.tuneria-live svg{flex:none;width:1.28rem;height:1.28rem;fill:currentColor}
+.tuneria-live strong{font-size:1.04rem;font-weight:750}
+.tuneria-live span{margin-left:auto;font-size:.95rem;font-weight:600}
+.tuneria-live[aria-pressed=true] .listen,.tuneria-live[aria-pressed=false] .halt{display:none}
+.tuneria-live:is(:focus-visible,:hover){outline:2px solid var(--option-active);outline-offset:2px}
