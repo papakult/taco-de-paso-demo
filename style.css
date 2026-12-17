@@ -985,3 +985,25 @@ dialog.nutrition-panel::backdrop{background:rgba(6,13,16,.91);-webkit-backdrop-f
 
 .store .store-footer:has(.guest-entry){flex-wrap:wrap}
 .store .store-footer a.guest-entry{display:inline-flex;align-items:center;justify-content:center;min-height:46px;max-width:100%;padding:.55rem .65rem;font:600 1rem/1.3 system-ui,sans-serif;overflow-wrap:anywhere}
+
+/* The globe stays still while the guest swipes through categories. */
+.store .category-lane {
+  position: sticky; top: 0; z-index: 2; display: flex; align-items: center;
+  gap: .45rem; margin: .5rem auto .75rem; background: var(--sand); color: var(--text);
+  border-bottom: 1px solid var(--menu-rule);
+}
+.store:not(.compact) .category-lane .filter-row {
+  position: static; flex: 1; min-width: 0; margin: 0; border: 0;
+}
+#app .quick-language {
+  position: relative; display: grid; place-items: center; align-content: center; flex: none;
+  gap: 2px; width: 44px; height: 44px; padding: 0; margin: 0; color: inherit;
+  background: transparent; border: 1px solid currentColor; border-radius: 14px; pointer-events: auto;
+}
+#app .quick-language .language-globe {position:relative;inset:auto;transform:none;width:16px;height:16px}
+#app .quick-language .guest-language-short {display:block;font:700 12px/1.1 system-ui}
+#app .quick-language select {position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer;font-size:16px}
+#app .quick-language:focus-within {outline:2px solid currentColor;outline-offset:1px}
+#app dialog .quick-language {position:absolute;left:0;top:0}
+#cart .cart-head {min-height:44px;padding-inline:48px}
+#cart .cart-head h2 {overflow-wrap:anywhere}

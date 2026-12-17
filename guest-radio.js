@@ -108,6 +108,7 @@ function setupGuestRadio(app) {
     stop();status.hidden=false;status.textContent=guestLanguage.tr('La radio no está disponible. Toca para volver a intentar.');
   }
   async function play(){
+    ornaments.closeTrack();
     status.hidden=true;const id=++generation;requested=true;
     // Some browsers only populate local voices asynchronously after the first request.
     if(station===0)window.speechSynthesis?.getVoices();
@@ -181,7 +182,17 @@ function setupRadioOptions(stationName,stop,x) {
   trigger.setAttribute('aria-haspopup','dialog');trigger.title=title;
   trigger.setAttribute('aria-labelledby','guest-radio-name radio-options-title');
   stationName.before(trigger);trigger.append(stationName);
-  const genres=[['latin','Latin'],['house','House'],['jazz','Jazz'],['lo-fi','Lo-Fi'],['reggae','Reggae']];
+  // Official track embeds for personal listening. Genre radio is hosted by Tuneria.
+  // https://tuneria.fm/guide/embed-a-track
+  const genres=[
+    ['latin','Latin','723bbc26-3275-4a8a-8dde-9d41a2fd1dd8'],
+    ['house','House','3980e262-e19e-4ffc-bb41-f6384c8539d9'],
+    ['jazz','Jazz','99413dc0-7252-4248-9038-a444aa06b4ac'],
+    ['lo-fi','Lo-Fi','d04e61b8-8826-4471-86de-616cf1846bdb'],
+    ['reggae','Reggae','77dca8b7-2d83-4b82-8a69-794b084458bc'],
+  ];
+  const track=x('Canción','Track','Трек');
+  const radio=x('En vivo','Live','Эфир');
   const panel=document.createElement('dialog');
   panel.className='radio-options';
   panel.setAttribute('aria-labelledby','radio-options-title');
@@ -194,9 +205,39 @@ function setupRadioOptions(stationName,stop,x) {
       ).join('')}</div>
     </fieldset>
     <h3>Tuneria</h3>
-    <p>${x('Elige un género. La radio se detiene y Tuneria se abre en otra pestaña.','Pick a genre to stop this radio and open Tuneria in a new tab.','Выберите жанр. Радио остановится, а Tuneria откроется в новой вкладке.')}</p>
-    <div class="radio-genres">${genres.map(([slug,label])=>`<a href="https://tuneria.fm/en/genre/${slug}" target="_blank" rel="noopener noreferrer">${label}<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16L16 4M5 4H16V15"/></svg></a>`).join('')}</div>`;
+    <p>${x('Elige una canción para escuchar aquí. La radio en vivo se abre en otra pestaña.','Pick a track to play here. Live radio opens in a new tab.','Выберите трек, чтобы послушать его здесь. Эфир откроется в новой вкладке.')}</p>
+    <div class="radio-genres">${genres.map(([slug,label],index)=>`
+      <div class="radio-genre">
+        <strong>${label}</strong>
+        <button type="button" data-track="${index}" aria-expanded="false" aria-label="${track} · ${label}">
+          <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M8 14V5l9-2v9"/><circle cx="5" cy="14" r="3"/><circle cx="14" cy="12" r="3"/></svg>${track}
+        </button>
+        <a href="https://tuneria.fm/en/genre/${slug}" target="_blank" rel="noopener noreferrer" aria-label="${radio} · ${label} · Tuneria">${radio}<svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16L16 4M5 4H16V15"/></svg></a>
+      </div>`).join('')}</div>`;
   document.body.append(panel);
+  function closeTrack(){
+    panel.querySelector('iframe')?.remove();
+    panel.querySelector('[aria-expanded="true"]')?.setAttribute('aria-expanded','false');
+  }
+  panel.addEventListener('close',closeTrack);
+  window.addEventListener('pagehide',closeTrack);
+  for(const button of panel.querySelectorAll('[data-track]')){
+    button.onclick=()=>{
+      const expanded=button.getAttribute('aria-expanded')==='true';
+      closeTrack();
+      if(expanded)return;
+      stop();
+      const [,label,id]=genres[Number(button.dataset.track)];
+      const frame=document.createElement('iframe');
+      frame.title=`Tuneria · ${label} · ${track}`;
+      frame.allow='encrypted-media';
+      frame.referrerPolicy='origin';
+      frame.src='https://tuneria.fm/embed/t/'+id;
+      button.setAttribute('aria-expanded','true');
+      button.parentElement.append(frame);
+      button.parentElement.scrollIntoView({block:'nearest'});
+    };
+  }
   trigger.onclick=()=>{
     panel.querySelector('fieldset').hidden=!enabled();
     panel.showModal();
@@ -209,13 +250,13 @@ function setupRadioOptions(stationName,stop,x) {
     if(resume)start();
   };
   panel.addEventListener('click',event=>{
-    if(event.target.closest('a')){stop();panel.close()}
+    if(event.target.closest('a')){closeTrack();stop();panel.close()}
     if(event.target===panel){
       const {top,left,bottom,right}=panel.getBoundingClientRect();
       if(event.clientX<left||event.clientX>right||event.clientY<top||event.clientY>bottom)panel.close();
     }
   });
-  return {start,pause};
+  return {start,pause,closeTrack};
 }
 
 // Keep the guest menu document and its audio alive while showing related pages.

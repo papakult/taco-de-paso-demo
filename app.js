@@ -508,9 +508,10 @@ async function menu() {
   const selections = {};
   const cartKey = config.listing?'taco-cart:'+config.listing:config.preview ? 'taco-preview-cart-v1' : 'taco-guest-cart-v1';
   const selectionKey=(id,omit=[],addOns=[],heat='')=>JSON.stringify([id,[...omit].sort(),[...addOns].sort(),heat]);
-  let savedFilter='all', menuChanged=false;
+  let savedFilter='all', menuChanged=false, resumeView=null;
   try {
     const saved=draftMode?{}:JSON.parse(sessionStorage.getItem(cartKey)||'{}');
+    if(saved.view?.lang===guestLanguage.code && saved.view.expires>Date.now())resumeView=saved.view;
     savedFilter=saved.filter||'all';
     const entries=saved.selections?Object.values(saved.selections):Object.entries(saved.quantities||{}).map(([id,qty])=>({id,qty,omit:[]}));
     menuChanged=Boolean(saved.revision&&saved.revision!==config.revision&&entries.length);
@@ -530,11 +531,7 @@ async function menu() {
     }
   }catch{}
   const languageSelect=app.querySelector('#guest-language');
-  languageSelect.addEventListener('change',()=>{
-    if(busy){languageSelect.value=guestLanguage.code;return}
-    guestLanguage.use(languageSelect.value);
-  });
-  let request = null;
+  let request = !menuChanged && /^[0-9a-f]{32}$/.test(resumeView?.retryKey) ? resumeView.retryKey : null;
   let busy = false, refreshAvailable=()=>{};
   const newRequest = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2,'0')).join('');
   const dialog = document.querySelector('#cart');
@@ -560,14 +557,16 @@ async function menu() {
   }).join(', ');
   const omissionMarkup=line=>line.omit.length?`<small class="order-omissions">${escape(gt('Sin: {ingredients}',{ingredients:omissionText(line)}))}</small>`:'';
 
-  function saveCart(){
+  function saveCart(view){
     if(draftMode)return;
     try{
       if(config.listing){
         if(Object.keys(selections).length)sessionStorage.setItem('active-cart',config.listing);
         else if(sessionStorage.getItem('active-cart')===config.listing)sessionStorage.removeItem('active-cart');
       }
-      sessionStorage.setItem(cartKey,JSON.stringify({revision:config.revision,filter:savedFilter,selections}));}catch{}
+      sessionStorage.setItem(cartKey,JSON.stringify({revision:config.revision,filter:savedFilter,selections,view}));
+      return true;
+    }catch{return false}
   }
   const categoryPicker=app.querySelector('#category-picker');
   const find=app.querySelector('#dish-find'),hits=app.querySelector('#dish-result'),reset=app.querySelector('#find-reset');
@@ -584,6 +583,58 @@ async function menu() {
   reset.onclick=()=>{find.value='';filterMenu('all');find.focus()};
   categoryPicker.addEventListener('change',()=>chooseCategory(categoryPicker.value));
   const strip=app.querySelector('.filter-row');
+  let switchingLanguage=false;
+  // Keep the language control out of the horizontal category scroller.
+  if(!draftMode){
+    const lane=document.createElement('div');
+    lane.className='category-lane';
+    strip.before(lane);lane.append(strip);
+    for(const [id,parent] of [['menu',lane],['nutrition',details.querySelector('.dialog-dismiss')],['cart',dialog.querySelector('.cart-head')]]){
+      const label=languageSelect.closest('label').cloneNode(true);
+      label.className='quick-language';
+      const select=label.querySelector('select');
+      select.id=id+'-language';
+      select.addEventListener('change',switchLanguage);
+      parent.append(label);
+    }
+    languageSelect.addEventListener('change',switchLanguage);
+    // A cached page could still contain a cart that has since been ordered.
+    window.addEventListener('pageshow',e=>{if(e.persisted&&switchingLanguage)location.reload()});
+  }
+  function lockLanguage(locked){
+    for(const select of app.querySelectorAll('#guest-language,.quick-language select'))select.disabled=locked;
+  }
+  function switchLanguage(event){
+    const select=event.currentTarget,lang=select.value;
+    select.value=guestLanguage.code;
+    if(lang===guestLanguage.code||busy||switchingLanguage||!Object.hasOwn(guestLanguage.names,lang))return;
+    if(app.querySelector('#guest-radio[aria-pressed=true]')){
+      if(!confirm(pickupText('Al cambiar de idioma se detendrá la radio. ¿Continuar?','Changing languages will stop the radio. Continue?','При смене языка радио остановится. Продолжить?')))return;
+    }
+    if(app.querySelector('.order-review [aria-pressed=true]')||[...app.querySelectorAll('.order-review textarea')].some(el=>el.value)){
+      alert(pickupText('Termina tu reseña antes de cambiar el idioma.','Finish your review before changing languages.','Сначала закончите отзыв.'));
+      return;
+    }
+    const anchor=[...cards.querySelectorAll('.dish:not([hidden])')].find(el=>el.getBoundingClientRect().bottom>strip.offsetHeight);
+    const view={lang,expires:Date.now()+60000,search:find.value,y:scrollY,cart:dialog.open,cartTop:dialog.scrollTop,retryKey:request};
+    if(anchor&&strip.getBoundingClientRect().top<=1){
+      view.anchor=anchor.querySelector('[data-nutrition]').dataset.nutrition;
+      view.top=anchor.getBoundingClientRect().top;
+    }
+    if(details.open){
+      view.dish=detailsAdd.dataset.dish;
+      view.detailTop=detailsContent.scrollTop;
+      view.omit=[...detailsContent.querySelectorAll('[data-omit]:checked')].map(el=>el.value);
+      view.extras=chosenExtras();
+      view.heat=detailsContent.querySelector('[name=dish-heat]:checked')?.value;
+    }
+    if(!saveCart(view)){
+      alert(pickupText('No se guardaron los cambios. Inténtalo de nuevo.','Could not save your changes. Try again.','Не удалось сохранить изменения. Попробуйте ещё раз.'));
+      return;
+    }
+    switchingLanguage=true;lockLanguage(true);
+    guestLanguage.use(lang);
+  }
   function chooseCategory(category){
     // Filter in place. If the bar is pinned, start at the first new result.
     const pinned=strip.getBoundingClientRect().top<=1;
@@ -662,14 +713,14 @@ async function menu() {
   }
   const chosenExtras=()=>[...detailsContent.querySelectorAll('[data-extra]:checked')].map(el=>el.value);
   detailsAdd.addEventListener('click', () => {
-    if (busy || !details.open) return;
+    if (busy || switchingLanguage || !details.open) return;
     const omit=[...detailsContent.querySelectorAll('[data-omit]:checked')].map(input=>input.value);
     details.close();
     change(detailsAdd.dataset.dish,1,omit,chosenExtras(),detailsContent.querySelector('[name=dish-heat]:checked')?.value||'');
   });
   app.addEventListener('click', async event => {
     const button = event.target.closest('button');
-    if (!button) return;
+    if (!button||switchingLanguage) return;
     let dishId = button.dataset.nutrition || button.dataset.coverDish;
     const quick=button.dataset.add&&!busy&&config.dishes.find(item=>item.id===button.dataset.add);
     if(quick&&(quick.allowHeat||quick.extras?.length))dishId=quick.id;
@@ -751,7 +802,7 @@ async function menu() {
     }
     if (button.id === 'close-cart') dialog.close();
     if (button.id === 'send-order' && !busy && !draftMode) {
-      busy = true;
+      busy = true;lockLanguage(true);
       button.disabled = true;
       status.textContent = gt('Mandando el pedido…');
       try {
@@ -779,9 +830,10 @@ async function menu() {
         button.disabled = error.status === 409;
         if(!reload.hidden)reload.focus({preventScroll:true});
       }
-      finally { busy = false; }
+      finally { busy = false;lockLanguage(false); }
     }
   });
+  if(resumeView)find.value=String(resumeView.search||'').slice(0,80);
   filterMenu(savedFilter);
   function openRequestedDish(id) {
     const target=[...app.querySelectorAll('[data-nutrition]')].find(b=>b.dataset.nutrition===id);
@@ -792,7 +844,7 @@ async function menu() {
   }
   window.addEventListener('guest-open-dish',e=>{openRequestedDish(e.detail);refreshAvailable()});
   const requestedDish=new URLSearchParams(location.search).get('dish');
-  if(requestedDish)openRequestedDish(requestedDish);
+  if(requestedDish&&!resumeView)openRequestedDish(requestedDish);
 
   render();
   if(draftMode){draftEvent('menu-shown');return}
@@ -870,7 +922,25 @@ async function menu() {
     history.replaceState(history.state,'',url);
     dialog.showModal();
   }
-  if (location.hash === '#menu-items') {
+  if(resumeView){
+    const triggers=[...cards.querySelectorAll('[data-nutrition]')];
+    const anchor=triggers.find(el=>el.dataset.nutrition===resumeView.anchor)?.closest('.dish');
+    if(anchor&&!anchor.hidden)window.scrollBy({top:anchor.getBoundingClientRect().top-resumeView.top,behavior:'instant'});
+    else window.scrollTo({top:resumeView.y,behavior:'instant'});
+    if(resumeView.cart){
+      dialog.showModal();
+      dialog.scrollTop=resumeView.cartTop;
+    }else if(resumeView.dish){
+      triggers.find(el=>el.dataset.nutrition===resumeView.dish)?.click();
+      if(details.open){
+        for(const [selector,values] of [['[data-omit]',resumeView.omit],['[data-extra]',resumeView.extras],['[name=dish-heat]',[resumeView.heat]]]){
+          if(Array.isArray(values))for(const input of detailsContent.querySelectorAll(selector))input.checked=values.includes(input.value);
+        }
+        detailsContent.onchange?.();
+        detailsContent.scrollTop=resumeView.detailTop;
+      }
+    }
+  }else if (location.hash === '#menu-items') {
     document.querySelector('#menu-items').scrollIntoView({behavior:'instant'});
   }
 }

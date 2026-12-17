@@ -28,6 +28,20 @@
 }
 .la-cameras button {width:44px;font-size:1.65rem}
 .la-cameras select {width:100%;text-align:center;min-width:0;text-overflow:ellipsis}
+.la-cameras .camera-rotate {
+  display:flex;align-items:center;justify-content:center;gap:.5rem;
+  width:calc(100% - 1.3rem);margin:.6rem auto 0;padding:.4rem;
+  font:600 .94rem/1.2 system-ui;background:transparent
+}
+.la-cameras .camera-rotate::after {
+  content:"";flex:none;width:2.2rem;height:1.28rem;background:radial-gradient(circle at .67rem 50%,#fff4d9 .43rem,transparent .47rem) #456863;border-radius:1rem
+}
+.la-cameras .camera-rotate[aria-pressed=true] {border-color:#81ffce;color:#81ffce}
+.la-cameras .camera-rotate[aria-pressed=true]::after {
+  background:radial-gradient(circle at right .67rem center,#0e312c .43rem,transparent .47rem) #81ffce
+}
+.la-cameras .camera-note {margin:.7rem 0 0;color:#ffdd85;font:600 .95rem/1.2 system-ui}
+.la-cameras .camera-note[hidden] {display:none}
 .la-cameras a {display:inline-flex;align-items:center;min-height:48px;color:#ffdd85;padding:.5rem;font:600 .94rem/1.2 system-ui}
 #app .store>.pickup-panel,#app .store>.history-card {
   display:block;color:#fff4d9;background:#113d30;max-width:none;width:100%;
