@@ -10,13 +10,16 @@ const guestGenres = [
   {label:'Latin',station:['La Brisa Tropical','https://usa21.fastcast4u.com:1090/stream'],
     backup:['La Explosión Latina','https://stream.zeno.fm/8qx33z9ccxhvv'],track:'723bbc26-3275-4a8a-8dde-9d41a2fd1dd8'},
   // https://cliamp.stream/ publishes both the House and Lo-Fi player URLs.
-  {label:'House',station:['NCS House','https://radio.cliamp.stream/ncs-house/stream'],track:'3980e262-e19e-4ffc-bb41-f6384c8539d9'},
+  {label:'House',station:['NCS House','https://radio.cliamp.stream/ncs-house/stream'],
+    backup:['DanceNova Radio','https://a3.asurahosting.com/listen/dance_house_hits/radio-192.mp3'],track:'3980e262-e19e-4ffc-bb41-f6384c8539d9'},
   // https://www.jazz24.org/ways-to-listen/ and https://www.radioswissjazz.ch/de/empfang/internet
   {label:'Jazz',station:['Jazz24','https://knkx-live-a.edge.audiocdn.com/6285_128k'],
     backup:['Radio Swiss Jazz','https://stream.srg-ssr.ch/srgssr/rsj/mp3/128'],track:'99413dc0-7252-4248-9038-a444aa06b4ac'},
-  {label:'Lo-Fi',station:['CLIAMP Lofi','https://radio.cliamp.stream/lofi/stream'],track:'d04e61b8-8826-4471-86de-616cf1846bdb'},
+  {label:'Lo-Fi',station:['CLIAMP Lofi','https://radio.cliamp.stream/lofi/stream'],
+    backup:['Lofi Hip Hop Radio','https://stream.zeno.fm/0r0xa792kwzuv'],track:'d04e61b8-8826-4471-86de-616cf1846bdb'},
   // https://developers.radiofrance.fr/doc/tutorial-by-example/list-locals-and-webradios
-  {label:'Reggae',station:['FIP Reggae','https://icecast.radiofrance.fr/fipreggae-midfi.mp3?id=openapi'],track:'77dca8b7-2d83-4b82-8a69-794b084458bc'},
+  {label:'Reggae',station:['FIP Reggae','https://icecast.radiofrance.fr/fipreggae-midfi.mp3?id=openapi'],
+    backup:['La Grosse Radio Reggae','https://hd.lagrosseradio.info/lagrosseradio-reggae-064.mp3'],track:'77dca8b7-2d83-4b82-8a69-794b084458bc'},
 ];
 const guestStations = [
   ['FTS Radio',ftsSong],
@@ -52,6 +55,11 @@ function setupGuestRadio(app) {
   tools.append(ad);
   const x=(es,en,ru)=>({es,en,ru})[guestLanguage.code]||es;
   let station=0,requested=false,generation=0,channel={},fallback=false;
+  const stationKey='fts:radio:station:'+(new URLSearchParams(location.search).get('listing')||'default');
+  try{
+    const saved=sessionStorage.getItem(stationKey);
+    station=Math.max(0,guestStations.findIndex(([name])=>name===saved));
+  }catch{}
   const genre=()=>guestGenres.find(g=>g.station===guestStations[station]);
   function currentStream(){
     return (fallback&&genre()?.backup)||guestStations[station];
@@ -63,15 +71,50 @@ function setupGuestRadio(app) {
     station=guestStations.indexOf(target);
     play();
   }
-  const ornaments=setupRadioOptions(stationName,stop,x,toggleStation);
+  // Only an explicit play action can take over from another tab. A delayed
+  // response or a fallback must never steal playback back from the new tab.
+  let peers,lastStart=0;
+  function watchPlayback(){
+    try{
+      if(peers)return;
+      peers=new BroadcastChannel('fts:radio:'+location.pathname.replace(/index\.html$/,''));
+      peers.onmessage=({data})=>{
+        if(!Number.isFinite(data)||data<=lastStart)return;
+        if(requested)stop();
+        ornaments.closeTrack();
+      };
+    }catch{} // Playback still works if browser storage is restricted.
+  }
+  function claimPlayback(){
+    watchPlayback();
+    if(peers){
+      lastStart=performance.timeOrigin+performance.now();
+      peers.postMessage(lastStart);
+    }
+  }
+  const ornaments=setupRadioOptions(stationName,()=>{stop();watchPlayback()},x,toggleStation,claimPlayback);
   let showTimer,hideTimer,streamTimer,speech,volume;
   let buffering=false;
+  function setBuffering(value){
+    buffering=value;
+    button.setAttribute('aria-busy',String(value));
+  }
   const live=()=>station===0&&requested&&!player.paused&&!buffering;
   const join=document.createElement('button');
   join.className='radio-join';join.type='button';join.hidden=true;
   join.textContent=x('Escuchar la estación del negocio','Play this location’s stream','Включить эфир заведения');
   tools.append(join);
   join.onclick=()=>{stop();station=0;play()};
+  const mix=document.createElement('button');
+  mix.className='radio-join radio-mix';mix.type='button';mix.hidden=true;
+  mix.textContent=x('Escuchar el mix de FTS','Play the FTS mix','Включить микс FTS');
+  status.after(mix);
+  let stationBeforeMix=null;
+  mix.onclick=()=>{
+    button.focus({preventScroll:true});
+    stop();stationBeforeMix=station;station=0;fallback=true;play();
+  };
+  window.addEventListener('offline',()=>{mix.hidden=true});
   function watchdog(){
     const id=generation;
     if(!requested||streamTimer)return;
@@ -132,28 +175,32 @@ function setupGuestRadio(app) {
   }
   function stop(){
     ++generation;requested=false;button.setAttribute('aria-pressed','false');
-    status.hidden=true;
+    status.hidden=mix.hidden=true;
     ornaments.pause();
-    disarm();buffering=false;clearSpots();
+    disarm();setBuffering(false);clearSpots();
     player.pause();player.removeAttribute('src');player.load();
+    // Keep retry and the next page load on the original station if the
+    // guest switched to the FTS file but it couldn't start either.
+    if(stationBeforeMix!==null){station=stationBeforeMix;stationBeforeMix=null}
     fallback=false;updateLabel();
   }
-  function fail(){
+  function fail(allowBackup=true){
     if(!requested)return;
     // Only try an alternate once. A manual retry starts with the primary stream.
-    if(!fallback&&((station===0&&player.getAttribute('src')!==ftsSong)||genre()?.backup)){
-      fallback=true;clearSpots();play();return;
+    if(allowBackup&&!fallback&&((station===0&&player.getAttribute('src')!==ftsSong)||genre()?.backup)){
+      fallback=true;clearSpots();ornaments.pause();play();return;
     }
-    stop();status.hidden=false;
+    stop();status.hidden=false;mix.hidden=!station||!allowBackup||!navigator.onLine;
   }
   async function play(){
+    if(!requested)claimPlayback();
     ornaments.closeTrack();
-    status.hidden=true;const id=++generation;requested=true;
+    status.hidden=mix.hidden=true;const id=++generation;requested=true;
     // Some browsers only populate local voices asynchronously after the first request.
     if(station===0)window.speechSynthesis?.getVoices();
     const custom=station===0&&!fallback&&channel.stream?.startsWith('https://');
     const src=custom?channel.stream:currentStream()[1];
-    disarm();buffering=true;watchdog();
+    disarm();setBuffering(true);watchdog();
     player.loop=src===ftsSong;
     if(player.getAttribute('src')!==src)player.src=src;
     updateLabel();button.setAttribute('aria-pressed','true');
@@ -162,32 +209,41 @@ function setupGuestRadio(app) {
       // A pause during buffering rejects play() before the pause event arrives.
       // It must cancel the user's request, not start the backup station.
       if(error.name==='AbortError'&&player.paused&&!player.error){stop();return}
-      fail();
+      fail(error.name!=='NotAllowedError');
     }
   }
   function step(n){
     const resume=requested;
     if(resume)stop();
     station=(station+n+guestStations.length)%guestStations.length;
-    status.hidden=true;updateLabel();
+    status.hidden=mix.hidden=true;updateLabel();
     if(resume)play();
   }
-  player.onplaying=()=>{if(!requested||player.paused)return;disarm();buffering=false;updateLabel();scheduleSpot(6000);ornaments.start()};
-  player.onwaiting=()=>{if(requested){buffering=true;clearSpots();ornaments.pause();watchdog()}};
+  player.onplaying=()=>{
+    if(!requested||player.paused||player.readyState<3)return;
+    stationBeforeMix=null;
+    disarm();setBuffering(false);updateLabel();scheduleSpot(6000);ornaments.start();
+  };
+  player.onwaiting=()=>{if(requested&&player.readyState<3){setBuffering(true);clearSpots();ornaments.pause();watchdog()}};
   player.onstalled=()=>{if(player.readyState<3)player.onwaiting()};
   player.onpause=()=>{
     // Ignore events from a previous source and let error/ended handle stream loss.
     if(requested&&player.paused&&!player.error&&!player.ended)stop();
   };
   player.onerror=()=>{if(requested&&player.error)fail()};
-  player.onended=()=>{if(requested)fail()};
+  player.onended=()=>{if(requested&&player.ended)fail()};
   button.onclick=()=>requested?stop():play();
   app.querySelector('#guest-radio-prev').onclick=()=>step(-1);
   app.querySelector('#guest-radio-next').onclick=()=>step(1);
-  window.addEventListener('pagehide',()=>stop());updateLabel();
+  window.addEventListener('pagehide',()=>{
+    stop();
+    try{sessionStorage.setItem(stationKey,guestStations[station][0])}catch{}
+    peers?.close();peers=null;
+  });
+  updateLabel();
 }
 
-function setupRadioOptions(stationName,stop,x,toggleStation) {
+function setupRadioOptions(stationName,startPreview,x,toggleStation,claimPlayback) {
   const store=stationName.closest('.store');
   const header=stationName.closest('.store-top');
   const enabled=()=>store.dataset.ornament==='mandala'&&typeof weatherMandalas!=='undefined';
@@ -289,6 +345,12 @@ function setupRadioOptions(stationName,stop,x,toggleStation) {
     panel.querySelector('[aria-expanded="true"]')?.setAttribute('aria-expanded','false');
   }
   panel.addEventListener('close',closeTrack);
+  // Merely opening the embedded player does not start the preview. Wait
+  // until the user actually interacts with the cross-origin frame.
+  window.addEventListener('blur',()=>setTimeout(()=>{
+    const frame=panel.querySelector('iframe');
+    if(frame&&document.activeElement===frame)claimPlayback();
+  },0));
   window.addEventListener('popstate',()=>{if(panel.open)panel.close()});
   window.addEventListener('pagehide',closeTrack);
   for(const button of panel.querySelectorAll('[data-track]')){
@@ -296,7 +358,7 @@ function setupRadioOptions(stationName,stop,x,toggleStation) {
       const expanded=button.getAttribute('aria-expanded')==='true';
       closeTrack();
       if(expanded)return;
-      stop();
+      startPreview();
       const {label,track:id}=guestGenres[Number(button.dataset.track)];
       const frame=document.createElement('iframe');
       frame.title=`Tuneria · ${label} · ${track}`;

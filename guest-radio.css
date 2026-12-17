@@ -3,10 +3,21 @@
  font:650 1rem/1.35 system-ui,sans-serif;text-align:center;overflow-wrap:anywhere;
  padding:.65rem .85rem;color:#352041;background:#fff2bf;border-radius:1rem;
 }
-.guest-view-bar:has(.fts-spot:not([hidden])){max-height:55dvh;overflow:auto;overscroll-behavior:contain}
+.guest-view-bar:has(.fts-spot:not([hidden]),.guest-radio-status:not([hidden])){max-height:55dvh;overflow:auto;overscroll-behavior:contain}
+.guest-view[data-view=print] .guest-view-bar:has(.guest-radio-status:not([hidden])){flex-wrap:wrap}
+.guest-radio[aria-busy=true] .guest-radio-icon{
+ box-sizing:border-box;background:none;border:2px solid currentColor;border-right-color:transparent;border-radius:50%
+}
+@keyframes radio-loading{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:no-preference){
+ .guest-radio[aria-busy=true] .guest-radio-icon{animation:radio-loading .9s linear infinite}
+}
 @media print{.fts-spot{display:none!important}}
 .guest-radio-tools .radio-join{min-height:44px;max-width:min(16rem,70vw);background:#fff3d4;color:#292219;padding:.4rem .8rem;border:1px solid currentColor;border-radius:1rem;font:600 .94rem/1.26 system-ui;white-space:normal}
 .guest-radio-tools .radio-join[hidden]{display:none}
+.guest-radio-tools .radio-mix:not([hidden]){
+ display:block;margin:.4rem auto 0;background:#16302e;color:#fff3d4;cursor:pointer;overflow-wrap:anywhere
+}
 .guest-radio-status button{
  min-height:44px;max-width:min(100%,21rem);padding:.5rem .85rem;
  font:600 .94rem/1.3 system-ui,sans-serif;white-space:normal;text-wrap:balance;
