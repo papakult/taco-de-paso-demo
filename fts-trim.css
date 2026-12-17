@@ -1,0 +1,159 @@
+/* One palette per venue. Keep the receipt legible on a white sheet in either theme. */
+html[data-fts-trim="purple"] { --fts-trim-accent:#712999; --fts-trim-paper:#f5eaff; --fts-trim-deep:#311848 }
+html[data-fts-trim="orange"] { --fts-trim-accent:#aa4305; --fts-trim-paper:#fff1dc; --fts-trim-deep:#502812 }
+html[data-fts-trim="pink"]   { --fts-trim-accent:#ae1855; --fts-trim-paper:#ffe9f3; --fts-trim-deep:#48162d }
+html[data-fts-trim="green"]  { --fts-trim-accent:#086447; --fts-trim-paper:#e0f6ea; --fts-trim-deep:#123e35 }
+html[data-fts-trim="blue"]   { --fts-trim-accent:#244fb6; --fts-trim-paper:#e8f1ff; --fts-trim-deep:#112c54 }
+
+@media screen {
+  /* Woven band, clipped at both ends without distorting the repeat. */
+  html[data-fts-trim]:not([data-fts-trim="plain"]) #app .store:not(.compact) .store-top {
+    border-bottom:12px solid var(--fts-trim-deep);
+    border-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='12' viewBox='0 0 48 12'%3E%3Cpath fill='%23250f3e' d='M0 0h48v12H0z'/%3E%3Cpath fill='%23ffb127' d='M0 0h48v1H0zm0 11h48v1H0z'/%3E%3Cpath fill='%23e52a77' d='M0 1h6l6 5-6 5H0l6-5zm24 0h-6l-6 5 6 5h6l-6-5z'/%3E%3Cpath fill='%2327d4be' d='M24 1h6l6 5-6 5h-6l6-5zm24 0h-6l-6 5 6 5h6l-6-5z'/%3E%3Cpath fill='%23ffb127' d='M12 1l7 5-7 5-7-5zm24 0 7 5-7 5-7-5z'/%3E%3Cpath fill='%23250f3e' d='M12 3l4 3-4 3-4-3zm24 0 4 3-4 3-4-3z'/%3E%3Cpath fill='%23fff4b1' d='M0 3l3 3-3 3zm24 0 3 3-3 3-3-3zm24 0v6l-3-3zM12 5l1 1-1 1-1-1zm24 0 1 1-1 1-1-1z'/%3E%3C/svg%3E") 0 0 12 / 0 0 12px repeat;
+  }
+
+  /* Two sprays under the headline, away from the words and the menu target. */
+  html[data-fts-trim]:not([data-fts-trim="plain"]) #app .store:not(.compact) .store-copy {
+    --sprig-size:min(14%,3rem);
+    isolation:isolate;
+  }
+  html[data-fts-trim]:not([data-fts-trim="plain"]) #app .store:not(.compact) .store-copy .gold {
+    max-width:calc(100% - var(--sprig-size) * 2 - 8px);
+    white-space:normal;
+    text-align:center;
+  }
+  html[data-fts-trim]:not([data-fts-trim="plain"]) #app .store:not(.compact) .store-copy::before,
+  html[data-fts-trim]:not([data-fts-trim="plain"]) #app .store:not(.compact) .store-copy::after {
+    content:"";
+    position:absolute;
+    inset:auto auto 0 0;
+    width:var(--sprig-size);
+    aspect-ratio:1;
+    z-index:-1;
+    pointer-events:none;
+    opacity:.96;
+    transform:none;
+    -webkit-mask:none;
+    mask:none;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23f8bd4c' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M3 48Q24 47 29 60M4 35Q17 40 16 60M3 30C30 43 40 13 24 11s-6 17 0 9M36 61C25 40 54 28 55 42s-16 7-10 1'/%3E%3C/g%3E%3Cg stroke='%23ffdc97' stroke-width='1.2'%3E%3Cpath fill='%2322cebc' d='M4 43Q19 37 29 52 15 54 4 43zM7 25Q-1 17 7 4 16 18 7 25zM38 55Q48 50 61 58 47 64 38 55z'/%3E%3Cpath fill='%23ed4692' d='M17 37Q18 19 41 22 36 42 17 37zM1 50Q14 50 14 63H1z'/%3E%3Cpath fill='%23ffb92c' d='M19 36Q32 24 39 23 30 35 19 36zM1 55Q9 55 9 63H1z'/%3E%3C/g%3E%3Cg fill='%23f6d066'%3E%3Ccircle cx='45' cy='17' r='2.5'/%3E%3Ccircle cx='55' cy='25' r='1.5'/%3E%3Ccircle cx='35' cy='5' r='1.5'/%3E%3Ccircle cx='8' cy='30' r='2'/%3E%3Ccircle cx='33' cy='43' r='2.5'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;
+  }
+  html[data-fts-trim]:not([data-fts-trim="plain"]) #app .store:not(.compact) .store-copy::after {
+    inset:auto 0 0 auto;
+    transform:scaleX(-1);
+  }
+
+  /* Match the primary action, amount and progress. Bank controls and rejection stay distinct. */
+  html[data-fts-trim]:not([data-fts-trim="plain"]) #tickets {
+    background:var(--fts-trim-deep);
+  }
+  html[data-fts-trim]:not([data-fts-trim="plain"]) #tickets .ticket:not(.step-4,.step-5) {
+    background:#fff;
+    color:#21212d;
+    border:1px solid var(--fts-trim-paper);
+    border-top:4px solid var(--fts-trim-accent);
+  }
+  html[data-fts-trim]:not([data-fts-trim="plain"]) #tickets .ticket > progress {
+    display:block;
+    height:8px;
+    margin:.7rem 0;
+    border:0;
+    border-radius:1rem;
+    overflow:hidden;
+    accent-color:var(--fts-trim-accent);
+    background:var(--fts-trim-paper);
+    appearance:none;
+    -webkit-appearance:none;
+    -webkit-mask:linear-gradient(to right,#000 calc(100% - 3px),transparent 0) left/25% 100% repeat-x;
+    mask:linear-gradient(to right,#000 calc(100% - 3px),transparent 0) left/25% 100% repeat-x;
+  }
+  html[data-fts-trim]:not([data-fts-trim="plain"]) #tickets .ticket > progress::-webkit-progress-bar {
+    background:var(--fts-trim-paper);
+  }
+  html[data-fts-trim]:not([data-fts-trim="plain"]) #tickets .ticket > progress::-webkit-progress-value {
+    background:var(--fts-trim-accent);
+  }
+  html[data-fts-trim]:not([data-fts-trim="plain"]) #tickets .ticket > progress::-moz-progress-bar {
+    background:var(--fts-trim-accent);
+  }
+  html[data-fts-trim]:not([data-fts-trim="plain"]) #tickets .ticket > progress + p {
+    text-align:center;
+    text-wrap:balance;
+  }
+  html[data-fts-trim]:not([data-fts-trim="plain"]) #tickets .ticket > .receipt-link,
+  html[data-fts-trim]:not([data-fts-trim="plain"]) #tickets .ticket.step-2 > strong {
+    color:var(--fts-trim-accent);
+  }
+  html[data-fts-trim]:not([data-fts-trim="plain"]) #tickets .ticket > .cash-note:not(.bank-details) {
+    position:relative;
+    isolation:isolate;
+    overflow:hidden;
+    padding:.85rem min(12%,3rem);
+    background-color:var(--fts-trim-paper);
+    color:var(--fts-trim-deep);
+  }
+  html[data-fts-trim]:not([data-fts-trim="plain"]) #tickets .ticket > .cash-note:not(.bank-details) > strong {
+    font-size:clamp(1.13rem,4.8vw,1.42rem);
+    line-height:1.23;
+    margin:.15em auto;
+    color:var(--fts-trim-accent);
+  }
+  html[data-fts-trim]:not([data-fts-trim="plain"]) #tickets .ticket > .cash-note:not(.bank-details)::before,
+  html[data-fts-trim]:not([data-fts-trim="plain"]) #tickets .ticket > .cash-note:not(.bank-details)::after {
+    --petals:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56'%3E%3Cg id='petal'%3E%3Cpath fill='none' stroke='black' stroke-width='2' d='M14 0Q35-14 44 0 35 14 14 0Z'/%3E%3Cpath d='M21 0Q38-7 38 0 38 7 21 0Z'/%3E%3Ccircle cx='50' r='2.5'/%3E%3C/g%3E%3Cuse href='%23petal' transform='rotate(22.5)'/%3E%3Cuse href='%23petal' transform='rotate(45)'/%3E%3Cuse href='%23petal' transform='rotate(67.5)'/%3E%3Cuse href='%23petal' transform='rotate(90)'/%3E%3Ccircle r='13' fill='none' stroke='black' stroke-width='2'/%3E%3Ccircle r='9'/%3E%3C/svg%3E");
+    content:"";
+    position:absolute;
+    inset:0 auto auto 0;
+    width:min(12%,3rem);
+    aspect-ratio:1;
+    pointer-events:none;
+    z-index:-1;
+    background:var(--fts-trim-accent);
+    -webkit-mask:var(--petals) center/contain no-repeat;
+    mask:var(--petals) center/contain no-repeat;
+    opacity:.34;
+  }
+  html[data-fts-trim]:not([data-fts-trim="plain"]) #tickets .ticket > .cash-note:not(.bank-details)::after {
+    inset:auto 0 0 auto;
+    transform:rotate(180deg);
+  }
+  html[data-fts-trim]:not([data-fts-trim="plain"]) #tickets .ticket > button:not([data-close-ticket]) {
+    background:var(--fts-trim-accent);
+    color:#fff;
+    width:100%;
+  }
+  html[data-fts-trim]:not([data-fts-trim="plain"]) #tickets .ticket button.cancel-ticket {
+    width:100%;
+    color:#a32520;
+    background:#fff;
+    border:1px solid currentColor;
+  }
+  html[data-fts-trim]:not([data-fts-trim="plain"]) #tickets .ticket .refusal > summary {
+    color:#a32520;
+  }
+
+  /* Plain also suppresses the older weather, photo and holiday illustrations. */
+  html[data-fts-trim="plain"] #app .store .store-top {
+    border-image:none;
+    border-bottom:1px solid #ffffff36;
+    background-image:none;
+  }
+  html[data-fts-trim="plain"] #app .store .store-top::before,
+  html[data-fts-trim="plain"] #app .store .store-top::after,
+  html[data-fts-trim="plain"] #app .store .store-copy::before,
+  html[data-fts-trim="plain"] #app .store .store-copy::after { content:none }
+  html[data-fts-trim="plain"] #app .store .comic-cover { background-image:none }
+}
+
+@media (forced-colors:active) {
+  html[data-fts-trim]:not([data-fts-trim="plain"]) #app .store:not(.compact) .store-top { border-image:none; border-bottom:1px solid CanvasText }
+  html[data-fts-trim]:not([data-fts-trim="plain"]) #tickets .ticket > progress {
+    appearance:auto;
+    -webkit-appearance:auto;
+    -webkit-mask:none;
+    mask:none;
+  }
+  html[data-fts-trim] #app .store .store-copy::before,
+  html[data-fts-trim] #app .store .store-copy::after,
+  html[data-fts-trim] #tickets .ticket .cash-note::before,
+  html[data-fts-trim] #tickets .ticket .cash-note::after { display:none }
+}

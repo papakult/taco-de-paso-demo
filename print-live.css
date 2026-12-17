@@ -1,4 +1,4 @@
-@page {size:A4;margin:0}
+@page {size:auto;margin:0}
 body {background:#e2ddd0;color:#172e24;font-family:var(--menu-font)}
 .print-nav {display:flex;flex-wrap:wrap;justify-content:center;align-items:center;text-align:center;gap:1rem;padding:1rem}
 .print-nav a {color:#244a37}
@@ -75,8 +75,15 @@ body {background:#e2ddd0;color:#172e24;font-family:var(--menu-font)}
 @media print {
   body {background:white}
   .print-nav {display:none}
-  .page {width:210mm;margin:0;break-after:page}
+  /* Use the printable area, not A4 dimensions or the phone's viewport.
+     WebKit may resolve vh against the screen, even during printing. */
+  html,body,#print-main,#guest-print-root,
+  html:has(#guest-print-root),body[data-page=menu]:has(#guest-print-root) {height:100%!important}
+  .page {width:100%;min-height:0;height:calc(100% - 2mm);margin:0;break-after:page}
   .page:last-child {break-after:auto}
+  .sheet:not(.short-menu) .print-grid {min-height:0;grid-auto-rows:minmax(0,1fr)}
+  .sheet:not(.short-menu) .print-item {grid-template-rows:3.5mm minmax(7mm,1fr) minmax(7mm,auto) 3.6mm}
+  .sheet:not(.short-menu) .print-photo {max-height:12mm}
 }
 
 .print-nav [hidden]{display:none!important}

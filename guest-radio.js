@@ -405,7 +405,12 @@ function setupGuestViews(app) {
   panel.innerHTML = '<div class="guest-view-bar"><form method="dialog"><button class="guest-view-back"></button></form></div>';
   const bar = panel.querySelector('.guest-view-bar');
   const close = panel.querySelector('button');
-  close.textContent = guestLanguage.tr('Volver al menú');
+  // An embedded view can change its own language without reloading the player.
+  const backLabels = {es:'Volver al menú', en:'Back to menu', ru:'Назад в меню'};
+  function setBackLanguage(code) {
+    close.lang = Object.hasOwn(backLabels,code) ? code : guestLanguage.code;
+    close.textContent = backLabels[close.lang] || guestLanguage.tr('Volver al menú');
+  }
   document.body.append(panel);
 
   let frame;
@@ -430,11 +435,20 @@ function setupGuestViews(app) {
     const view = views[next];
     const source = guestLanguage.link('./'+view.file+(new URLSearchParams(location.search).has('preview')?'?preview=1':''));
     const name = guestLanguage.tr(view.label);
+    setBackLanguage(guestLanguage.code);
     frame = document.createElement('iframe');
     frame.title = name;
     frame.allowFullscreen = true;
     frame.addEventListener('load',event=>{
-      event.currentTarget.contentDocument?.querySelector(view.back)?.addEventListener('click',e=>{
+      const current = event.currentTarget;
+      const doc = current.contentDocument;
+      if (current !== frame || !doc) return;
+      const language = 'select.view-language, #chat-language, #locale';
+      setBackLanguage(doc.querySelector(language)?.value || doc.documentElement.lang.split('-')[0]);
+      doc.addEventListener('change',e=>{
+        if (current === frame && e.target.matches(language)) setBackLanguage(e.target.value);
+      },true);
+      doc.querySelector(view.back)?.addEventListener('click',e=>{
         if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
         e.preventDefault();
         panel.close();
@@ -443,7 +457,7 @@ function setupGuestViews(app) {
     if(next==='print'){
       const css=document.createElement('link');
       css.rel='stylesheet'; css.media='print'; css.id='guest-print-styles';
-      css.href='./print-live.css?v=fts62';
+      css.href='./print-live.css?v=fts72';
       document.head.append(css);
     }
     frame.src = source;

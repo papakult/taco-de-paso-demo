@@ -1,6 +1,7 @@
 'use strict';
 const tvText=guestLanguage.tr;
 const returnLink=document.querySelector('.tv-exit');
+if(window.frameElement?.closest('dialog.guest-view'))returnLink.hidden=true;
 returnLink.textContent=tvText('Volver al menú');
 returnLink.href=guestLanguage.link('./'+(new URLSearchParams(location.search).has('preview')?'?preview=1':''));
 for(const [id,text] of [['tv-prev','Anterior'],['tv-next','Siguiente'],['tv-full','Pantalla completa']])document.getElementById(id).textContent=tvText(text);

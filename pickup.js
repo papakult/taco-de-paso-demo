@@ -235,6 +235,7 @@ function showPickup(t){
  }
  receipts.set(t.request,t);
  const focusTicket=()=>{
+  t.card.hidden=false;
   const panel=document.querySelector('.guest-view[open]');
   if(panel)panel.close();
   requestAnimationFrame(()=>{holder.scrollIntoView({block:'center'});holder.scrollTop=t.card.offsetTop});
@@ -250,7 +251,8 @@ function showPickup(t){
  }catch{}
  if(seen!=null&&Number(seen)<t.state)serviceAlerts.announce('order'+t.seq+'-'+t.state,'#'+t.id+' · '+steps[t.state],focusTicket);
  card.className='ticket step-'+t.state;card.dataset.step=t.state;
- card.innerHTML=`<strong>#${escape(t.id)} · ${steps[t.state]}</strong>${t.state<4?`<progress max="4" value="${t.state+1}" aria-label="${steps[t.state]}"></progress>`:t.state===5?`<p>${refusalReasons(x)[t.reason]||''}</p>`:''}
+ if(previous?.state!==t.state)card.hidden=false;
+ card.innerHTML=`<div class="ticket-corner"><button type="button" data-close-ticket aria-label="${x('Ocultar pedido','Hide order','Скрыть заказ')}">×</button></div><strong>#${escape(t.id)} · ${steps[t.state]}</strong>${t.state<4?`<progress max="4" value="${t.state+1}" aria-label="${steps[t.state]}"></progress>`:t.state===5?`<p>${refusalReasons(x)[t.reason]||''}</p>`:''}
  <p>${escape(t.location)} · ${escape(t.address)} ${t.window?' · '+x('Ventanilla','Window','Окно')+' '+escape(t.window):''}</p>
  ${ticketPayment(t)}
  <a class="receipt-link" href="#tickets">${x('Estado en este navegador','Status in this browser','Статус в этом браузере')}</a><details><summary>${money(t.total)} · ${t.payment==='test'?x('Prueba sin cobro','Test · no charge','Тест без оплаты'):x('Ver pedido','Order details','Состав заказа')}</summary>${t.lines.map(l=>`<p>${l.qty} × ${escape(l.name)} · ${money(l.qty*l.price)}${addOnMarkup(l)}${l.omit?.length?`<strong class="order-omissions">${escape(gt('Sin: {ingredients}',{ingredients:l.omit.map(v=>t.sample?guestDishes.ingredient(v):v).join(', ')}))}</strong>`:''}</p>`).join('')}</details>
@@ -266,6 +268,7 @@ function showPickup(t){
  const active=Array.from(receipts.values()).filter(o=>o.state<3).sort((a,b)=>b.created-a.created);
  link.textContent=active.length?('#'+active[0].id+' · '+steps[active[0].state]):x('Mis pedidos','My orders','Мои заказы');
  if(!previous&&t.state<3&&(!location.hash||location.hash==='#tickets')&&!document.querySelector('dialog[open]'))requestAnimationFrame(()=>card.scrollIntoView({block:'start',behavior:'instant'}));
+ card.querySelector('[data-close-ticket]').onclick=()=>{card.hidden=true;link.focus({preventScroll:true})};
  const btn=card.querySelector(':scope > button');
  const cancel=card.querySelector('.cancel-ticket'),reject=card.querySelector('[data-refuse]');
  async function closeTicket(action,reason){
@@ -302,6 +305,7 @@ function trackPickup(bar){
  const holder=document.createElement('div');holder.id='tickets';holder.setAttribute('aria-live','polite');bar.after(holder);
  const link=document.createElement('button');link.id='showTickets';link.hidden=true;
  link.onclick=()=>{
+  for(const entry of receipts.values())entry.card.hidden=false;
   const latest=[...receipts.values()].filter(o=>o.state<3).sort((a,b)=>b.created-a.created)[0];
   holder.scrollTop=latest?.card.offsetTop||0;holder.scrollIntoView({block:'start'});
  };

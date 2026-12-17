@@ -1,1 +1,1 @@
-{"name": "Food Truck Stop", "short_name": "FTS", "display": "standalone", "scope": "./", "background_color": "#fbf8ef", "theme_color": "#194a42", "icons": [{"src": "menu-icon.png", "sizes": "192x192", "type": "image/png"}]}
+{"name":"Food Truck Stop","short_name":"FTS","display":"standalone","scope":"./","background_color":"#fbf8ef","theme_color":"#194a42","icons":[{"src":"fts-192.png","sizes":"192x192","type":"image/png"},{"src":"fts-512.png","sizes":"512x512","type":"image/png"}]}

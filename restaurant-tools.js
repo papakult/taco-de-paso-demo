@@ -11,6 +11,16 @@ function setupRestaurantTools(app,config) {
     video:icon('<rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4"/>')
   };
   if(['comic','graffiti'].includes(config.menuStyle))store.dataset.coverStyle=config.menuStyle;
+  // Read only the published settings for this restaurant, never another venue's local preference.
+  const color=config.menuTrim;
+  const trim=['purple','orange','pink','green','blue','plain'];
+  let palette=({'12':'green','16':'orange'})[config.point?.number]||'purple';
+  if(color==='auto'){
+    const month=Number(new Intl.DateTimeFormat('en-US',{month:'numeric',timeZone:config.point?.zone||'America/Los_Angeles'}).format(new Date()));
+    palette=['blue','pink','green','green','pink','purple','blue','purple','orange','orange','orange','green'][month-1];
+  }else if(trim.includes(color))palette=color;
+  else if(config.weatherOrnaments===false||config.ornamentTheme==='none')palette='plain';
+  document.documentElement.dataset.ftsTrim=palette;
   const actions=store.querySelector('.pickup-actions');
   if(!actions.querySelector('.share-menu'))actions.classList.add('two-actions');
   for(const [idx,el] of [...actions.querySelectorAll('a,button')].entries()){
@@ -27,7 +37,9 @@ function setupRestaurantTools(app,config) {
   footer.append(links);
   const photos=footer.querySelector('.location-photos');
   if(photos)store.querySelector('.pickup-panel>div').append(photos);
-  if(draftMode)return;
+  // Street cameras are parked. Keep the existing radio trigger in its own row.
+  const showStreetCameras=false;
+  if(draftMode||!showStreetCameras)return;
   const trigger=store.querySelector('.radio-options-trigger');
   if(!trigger)return;
   const row=document.createElement('div'),open=document.createElement('button');
