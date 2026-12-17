@@ -246,7 +246,7 @@ function setupGuestRadio(app) {
 function setupRadioOptions(stationName,startPreview,x,toggleStation,claimPlayback) {
   const store=stationName.closest('.store');
   const header=stationName.closest('.store-top');
-  const enabled=()=>store.dataset.ornament==='mandala'&&typeof weatherMandalas!=='undefined';
+  const enabled=()=>document.documentElement.dataset.ftsTrim!=='plain'&&store.dataset.ornament==='mandala'&&typeof weatherMandalas!=='undefined';
   const key='fts-radio-mandala-minutes';
   let minutes=matchMedia('(prefers-reduced-motion: reduce)').matches?0:5;
   try{
@@ -265,8 +265,10 @@ function setupRadioOptions(stationName,startPreview,x,toggleStation,claimPlaybac
     const id=choices[Math.floor(Math.random()*choices.length)];
     const image=loading=new Image();
     image.onload=()=>{
-      if(image===loading&&enabled()&&sky===store.dataset.ornamentWeather)
+      if(image===loading&&enabled()&&sky===store.dataset.ornamentWeather){
+        setBandTone(header,id);
         header.style.setProperty('--mandala-art','url("./assets/header/mandala-'+id+'.webp")');
+      }
     };
     image.src='./assets/header/mandala-'+id+'.webp';
   }
@@ -275,6 +277,8 @@ function setupRadioOptions(stationName,startPreview,x,toggleStation,claimPlaybac
     clearInterval(timer);timer=null;loading=null;
     // Let the header inherit the owner's weather art again.
     header.style.removeProperty('--mandala-art');
+    header.style.removeProperty('--band-tone');
+    header.style.removeProperty('--band-tile');
   }
   function start(){
     playing=true;

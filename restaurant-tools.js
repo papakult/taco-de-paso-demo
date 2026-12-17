@@ -21,6 +21,16 @@ function setupRestaurantTools(app,config) {
   }else if(trim.includes(color))palette=color;
   else if(config.weatherOrnaments===false||config.ornamentTheme==='none')palette='plain';
   document.documentElement.dataset.ftsTrim=palette;
+  // Keep the hero's own pseudo-elements available for the national and holiday art.
+  if(palette!=='plain'&&!store.classList.contains('compact')){
+    const trim=(parent,part)=>{
+      const el=document.createElement('span');
+      el.className=part;el.setAttribute('aria-hidden','true');parent.append(el);
+    };
+    trim(store.querySelector('.store-top'),'store-band');
+    const copy=store.querySelector('.store-copy');
+    trim(copy,'store-corner');trim(copy,'store-corner mirror');
+  }
   const actions=store.querySelector('.pickup-actions');
   if(!actions.querySelector('.share-menu'))actions.classList.add('two-actions');
   for(const [idx,el] of [...actions.querySelectorAll('a,button')].entries()){

@@ -23,7 +23,7 @@
 
   html[data-fts-trim="plain"] { --close-flower:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2244%22%20height%3D%2244%22%20viewBox%3D%220%200%2044%2044%22%3E%3Cpath%20d%3D%22M18%2018l8%208m-8%200%208-8%22%20stroke%3D%22%23231833%22%20stroke-linecap%3D%22round%22%20stroke-width%3D%222.8%22/%3E%3C/svg%3E") }
   html body :is(.dialog-dismiss button,#close-cart,.radio-options header form button,button[data-close-ticket],
-    #k-close,#reportClose,#teamClose,#truckZoom button,.ftsClose,#jobBox #dismiss,
+    #k-close,#itemPanel #itemBack,#reportClose,#teamClose,#truckZoom button,.ftsClose,#jobBox #dismiss,
     #truckWizard .ts-top [data-close],.sheet .icon-button[data-action=close-sheet], dialog header button[data-close]) {
     background:white var(--close-flower) center/42px 42px no-repeat!important;
     color:transparent!important;-webkit-text-fill-color:transparent!important;
@@ -37,7 +37,7 @@
   #tickets .ticket-corner { position:absolute;right:9px;top:8px }
   #tickets .ticket>strong:first-of-type {min-height:38px;padding-inline-end:46px;overflow-wrap:anywhere}
   @media (forced-colors:active) {
-    html body :is(button,select):is([aria-label],#k-close,#reportClose,#teamClose,.ftsClose,#dismiss,[data-close]) {
+    html body :is(button,select):is([aria-label],#k-close,#itemPanel #itemBack,#reportClose,#teamClose,.ftsClose,#dismiss,[data-close]) {
       forced-color-adjust:none;background-color:white!important
     }
   }
@@ -59,3 +59,36 @@
 }
 
 @media screen and (min-width:300px) { header #logo small { white-space:nowrap } }
+
+@media screen {
+  .ms-brand::before,.guest-chat-link::before,.owner-chat[href*="messenger"]::before,
+  #placeChat::before,#sessionBar a[href*="messenger"]::before {
+    content:"";display:block;width:40px;height:34px;flex:none;
+    background:#fff url(./ms.svg?v=fts75) center/94% auto no-repeat;
+    border-radius:9px;pointer-events:none;
+  }
+  .guest-chat-link>svg {display:none}
+  .public-demo .store-top .guest-chat-link {min-height:44px;min-width:44px}
+  .topbar .ms-brand {min-width:0;min-height:44px;font-size:23px;letter-spacing:-.7px}
+  .topbar .ms-brand::before {width:64px;height:54px;border-radius:12px}
+  .ms-brand>span {min-width:0}
+  .ms-brand small {max-width:min(100%,200px)}
+  .ms-brand:focus-visible,.guest-chat-link:focus-visible {outline:2px solid currentColor;outline-offset:3px}
+  .bar .owner-chat,.bar #workshopLink,#sessionBar a[href*="messenger"]:not([hidden]) {
+    display:inline-flex;align-items:center;min-height:44px;gap:6px;overflow-wrap:anywhere;
+  }
+  #placeTools #placeChat {gap:4px;overflow-wrap:anywhere}
+  @media(max-width:760px) {
+    .topbar .ms-brand {font-size:clamp(14px,4.55vw,19px);letter-spacing:-.4px}
+    .topbar .ms-brand::before {width:48px;height:41px}
+    .topbar .ms-brand small {font-size:10px;letter-spacing:.6px}
+  }
+  @media(max-width:560px) {
+    .guest-chat-link::before {width:36px;height:29px;border-radius:7px}
+    .bar .owner-chat[href*="/studio/"] {grid-area:3/2}
+    .bar #workshopLink {grid-area:3/1}
+  }
+  @media(max-width:360px) {
+    .topbar .ms-brand::before {width:42px;height:36px}
+  }
+}

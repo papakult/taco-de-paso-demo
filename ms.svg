@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="11 13 256 200" role="img" aria-label="Food Truck MS">
+ <defs>
+  <g id="left">
+   <path fill="#459b37" d="M136 95C115 74 105 45 139 19V35Q118 55 136 95M111 51Q96 29 107 27C115 26 114 37 111 51M106 58Q80 47 88 39C95 33 102 48 106 58"/>
+   <path fill="#8c2499" d="M116 99Q114 101 112 96Q101 65 67 62Q68 83 88 99L77 102Q47 82 56 49Q114 48 116 99"/>
+   <path fill="#f28526" d="M54 92Q28 85 34 76C40 68 50 86 54 92M49 98Q27 105 32 94C35 89 44 94 49 98M64 117Q49 111 32 121Q39 133 59 135L58 144Q29 144 16 119Q38 97 71 106Q65 110 64 117"/>
+   <path fill="#2262d3" d="M60 150Q47 163 42 178L58 176L58 185Q43 188 29 185Q32 156 60 150M46 152Q24 145 23 157C24 166 38 156 46 152"/>
+  </g>
+  <clipPath id="crown"><path d="M0 0h190v103h80v117H0Z"/></clipPath>
+ </defs>
+ <use xlink:href="#left"/>
+ <g clip-path="url(#crown)"><use xlink:href="#left" transform="translate(277 0) scale(-1 1)"/></g>
+ <g fill="#64239f" stroke="#fff" stroke-width="5.5" stroke-linejoin="round">
+  <path d="M197 27h39c16 0 25 12 25 26v9c0 16-10 26-25 26h-19l-26 13 4-13c-13-1-22-12-22-26v-9c0-15 10-26 24-26Z"/>
+  <path d="M55 175l4-54q1-19 20-19h101q15 0 21 15l13 29 9 7q4 4 4 11v16q0 11-11 11H66q-13 0-11-16Z"/>
+  <circle cx="92" cy="189" r="16"/><circle cx="187" cy="189" r="16"/>
+ </g>
+ <g fill="#fff">
+  <circle cx="197" cy="58" r="6"/><circle cx="217" cy="58" r="6"/><circle cx="237" cy="58" r="6"/>
+  <circle cx="92" cy="189" r="5.8"/><circle cx="187" cy="189" r="5.8"/>
+  <path d="M169 125q0-4 4-4h11q5 0 7 5l10 23q1 4-3 4h-25q-4 0-4-4Z"/>
+ </g>
+ <path stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M79 161v-35l16 21 16-21v35M153 129c-15-10-33 2-23 11 5 5 24 2 24 13 0 10-15 14-27 5"/>
+</svg>

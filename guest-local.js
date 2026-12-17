@@ -26,6 +26,23 @@ const weatherMandalas={
   neutral:[20],
 };
 
+// Dominant saturated hues sampled once from the local header artwork.
+// Store the weather color on the venue and override it only while shuffling.
+const mandalaTones=[
+  [20,[16,169,17,18,204,21,213,276,279,283,284,286,297,312,336,340,343,348,350,357,370,371,372,374,385]],
+  [178,[160,163,165,174,176,181,194,195,203,207,295,313,315,321,323,324,329,331,333,337,342,351,362,366,373,376,377,378,381,384,389,396]],
+  [41,[161,173,182,187,274,277,280,281,282,290,292,293,294,298,299,300,301,302,307,308,309,310,314,317,318,319,322,325,341,344,352,353,354,355,375,379,382,386,392,394,397,"el-jefe"]],
+  [217,[162,183,184,185,186,190,192,193,199,205,208,219,272,305,316,320,327,339,356,360,363,388]],
+  [347,[164,166,171,175,177,178,179,188,191,196,197,20,201,202,206,210,211,212,214,216,217,220,221,222,223,224,273,278,287,288,289,291,296,311,334,347,359,365,368,380,383,390,393,395,398]],
+  [145,[168,170,172,200,215,303,304,306,328,330,332,338,349]],
+  [328,[180,189,218,285,326,335,345,346,361,364,367,387]],
+];
+function setBandTone(target,id){
+  const tone=mandalaTones.find(([,numbers])=>numbers.includes(id))?.[0]??270;
+  const n=Number(id)||0;
+  target.style.setProperty('--band-tone','hsl('+(tone+n%11-5)+' 68% '+(29+n%9)+'%)');
+  target.style.setProperty('--band-tile',(26+2*(n%4))+'px');
+}
 function mountGuestLocal(config) {
   const store=document.querySelector('.store');
   const panel=document.querySelector('.guest-local');
@@ -36,7 +53,7 @@ function mountGuestLocal(config) {
   const params=new URLSearchParams(location.search);
   const example=params.has('preview')&&params.get('holiday');
   const labels={independence:'Día de la Independencia',thanksgiving:'Día de Acción de Gracias'};
-  const ornamentTheme=localContext.ornamentsEnabled(config)
+  const ornamentTheme=config.menuTrim!=='plain'&&localContext.ornamentsEnabled(config)
     ? (localContext.hasOrnamentTheme(config.ornamentTheme)?config.ornamentTheme:localContext.defaults.ornamentTheme)
     : 'none';
   store.dataset.ornament=ornamentTheme;
@@ -53,6 +70,7 @@ function mountGuestLocal(config) {
     store.dataset.ornamentWeather=sky;
     if(ornamentTheme==='mandala'&&currentMandala!==nextMandala) {
       currentMandala=nextMandala;
+      setBandTone(store,nextMandala);
       store.style.setProperty('--mandala-art',`url("./assets/header/mandala-${nextMandala}.webp")`);
     }
     store.dataset.ornamentVariant=String(({clear:4,warm:1,cool:3,cloudy:5,rain:2})[sky]||dayIndex%4+1);

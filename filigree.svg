@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+ <defs>
+  <g id="stem" fill="none" stroke="#f8d694" stroke-width="1.55" stroke-linecap="round">
+   <path d="M8 56Q2 36 7 19M7 39q6-20 15-12 5 6-1 8-5 0-2-4"/>
+   <path d="M10 50Q6 36 16 26 21 41 10 50Z" fill="#309da0"/>
+   <path d="M7 19Q1 13 8 7q6 7-1 12Z" fill="#92d7b8"/>
+   <circle cx="8" cy="3" r="1.6" fill="#ffd47a" stroke="none"/>
+   <circle cx="15" cy="20" r="1.9" fill="#ffb479" stroke="none"/>
+   <circle cx="23" cy="22" r="1.4" fill="#ffe2a3" stroke="none"/>
+  </g>
+ </defs>
+ <use href="#stem"/><use href="#stem" transform="translate(64 64) scale(-1 -1) matrix(0 1 1 0 0 0)"/>
+ <g transform="translate(8 56) rotate(45)" stroke="#ffdc99" stroke-width="1.5" stroke-linejoin="round">
+  <path d="M0-5C-11-14-6-21 0-29 6-21 11-14 0-5Z" fill="#b04488"/>
+  <path d="M0-9Q-6-15 0-22 6-15 0-9Z" fill="#f3a198"/>
+  <circle r="4.3" fill="#4376a9"/><circle cy="-33" r="1.5" fill="#fed78d"/>
+ </g>
+</svg>
