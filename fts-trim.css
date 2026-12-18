@@ -15,35 +15,149 @@ html[data-fts-trim="blue"]   { --fts-trim-accent:#244fb6; --fts-trim-paper:#e8f1
     border-radius:16px;
     padding-bottom:1.32rem;
   }
+  /* The six actions have equal touch targets. Keep the native language picker
+     over the whole last cell, including the globe and the language code. */
+  #app .store .store-top.jefe-header {
+    background-color:#291c43;
+    color:#fff9ed;
+  }
+  #app .store-top .guest-radio-controls {
+    background:#ffffff19;
+    border-color:#fff7e680;
+    color:#fff9ed;
+  }
+  #app .store-top .guest-radio-controls button:is(:hover,[aria-pressed=true]){
+    background:#ffffff38;
+  }
+  @media(max-width:480px) {
+    #app .store[data-ornament="mandala"] .store-top::before,
+    #app .store[data-ornament="mandala"] .store-top::after {
+      max-width:max(30vw,calc(100vw - 202px));
+    }
+  }
+  #app .store-top .store-actions {
+    display:grid;
+    grid-template-columns:repeat(6,minmax(0,1fr));
+    width:min(100%,36rem);
+    gap:0;
+    align-items:stretch;
+    margin-inline:auto;
+  }
+  #app .store-actions > :is(a,button,label) {
+    display:flex;
+    flex-flow:column nowrap;
+    align-items:center;
+    justify-content:center;
+    margin:0;
+    padding:.2rem 0;
+    gap:3px;
+    min-width:44px;
+    min-height:58px;
+    width:100%;
+    height:auto;
+    color:#fff8e6;
+    background:transparent;
+    text-align:center;
+    font:650 clamp(.8rem,3.55vw,.96rem)/1.2 system-ui,sans-serif;
+    letter-spacing:0;
+    white-space:nowrap;
+    border:0;
+    border-radius:.6rem;
+    cursor:pointer;
+    box-shadow:none;
+    -webkit-tap-highlight-color:transparent;
+  }
+  #app .store-actions > * > span {
+    display:block;
+    align-self:center;
+    font:inherit;
+    pointer-events:none;
+  }
+  #app .store-actions .guest-chat-link::before { content:none }
+  #app .store-actions .store-icon {
+    display:block;
+    width:clamp(32px,9vw,40px);
+    height:clamp(29px,8.2vw,36px);
+    fill:initial;
+    stroke:none;
+    pointer-events:none;
+    filter:drop-shadow(0 1px 1px #110c2544);
+  }
+  #app .store-actions [aria-pressed=false] .icon-moon,
+  #app .store-actions [aria-pressed=true] .icon-sun { display:none }
+  /* Only the storefront row replaces the shared 44px language tile. */
+  #app .store-actions .guest-language {
+    width:100%!important;
+    height:auto!important;
+    padding:.2rem 0!important;
+  }
+  #app .store-actions .guest-language-short { display:block!important }
+  #app .store-actions #guest-language {
+    position:absolute;
+    inset:0;
+    width:100%!important;
+    height:100%!important;
+    max-width:none!important;
+    max-height:none!important;
+    opacity:0!important;
+    cursor:pointer;
+    font-size:16px;
+  }
+  #app .store-actions #guest-language option { color:#251138;background:#fff }
+  #app .store-actions > :is(:focus-visible,label:focus-within) {
+    outline:2px solid #ffdc7f;
+    outline-offset:-2px;
+  }
+  @media (hover:hover) {
+    #app .store-actions > :hover { background:#ffffff19; text-decoration:none }
+  }
+  #app .store-actions > :active { background:#ffffff26 }
+  @media(max-width:365px){
+    #app .store:not(.compact) .store-top { padding-inline:6px }
+    #app .store-actions > :is(a,button,label) {font-size:.77rem}
+  }
+
   .store-band,.store-corner {display:block;position:absolute;pointer-events:none}
   .store-band {
-    inset:auto 5px 1px;
+    inset:auto 4px 2px;
     height:12px;
-    border-radius:10px;
+    border-radius:8px;
     background-color:var(--band-tone,var(--fts-trim-accent));
-    background-image:url('./woven.svg?v=fts75');
-    background-size:var(--band-tile,30px) 100%;
+    background-image:url('./woven.svg?v=fts77');
+    background-size:var(--band-tile,17px) 100%;
     background-repeat:round no-repeat;
     background-position:center;
-    box-shadow:inset 0 0 0 1px #ffd993a8;
   }
-  #app .store:not(.compact) .store-copy { position:relative; isolation:isolate; --sprig-size:min(11%,2.45rem) }
-  html[data-fts-trim]:not([data-fts-trim="plain"]) #app .store:not(.compact) .store-copy .gold {
-    max-width:calc(100% - var(--sprig-size) * 2 - 20px);
-    white-space:normal;
-    text-align:center;
+  /* Four small flourishes on the outside of the feature, never on a dish. */
+  .store-hero.comic-cover {
+    position:relative;
+    isolation:isolate;
+    --sprig:clamp(1.6rem,8vw,2.4rem);
   }
   .store-corner {
-    inset:auto auto 4px 7px;
-    width:var(--sprig-size);
+    width:var(--sprig);
     aspect-ratio:1;
-    z-index:-1;
-    background:url('./filigree.svg?v=fts75') center / contain no-repeat;
+    z-index:1;
+    opacity:.86;
+    background:url('./filigree.svg?v=fts77') center / contain no-repeat;
   }
-  .store-corner.mirror { inset:auto 7px 4px auto; transform:scaleX(-1) }
-  @media(min-width:736px) {
-    .store .store-copy:not(.comic-cover .store-copy) .store-corner {bottom:10px;left:10px}
-    .store .store-copy:not(.comic-cover .store-copy) .store-corner.mirror {left:auto;right:10px}
+  .corner-tl { top:7px;left:7px }
+  .corner-tr { top:7px;right:7px;transform:scaleX(-1) }
+  .corner-bl { bottom:7px;left:7px;transform:scaleY(-1) }
+  .corner-br { bottom:7px;right:7px;transform:rotate(180deg) }
+  @media (max-width:735px) {
+    #app .comic-cover:has(.store-corner) .guest-local {
+      max-width:calc(100% - var(--sprig) * 2);
+      padding-inline:clamp(.42rem,2vw,.8rem);
+    }
+    #app .comic-cover:has(.store-corner) .guest-local-line {min-width:0;justify-content:center}
+    #app .comic-cover:has(.store-corner) .guest-city {min-width:0;overflow-wrap:anywhere}
+    #app .comic-cover:has(.store-corner):not(:has(.cover-controls)) {padding-bottom:calc(var(--sprig) + 10px)}
+  }
+  @media (min-width:736px) {
+    #app .store .store-hero.comic-cover:has(.store-corner) {
+      padding-inline:calc(var(--sprig) + 14px);
+    }
   }
   /* Match the primary action, amount and progress. Bank controls and rejection stay distinct. */
   html[data-fts-trim]:not([data-fts-trim="plain"]) #tickets {

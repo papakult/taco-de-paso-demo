@@ -104,7 +104,6 @@ document.body.classList.toggle('menu-night', guestTheme() === 'night');
 function setupTheme(defaultTheme) {
   const store = app.querySelector('.store');
   const button = app.querySelector('#theme-toggle');
-  const symbol = button.querySelector('span');
   let night = (guestTheme() ?? defaultTheme) === 'night';
   function apply() {
     store.classList.toggle('theme-night', night);
@@ -112,7 +111,6 @@ function setupTheme(defaultTheme) {
     document.body.classList.toggle('menu-night', night);
     button.setAttribute('aria-pressed', String(night));
     button.title = gt(night ? 'Volver al tema claro' : 'Activar tema oscuro');
-    symbol.textContent = night ? '☀' : '☾';
   }
   button.addEventListener('click', () => {
     night = !night;
@@ -376,6 +374,28 @@ function dailyCard(config,poster) {
       </div>
     </section>` : '';
 }
+function storeNavigation(config) {
+  const view = path => guestLanguage.link(path + (config.preview ? '?preview=1' : ''));
+  const glyph = id => `<svg class="store-icon icon-${id}" aria-hidden="true" focusable="false" viewBox="0 0 44 40"><use href="./storefront-icons.svg?v=fts77#${id}"/></svg>`;
+  const options = Object.entries(guestLanguage.names).map(([key,label]) =>
+    `<option value="${key}" ${key===guestLanguage.code?'selected':''}>${label}</option>`).join('');
+  return `<nav class="store-actions" aria-label="${gt('Sitio')}">
+    <a href="#menu-items">${glyph('taco')}<span>${gt('Menú')}</span></a>
+    <a href="./menu-a4.pdf?v=24" title="${gt('Menú en PDF')}">${glyph('pdf')}<span>PDF</span></a>
+    <a class="tv-link" href="${view('./tv.html')}" title="${gt('Menú para TV')}">${glyph('tv')}<span>TV</span></a>
+    <a class="guest-chat-link" href="${guestLanguage.link('./messenger/index.html')}" title="${gt('Chats')}">
+      ${glyph('truck')}<span>${pickupText('Chat','Chat','Чат')}</span>
+    </a>
+    <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="${gt('Tema oscuro')}">
+      ${glyph('sun')}${glyph('moon')}<span>${pickupText('Tema','Theme','Тема')}</span>
+    </button>
+    <label class="guest-language" title="${gt('Idioma')}">${glyph('world')}
+      <span class="guest-language-short" aria-hidden="true">${guestLanguage.code.toUpperCase()}</span>
+      <select id="guest-language" aria-label="${gt('Idioma')}">${options}</select>
+    </label>
+  </nav>`;
+}
+
 function storefront(config, compact = false) {
   const title = escape(config.name);
   const categories = [...new Set(config.dishes.map(categoryOf))];
@@ -388,12 +408,13 @@ function storefront(config, compact = false) {
   };
 
   const isJefe=config.point?.sample&&config.point.number==='07';
-  const poster=!config.point?.previewOnly&&!compact&&(config.point?.sample||(!config.listing&&config.name==='El Jefe Tacos'));
+  const jefeHeader=isJefe||(!config.listing&&config.name==='El Jefe Tacos');
+  const poster=!config.point?.previewOnly&&!compact&&(config.point?.sample||jefeHeader);
   const front=isJefe&&!config.locationPhotos?.length?{...config,hero:'./assets/visit/el-jefe-night.jpg',heroGallery:['./assets/visit/el-jefe-window.jpg','./assets/visit/el-jefe-artwork.jpg']}:config;
   const slogan=guestDishes.isCosta(config)?pickupText('¡A la parrilla!','Fresh off the grill.','Прямо с гриля!'):gt('Tacos para el antojo.');
   const mainId = compact ? 'preview-items' : 'menu-items';
   return `<article class="store theme-${config.theme} ${compact ? 'compact' : ''}">
-    <div class="store-top">${compact ? '' : `<div class="store-top-radio"><div class="guest-radio-tools"><div class="guest-radio-controls" role="group" aria-label="${gt('Radio')}"><button class="guest-radio-step" type="button" id="guest-radio-prev" aria-label="${gt('Estación anterior')}"><span aria-hidden="true">⏮</span></button><button class="guest-radio" type="button" id="guest-radio" aria-pressed="false"><span class="guest-radio-icon" aria-hidden="true"></span> ${gt('Radio')}</button><button class="guest-radio-step" type="button" id="guest-radio-next" aria-label="${gt('Siguiente estación')}"><span aria-hidden="true">⏭</span></button></div><span id="guest-radio-name" class="guest-radio-name" aria-live="polite"></span><p id="guest-radio-status" class="guest-radio-status" role="status" hidden></p></div><audio id="guest-radio-stream" preload="none"></audio></div>`}<a href="#inicio" class="store-wordmark">${config.logo ? image(config.logo, '', 'tenant-logo') : ''}<span class="tenant-name">${title}</span></a>${compact ? `<span>${gt('Vista previa')}</span>` : `<nav aria-label="${gt('Sitio')}"><a href="#menu-items">${gt('Menú')}</a><a href="./menu-a4.pdf?v=24">PDF</a><a class="tv-link" href="${guestLanguage.link('./tv.html'+(config.preview?'?preview=1':''))}">TV</a><a class="guest-chat-link" href="${guestLanguage.link('./messenger/index.html')}" title="${gt('Chats')}" aria-label="${gt('Chats')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 1-8 8H5l-3 3V11a9 9 0 0 1 18 0Z"/><path d="M7 10h10M7 14h6"/></svg><span class="chat-label-full">${gt('Chat')}</span><span class="chat-label-short" aria-hidden="true">${guestLanguage.code==='ru'?'Чат':'Chat'}</span></a><button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="${gt('Tema oscuro')}"><span aria-hidden="true">☾</span></button><label class="guest-language" title="${gt('Idioma')}"><span class="language-globe" aria-hidden="true"></span><span class="guest-language-short" aria-hidden="true">${guestLanguage.code.toUpperCase()}</span><select id="guest-language" aria-label="${gt('Idioma')}">${Object.entries(guestLanguage.names).map(([key,label])=>`<option value="${key}" ${key===guestLanguage.code?'selected':''}>${label}</option>`).join('')}</select></label></nav>`}</div>
+    <div class="store-top${jefeHeader&&!compact?' jefe-header':''}">${compact ? '' : `<div class="store-top-radio"><div class="guest-radio-tools"><div class="guest-radio-controls" role="group" aria-label="${gt('Radio')}"><button class="guest-radio-step" type="button" id="guest-radio-prev" aria-label="${gt('Estación anterior')}"><span aria-hidden="true">⏮</span></button><button class="guest-radio" type="button" id="guest-radio" aria-pressed="false"><span class="guest-radio-icon" aria-hidden="true"></span> ${gt('Radio')}</button><button class="guest-radio-step" type="button" id="guest-radio-next" aria-label="${gt('Siguiente estación')}"><span aria-hidden="true">⏭</span></button></div><span id="guest-radio-name" class="guest-radio-name" aria-live="polite"></span><p id="guest-radio-status" class="guest-radio-status" role="status" hidden></p></div><audio id="guest-radio-stream" preload="none"></audio></div>`}<a href="#inicio" class="store-wordmark">${config.logo ? image(config.logo, '', 'tenant-logo') : ''}<span class="tenant-name">${title}</span></a>${compact ? `<span>${gt('Vista previa')}</span>` : storeNavigation(config)}</div>
     <div class="store-hero${poster?' comic-cover':''}"><div class="store-copy">
       <div class="guest-local">
         <div class="guest-local-line">
@@ -592,6 +613,11 @@ async function menu() {
     for(const [id,parent] of [['menu',lane],['nutrition',details.querySelector('.dialog-dismiss')],['cart',dialog.querySelector('.cart-head')]]){
       const label=languageSelect.closest('label').cloneNode(true);
       label.className='quick-language';
+      // Secondary selectors have their own compact globe and language badge.
+      const globe=document.createElement('span');
+      globe.className='language-globe';
+      globe.setAttribute('aria-hidden','true');
+      label.querySelector('.store-icon').replaceWith(globe);
       const select=label.querySelector('select');
       select.id=id+'-language';
       select.addEventListener('change',switchLanguage);

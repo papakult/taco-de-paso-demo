@@ -37,11 +37,14 @@ const mandalaTones=[
   [145,[168,170,172,200,215,303,304,306,328,330,332,338,349]],
   [328,[180,189,218,285,326,335,345,346,361,364,367,387]],
 ];
+// The eight ribbon swatches are already shaded. Follow the active mandala.
+const ribbonColors={20:'#822804',41:'#704404',145:'#0c4316',178:'#006567',
+                    217:'#002c62',270:'#45096b',328:'#5b154d',347:'#780f27'};
 function setBandTone(target,id){
   const tone=mandalaTones.find(([,numbers])=>numbers.includes(id))?.[0]??270;
   const n=Number(id)||0;
-  target.style.setProperty('--band-tone','hsl('+(tone+n%11-5)+' 68% '+(29+n%9)+'%)');
-  target.style.setProperty('--band-tile',(26+2*(n%4))+'px');
+  target.style.setProperty('--band-tone',ribbonColors[tone]);
+  target.style.setProperty('--band-tile',(16+n%3)+'px');
 }
 function mountGuestLocal(config) {
   const store=document.querySelector('.store');

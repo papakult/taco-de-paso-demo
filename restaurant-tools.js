@@ -28,8 +28,10 @@ function setupRestaurantTools(app,config) {
       el.className=part;el.setAttribute('aria-hidden','true');parent.append(el);
     };
     trim(store.querySelector('.store-top'),'store-band');
-    const copy=store.querySelector('.store-copy');
-    trim(copy,'store-corner');trim(copy,'store-corner mirror');
+    const hero=store.querySelector('.store-hero');
+    if(hero.classList.contains('comic-cover')){
+      for(const edge of ['tl','tr','bl','br'])trim(hero,'store-corner corner-'+edge);
+    }
   }
   const actions=store.querySelector('.pickup-actions');
   if(!actions.querySelector('.share-menu'))actions.classList.add('two-actions');
