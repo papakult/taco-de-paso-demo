@@ -278,7 +278,7 @@ function setupRadioOptions(stationName,startPreview,x,toggleStation,claimPlaybac
     // Let the header inherit the owner's weather art again.
     header.style.removeProperty('--mandala-art');
     header.style.removeProperty('--band-tone');
-    header.style.removeProperty('--band-tile');
+    header.style.removeProperty('--band-thread');
   }
   function start(){
     playing=true;

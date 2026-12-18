@@ -123,10 +123,23 @@ html[data-fts-trim="blue"]   { --fts-trim-accent:#244fb6; --fts-trim-paper:#e8f1
     height:12px;
     border-radius:8px;
     background-color:var(--band-tone,var(--fts-trim-accent));
-    background-image:url('./woven.svg?v=fts77');
-    background-size:var(--band-tile,17px) 100%;
+    --weave:url('./woven.svg?v=fts77');
+    background-image:var(--weave);
+    background-size:17px 100%;
     background-repeat:round no-repeat;
     background-position:center;
+  }
+  @supports (mask-image:linear-gradient(black,black)) or (-webkit-mask-image:linear-gradient(black,black)) {
+    .store-band {background-image:none}
+    .store-band::before {
+      content:"";
+      position:absolute;
+      inset:0;
+      border-radius:inherit;
+      background-color:var(--band-thread,#fff0bd);
+      -webkit-mask:var(--weave) center / 17px 100% round no-repeat;
+      mask:var(--weave) center / 17px 100% round no-repeat;
+    }
   }
   /* Four small flourishes on the outside of the feature, never on a dish. */
   .store-hero.comic-cover {
