@@ -387,7 +387,7 @@ function showClosing(config,expired){
  const title=document.createElement('strong'),time=document.createElement('time');
  title.textContent=x('Antes del cierre','Closing special','Перед закрытием')+' · −'+deal.percent+'%';
  panel.append(title,time);
- document.querySelector('.store-hero').after(panel);
+ (document.querySelector('#fts-promo') || document.querySelector('.store-hero')).after(panel);
  const end=Date.now()+deal.seconds*1000;
  const paint=()=>{
   const seconds=Math.max(0,Math.ceil((end-Date.now())/1000));

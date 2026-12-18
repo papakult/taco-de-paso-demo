@@ -426,6 +426,7 @@ function storefront(config, compact = false) {
       <p class="holiday-label" hidden></p><h${compact ? '3' : '1'}>${poster?escape(slogan):config.listing?escape(config.truck?.cuisine||gt('El menú')):escape(gt(config.headline))}</h${compact ? '3' : '1'}>
        ${compact ? '' : `<p class="pickup-line">${config.point?.previewOnly?pickupText('Menú preliminar. Precios por confirmar. Sin pedidos.','Preview only. Prices pending confirmation. Orders closed.','Предварительное меню. Цены на согласовании, приём заказов отключён.'):poster?pickupText('Pide aquí y recoge en ventanilla.','Order here. Pick up at the window.','Закажите здесь и заберите у окна.'):config.listing?escape(config.location):gt(['Pide desde el cel y recoge en la ventanilla.','Se te antoja algo rico. Pídelo desde el cel.','Escoge lo que se te antoje y recógelo en la ventanilla.'][Number((config.day||dailySpecial.dayKey()).slice(-2))%3])}</p><a class="button gold" href="#menu-items">${gt('Ver el menú')} <span aria-hidden="true">↓</span></a>`}
     </div>${cover(front)}</div>
+    ${compact||config.preview||config.point?.previewOnly||draftMode?'':'<aside id="fts-promo" hidden></aside>'}
     ${compact?'':dailyCard(config,poster)}
     ${poster?`<div class="order-strip"><span>${config.point?escape(config.point.code):title}</span><button type="button" id="hero-cart">${icon('shopping-bag')} ${gt('Mi pedido')} <b></b></button></div>`:''}
     <section class="dish-area" id="${mainId}">
@@ -485,6 +486,7 @@ async function menu() {
   details.addEventListener('click', closeOnBackdrop);
   setupTheme(config.theme);
   setupCover();
+  window.mountPromotions?.(app.querySelector('#fts-promo'), config.listing || '00000000-0000-4000-8000-000000000007');
   if(config.listing){
 
     app.querySelector('.store').classList.add('point-store');
@@ -887,7 +889,8 @@ async function menu() {
     function paintPrices(){
       app.querySelector('.daily-offer')?.remove();
       const hero=app.querySelector('.store-hero');
-      hero.insertAdjacentHTML('afterend',dailyCard(config,hero.classList.contains('comic-cover')));
+      const after = app.querySelector('.closing-price') || app.querySelector('#fts-promo') || hero;
+      after.insertAdjacentHTML('afterend',dailyCard(config,hero.classList.contains('comic-cover')));
       if(details.open)detailsContent.onchange?.();
       app.querySelectorAll('.menu-grid .dish-price').forEach((el,i)=>{if(config.dishes[i])el.innerHTML=closingPrice(config.dishes[i])});
     }
