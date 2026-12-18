@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320">
+  <defs>
+    <linearGradient id="petal" x1="0%" x2="100%" y1="0%" y2="0%">
+      <stop stop-color="#ff8800"/><stop offset=".48" stop-color="#ffbe1d"/><stop offset="1" stop-color="#ff8800"/>
+    </linearGradient>
+    <radialGradient id="rim">
+      <stop offset=".73" stop-color="#fff"/>
+      <stop offset=".76" stop-color="#fff"/>
+      <stop offset=".79" stop-color="#ed8700" stop-opacity=".14"/>
+      <stop offset="1" stop-color="#ed8700" stop-opacity="0"/>
+    </radialGradient>
+    <g id="leaf">
+      <path fill-rule="evenodd" d="M0-143C29-118 34-80 5-49Q0-40-5-49C-34-80-29-118 0-143ZM0-117C-11-98-11-77 0-56C11-77 11-98 0-117Z"/>
+      <path d="M-10-66Q-34-102 0-138Q34-102 10-66Q28-104 0-131Q-28-104-10-66Z" stroke="none" opacity=".7" fill="#ffda50"/>
+    </g>
+    <g id="seed">
+      <path d="M-3-103Q-10-127-18-129C-31-130-25-147-14-141Q-1-132-3-103Z"/>
+      <path d="M1-105Q5-139 28-137Q25-121 1-105Z"/>
+    </g>
+  </defs>
+  <g transform="translate(160 160)" fill="url(#petal)" stroke="#ed8700" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+    <circle r="50" cy="1" stroke="none" fill="url(#rim)"/>
+    <use href="#leaf" transform="rotate(0)"/>
+    <use href="#leaf" transform="rotate(45)"/>
+    <use href="#leaf" transform="rotate(90)"/>
+    <use href="#leaf" transform="rotate(135)"/>
+    <use href="#leaf" transform="rotate(180)"/>
+    <use href="#leaf" transform="rotate(225)"/>
+    <use href="#leaf" transform="rotate(270)"/>
+    <use href="#leaf" transform="rotate(315)"/>
+    <use href="#seed" transform="rotate(22.5)"/>
+    <use href="#seed" transform="rotate(67.5)"/>
+    <use href="#seed" transform="rotate(112.5)"/>
+    <use href="#seed" transform="rotate(157.5)"/>
+    <use href="#seed" transform="rotate(202.5)"/>
+    <use href="#seed" transform="rotate(247.5)"/>
+    <use href="#seed" transform="rotate(292.5)"/>
+    <use href="#seed" transform="rotate(337.5)"/>
+  </g>
+</svg>

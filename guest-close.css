@@ -1,0 +1,29 @@
+/* Guest windows only. The X stays available while the colored petals load. */
+@media screen {
+  html {
+    --close-flower:url("./assets/close/purple.svg?v=fts79");
+    --close-mark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Cpath d='M18.2 18.2l5.6 5.6m0-5.6-5.6 5.6' stroke='%23060609' stroke-width='1.55' stroke-linecap='round'/%3E%3C/svg%3E");
+  }
+  html[data-fts-trim="orange"],body[data-tone="amber"] { --close-flower:url("./assets/close/orange.svg?v=fts79") }
+  html[data-fts-trim="pink"],body[data-tone="coral"] { --close-flower:url("./assets/close/pink.svg?v=fts79") }
+  html[data-fts-trim="green"],body[data-tone="green"] { --close-flower:url("./assets/close/green.svg?v=fts79") }
+  html[data-fts-trim="blue"],body[data-tone="blue"] { --close-flower:url("./assets/close/blue.svg?v=fts79") }
+  html[data-fts-trim="plain"] {
+    --close-flower:none;
+    --close-mark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Cpath d='M14 14l14 14m0-14L14 28' stroke='%23231833' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  }
+  html body :is(.dialog-dismiss button,#cart #close-cart,.radio-options header form button,
+    button[data-close-ticket],#fts-project .project-close,
+    .sheet .icon-button[data-action="close-sheet"],dialog header button[data-close]) {
+    background:var(--close-mark) center / 42px 42px no-repeat,
+               white var(--close-flower) center / 42px 42px no-repeat!important;
+  }
+  #fts-project .project-close {
+    flex:none;
+    box-sizing:border-box;
+    height:44px;
+    border-radius:13px;
+    border:1px solid #29123920;
+  }
+  #fts-project .project-close svg {display:none}
+}
