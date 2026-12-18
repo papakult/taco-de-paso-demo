@@ -6,13 +6,27 @@ html[data-fts-trim="green"]  { --fts-trim-accent:#086447; --fts-trim-paper:#e0f6
 html[data-fts-trim="blue"]   { --fts-trim-accent:#244fb6; --fts-trim-paper:#e8f1ff; --fts-trim-deep:#112c54 }
 
 @media screen {
-  /* One continuous embroidered edge, independent of the controls above it. */
-  #app .mapLink {border-radius:0 0 15px 15px}
+  /* The page background changes with the theme. Keep it out of the seams
+     between the directory, header and cover, including on fractional zoom. */
+  #app .mapLink,
+  #app .store:not(.compact) .store-top {border-radius:0}
+  #app .store:not(.compact) :is(.store-hero.comic-cover,.comic-special,.order-strip) {
+    width:100%;
+    max-width:none;
+    margin:0;
+    border-radius:0;
+  }
+  /* On wide screens extend the paint, not the text and photos. */
+  #app .store:not(.compact) .store-hero.comic-cover {
+    padding-inline:max(12px, 50% - 720px + 12px);
+  }
+  #app .store:not(.compact) :is(.comic-special,.order-strip) {
+    padding-inline:max(1rem, 50% - 720px + 1rem);
+  }
   html[data-fts-trim]:not([data-fts-trim="plain"]) #app .store:not(.compact) .store-top {
     position:relative;
     border-image:none;
     border:0;
-    border-radius:16px;
     padding-bottom:1.32rem;
   }
   /* The six actions have equal touch targets. Keep the native language picker
@@ -119,9 +133,8 @@ html[data-fts-trim="blue"]   { --fts-trim-accent:#244fb6; --fts-trim-paper:#e8f1
 
   .store-band,.store-corner {display:block;position:absolute;pointer-events:none}
   .store-band {
-    inset:auto 4px 2px;
+    inset:auto 0 0;
     height:12px;
-    border-radius:8px;
     background-color:var(--band-tone,var(--fts-trim-accent));
     --weave:url('./woven.svg?v=fts77');
     background-image:var(--weave);
@@ -169,7 +182,7 @@ html[data-fts-trim="blue"]   { --fts-trim-accent:#244fb6; --fts-trim-paper:#e8f1
   }
   @media (min-width:736px) {
     #app .store .store-hero.comic-cover:has(.store-corner) {
-      padding-inline:calc(var(--sprig) + 14px);
+      padding-inline:calc(max(0px, 50% - 720px) + var(--sprig) + 14px);
     }
   }
   /* Match the primary action, amount and progress. Bank controls and rejection stay distinct. */
