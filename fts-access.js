@@ -15,6 +15,7 @@ const text={
  back:['Ya tengo cuenta','I already have an account','У меня есть аккаунт'],
  lost:['Olvidé mi contraseña','Forgot password?','Забыли пароль?'],
  reset:['Cambiar contraseña','Reset password','Сменить пароль'],
+ smsReset:['Si vinculaste tu número, tendrás que volver a vincularlo en tu perfil del chat.','If you linked a number, link it again in your chat profile after you reset your password.','После сброса пароля номер для входа по SMS нужно привязать заново в профиле чата.'],
  recoverHint:['Usa el código que guardaste al crear tu cuenta. Se cerrarán las otras sesiones.','Use your saved recovery code. Other sessions will be signed out.','Введите сохранённый код. На остальных устройствах понадобится войти заново.'],
  nick:['Usuario','Username','Ник'],
  nickHint:['De 3 a 24 caracteres. Usa letras de la A a la Z, números o _.','3 to 24 characters. Use A to Z, numbers or _.','От 3 до 24 знаков. Латинские буквы, цифры или _.'],
@@ -99,7 +100,7 @@ function mount({root,role,lang,intent,onSession,finish,back,exit,initial}){
    };
    by('ftsProceed').onclick=complete;
   }else if(step==='form'){
-   root.insertAdjacentHTML('beforeend',`<p class="faIntro">${t(reset?'recoverHint':register?role+'Intro':'existing')}</p>
+   root.insertAdjacentHTML('beforeend',`<p class="faIntro">${t(reset?'recoverHint':register?role+'Intro':'existing')}${reset&&role==='guest'?' '+t('smsReset'):''}</p>
     <form id="signin" method="post" novalidate>
      <label for="nickname">${t('nick')}</label>
      <input id="nickname" name="username" type="text" placeholder="taco_24" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" required aria-describedby="ftsNickHint ftsError">
@@ -126,6 +127,13 @@ function mount({root,role,lang,intent,onSession,finish,back,exit,initial}){
    if(by('ftsForgot'))by('ftsForgot').onclick=()=>switchMode('recover');
    by('signin').oninput=()=>{if(error)outcome()};
    by('signin').onsubmit=submit;
+   if(role==='guest'&&mode==='login')window.ftsPhoneAccess?.({
+    after:by('signin'),lang,
+    onLogin:async result=>{
+     user=result.user;onSession(result.token,mode);by('pass').value='';
+     await complete();
+    }
+   });
   }else{
    if(user){
     root.insertAdjacentHTML('beforeend','<p id="ftsNick"></p>');
