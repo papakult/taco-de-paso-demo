@@ -1,0 +1,115 @@
+/* Food Truck Stop project story, shared by the directory and guest menus. */
+.project-tools {display:flex;align-items:center;justify-content:flex-end;gap:14px}
+.project-tools .project-link {color:#ffdc86;font:650 15px/1.2 system-ui,sans-serif}
+.project-link {-webkit-tap-highlight-color:transparent;min-height:44px;display:inline-flex;align-items:center;text-align:center;text-decoration:underline;text-underline-offset:3px}
+@media (max-width:530px) {
+  #app .mapLink:has(.project-link) {column-gap:.6rem}
+  #app .mapLink:has(.project-link)>a {padding-inline:4px}
+  .project-tools {gap:8px}
+  .project-tools .project-link {font-size:14px}
+}
+@media (max-width:360px) {
+  #app .mapLink:has(.project-link) {column-gap:.4rem;padding-inline:.35rem}
+  #app .mapLink:has(.project-link)>a {padding-inline:3px;font-size:14px}
+}
+html:has(#fts-project[open]) {overflow:hidden}
+#fts-project {
+  --story-ink:#12392f;--story-muted:#3b534d;--story-paper:#fffaed;
+  --story-deep:var(--fts-trim-deep,#103e35);
+  --story-accent:var(--fts-trim-accent,#06604b);
+  --story-tint:var(--fts-trim-paper,#def2dc);
+  --story-gold:#ffda78;
+  font:400 16px/1.4 system-ui,-apple-system,sans-serif;
+  color:var(--story-ink);background:var(--story-paper);
+  width:min(920px,94vw);max-width:none;max-height:92vh;max-height:92dvh;
+  padding:0;border:none;border-radius:26px;margin:auto;
+  box-shadow:0 18px 90px #07141280;overflow:hidden;text-align:left;-webkit-tap-highlight-color:transparent;
+}
+.menu-night #fts-project {
+  --story-ink:#fff5da;--story-muted:#d8e6df;--story-paper:#142f29;
+  --story-accent:#ffda78;--story-tint:#28453d;
+}
+#fts-project[open] {display:flex;flex-direction:column}
+#fts-project::backdrop {background:#061a18c9;backdrop-filter:blur(5px)}
+#fts-project [hidden] {display:none}
+#fts-project :is(h2,h3,p,ul) {margin:0;padding:0}
+#fts-project button {
+  display:inline-flex;align-items:center;justify-content:center;min-height:46px;
+  background:none;color:inherit;border:0;padding:.6rem 1rem;cursor:pointer;
+  gap:.55rem;border-radius:99px;font:inherit;font-weight:730;line-height:1.2;
+}
+#fts-project button:active {transform:translateY(1px)}
+#fts-project :focus-visible {outline:3px solid #229bda;outline-offset:2px}
+#fts-project svg {width:23px;height:23px;flex-shrink:0}
+#fts-project .project-bar {
+  display:flex;align-items:center;gap:10px;padding:7px 14px 7px 22px;
+  font-size:1.05rem;flex-shrink:0;line-height:1.1;
+}
+#fts-project .project-bar img {object-fit:contain;background:white;padding:2px;border-radius:9px}
+#fts-project .project-close {
+  width:44px;min-height:44px;margin-left:auto;padding:0;background:var(--story-tint);
+}
+#fts-project .project-scroll {overflow:auto;overscroll-behavior:contain;scroll-padding-bottom:max(18px,env(safe-area-inset-bottom));min-height:0;outline-offset:-3px}
+#fts-project .project-hero {
+  display:grid;grid-template-columns:55% 45%;background:var(--story-deep);color:#fff9e9;
+  align-items:stretch;overflow:hidden;
+}
+#fts-project .project-copy {grid-area:1/1;padding:clamp(24px,3vw,34px) 25px clamp(24px,3vw,34px) 34px}
+#fts-project h2 {
+  color:var(--story-gold);font:900 clamp(2.12rem,4.4vw,3rem)/1.01 system-ui,sans-serif;
+  letter-spacing:-.043em;text-wrap:balance;
+}
+#fts-project .project-copy p {margin-top:14px;max-width:45ch;line-height:1.46}
+#fts-project .project-art {position:relative;grid-area:1/2}
+#fts-project .project-photo {
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:44% 50%;
+  clip-path:polygon(5% 0,100% 0,100% 100%,0 100%);
+}
+#fts-project .project-body {padding:24px 34px 30px}
+#fts-project h3 {font-size:1.65rem;line-height:1.12;letter-spacing:-.03em;font-weight:840}
+#fts-project ul {list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;margin:18px 0 24px}
+#fts-project li {display:flex;gap:10px;align-items:flex-start}
+#fts-project li svg {color:var(--story-accent);margin-top:1px}
+#fts-project li strong {display:block;line-height:1.24;font-size:1.06rem;text-wrap:balance}
+#fts-project li p {font-size:.96rem;line-height:1.4;margin-top:5px;color:var(--story-muted)}
+#fts-project .project-support {
+  display:flex;background:var(--story-deep);color:#fff6e2;padding:13px 24px;min-height:52px;margin:auto;
+}
+#fts-project .project-support svg {color:var(--story-gold)}
+.menu-night #fts-project .project-support {background:var(--story-gold);color:#142f29}
+.menu-night #fts-project .project-support svg {color:inherit}
+#fts-project .project-support[aria-expanded=true] svg {fill:currentColor}
+#fts-project #ways-to-help {max-width:56ch;margin:16px auto 0;text-align:center}
+#fts-project .project-actions {display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
+#fts-project .project-actions button {color:var(--story-accent);background:var(--story-tint)}
+#fts-project #ways-to-help a {display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--story-accent);text-decoration:underline}
+#fts-project .project-note {margin-top:12px;font-size:.94rem;color:var(--story-muted)}
+#fts-project .project-status:not(:empty) {margin-top:10px;font-weight:650}
+#fts-project .project-status input {display:block;padding:10px;margin-top:6px;border:1px solid currentColor;width:100%;background:var(--story-paper);color:inherit;font:inherit;border-radius:10px}
+@media (hover:hover) {
+  #fts-project button:hover {filter:brightness(1.13)}
+  #fts-project .project-support:hover svg {fill:currentColor}
+}
+@media (max-width:800px) {
+  #fts-project {width:min(540px,95vw)}
+  #fts-project .project-hero {display:block}
+  #fts-project .project-art {height:clamp(146px,43vw,232px)}
+  #fts-project .project-photo {clip-path:none;object-position:center 55%}
+  #fts-project .project-copy {padding:19px 22px 21px}
+  #fts-project h2 {font-size:clamp(1.9rem,8vw,2.4rem)}
+  #fts-project .project-copy p {margin-top:11px}
+  #fts-project .project-body {padding:20px 22px max(20px,env(safe-area-inset-bottom))}
+  #fts-project ul {grid-template-columns:1fr;gap:15px;margin:17px 0 22px}
+  #fts-project li {gap:13px}
+  #fts-project li p {margin-top:3px}
+  #fts-project .project-support {width:100%;padding-inline:12px}
+  #fts-project .project-actions button {width:100%}
+}
+@media (max-width:540px) {
+  #fts-project {width:100%;max-height:100vh;max-height:100dvh;border-radius:0}
+  #fts-project .project-bar {padding: max(6px,env(safe-area-inset-top)) 12px 6px 17px}
+}
+@media (max-width:355px) {
+  #fts-project :is(.project-body,.project-copy) {padding:18px 16px}
+  #fts-project li {gap:9px}
+}

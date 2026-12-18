@@ -15,6 +15,7 @@ $('#owner').insertAdjacentHTML('afterbegin','<svg aria-hidden="true" width="21" 
 const cityFilter=$('#cityFilter');
 cityFilter.setAttribute('aria-label',x('Ciudad','City','Город'));
 $('#language').value=lang;
+window.installProjectInfo?.($('.project-tools'),lang);
 const q=$('#q'),near=$('#near'),kind=$('#kind'),notice=$('#notice'),list=$('#cards');
 q.placeholder=x('Nombre, zona o número','Name, area or number','Название, район, номер');
 q.setAttribute('aria-label',q.placeholder);
