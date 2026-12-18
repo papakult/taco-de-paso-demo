@@ -1,15 +1,10 @@
 'use strict';
+function pickupIcon(name) {
+  return `<svg class="pickup-icon" viewBox="0 0 80 80" aria-hidden="true" focusable="false"><use href="./pickup-icons.svg?v=fts85#${name}"></use></svg>`;
+}
+
 function setupRestaurantTools(app,config) {
   const x=pickupText,store=app.querySelector('.store');
-  const icon=path=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
-  const symbols={
-    pdf:icon('<path d="M5 10V2h9l5 5v3m-5-8v6h5M4 20v-7h2a2 2 0 0 1 0 4H4m7-4v7h1a3.5 3.5 0 0 0 0-7zm7 7v-7h4m-4 3h3"/>'),
-    tv:icon('<rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8m-4-3v3"/>'),
-    share:icon('<path d="M8 9H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-3M12 15V2m-5 5 5-5 5 5"/>'),
-    guest:icon('<circle cx="12" cy="7" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/>'),
-    top:icon('<path d="M12 21V4m-8 8 8-8 8 8"/>'),
-    video:icon('<rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4"/>')
-  };
   if(['comic','graffiti'].includes(config.menuStyle))store.dataset.coverStyle=config.menuStyle;
   // Read only the published settings for this restaurant, never another venue's local preference.
   const color=config.menuTrim;
@@ -35,14 +30,19 @@ function setupRestaurantTools(app,config) {
   }
   const actions=store.querySelector('.pickup-actions');
   if(!actions.querySelector('.share-menu'))actions.classList.add('two-actions');
-  for(const [idx,el] of [...actions.querySelectorAll('a,button')].entries()){
-    el.insertAdjacentHTML('afterbegin',[symbols.pdf,symbols.tv,symbols.share][idx]);
+  for(const link of actions.querySelectorAll('a')) {
+    link.insertAdjacentHTML('afterbegin',pickupIcon(link.pathname.endsWith('/tv.html')?'tv':'pdf'));
   }
+  actions.querySelector('.share-menu')?.insertAdjacentHTML('afterbegin',pickupIcon('share'));
   const footer=store.querySelector('.store-footer');
   const guest=footer.querySelector('.guest-entry'),back=footer.querySelector('[href="#inicio"]');
-  guest.insertAdjacentHTML('afterbegin',symbols.guest);
   back.textContent=gt('Volver arriba');
-  back.insertAdjacentHTML('afterbegin',symbols.top);
+  for(const [link,id] of [[guest,'guest'],[back,'top']]){
+    const label=document.createElement('span');
+    label.textContent=link.textContent;
+    link.replaceChildren(label);
+    link.insertAdjacentHTML('afterbegin',pickupIcon(id));
+  }
   const links=document.createElement('nav');
   links.className='footer-links';
   links.append(guest,back);
@@ -57,7 +57,8 @@ function setupRestaurantTools(app,config) {
   const row=document.createElement('div'),open=document.createElement('button');
   row.className='media-options';
   open.type='button';open.className='camera-open';
-  open.innerHTML=symbols.video+'LA Live';
+  const videoIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4"/></svg>';
+  open.innerHTML=videoIcon+'LA Live';
   open.setAttribute('aria-haspopup','dialog');
   trigger.before(row);row.append(trigger,open);
   const sources=[
@@ -72,7 +73,7 @@ function setupRestaurantTools(app,config) {
   ];
   const panel=document.createElement('dialog');
   panel.className='la-cameras';panel.setAttribute('aria-labelledby','la-heading');
-  panel.innerHTML=`<header><h2 id="la-heading">${symbols.video} Los Angeles</h2>
+  panel.innerHTML=`<header><h2 id="la-heading">${videoIcon} Los Angeles</h2>
     <form method="dialog"><button aria-label="${gt('Cerrar')}" autofocus>×</button></form></header>
     <div class="camera-stage"></div>
     <div class="camera-picker">

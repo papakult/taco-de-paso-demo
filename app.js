@@ -468,7 +468,7 @@ async function menu() {
   if(window.menuHead)window.menuHead.update(config.name,config.dishes.find(d=>d.photo)?.photo);
   else document.title=config.name+' | '+gt('Menú');
   const notice = gt(config.preview ? 'Vista previa del editor · Cambios de este navegador' : (config.syncNotice || ''));
-  app.innerHTML = (notice ? `<p class="demo-message" role="status">${escape(notice)}</p>` : '') + storefront(config) + `<div class="fixed-cart"><button id="cart-open">${icon('shopping-bag')} <span>${gt('Mi pedido')}</span><b id="count">0</b><strong id="cart-value">$0.00</strong></button></div>
+  app.innerHTML = (notice ? `<p class="demo-message" role="status">${escape(notice)}</p>` : '') + storefront(config) + `<div class="fixed-cart"><button id="cart-open" type="button" aria-haspopup="dialog">${pickupIcon('bag')} <span>${gt('Mi pedido')}</span><b id="count">0</b><strong id="cart-value">$0.00</strong></button></div>
     <div id="menu-feedback" class="screen-reader-only" role="status"></div>
     <dialog id="nutrition" class="nutrition-panel" aria-labelledby="nutrition-title">
       <form method="dialog" class="dialog-dismiss"><button autofocus aria-label="${gt('Cerrar')}"><span aria-hidden="true">×</span></button></form>

@@ -70,6 +70,7 @@ const guestLanguage = (() => {
     'Agregar al carrito: {name}':['Add {name} to order','В корзину: {name}','将{name}加入订单','{name} 주문에 추가'],
     'Agregado':['Added','Добавлено','已加入','추가됨'],
     'En la ventanilla':['Pickup window','Окно выдачи','取餐窗口','픽업 창구'],
+    '24 h':['24 h','24 ч'],
     'Horario por confirmar.':['Hours to be confirmed.','Часы работы уточняются.','营业时间待确认。','영업시간 확인 중입니다.'],
     'Menú en PDF':['PDF menu','Меню в PDF','PDF 菜单','PDF 메뉴'],
     'Formatos del menú':['Menu formats','Форматы меню'],
