@@ -20,49 +20,9 @@ function mountPromotions(slot, listing) {
   ];
   const url = ownerURL + '/api/promotions';
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const events = new Map();
-  let active, shown = false, rotation, timer, recheck, controller;
+  let deck = [], active, delivery, line = 0, shown = false;
+  let rotation, viewTimer, expiry, recheck, controller;
   let paused = motion.matches;
-
-  function report(type) {
-    if (!active || !crypto.randomUUID) return;
-    let delivery = events.get(active.key);
-    if (!delivery) {
-      delivery = { id: crypto.randomUUID() };
-      events.set(active.key, delivery);
-    }
-    if (delivery[type]) return;
-    delivery[type] = true;
-    const body = JSON.stringify({ listing, key: active.key, type, eventId: delivery.id });
-    // No persistent visitor identifier. Keep the link functional even if metrics fail.
-    fetch(url + '/event', { method:'POST', credentials:'omit', referrerPolicy:'strict-origin',
-      body, keepalive:true }).catch(() => {});
-  }
-
-  function schedule() {
-    clearTimeout(timer);
-    clearInterval(rotation);
-    if (!active || !shown || document.hidden || document.querySelector('dialog[open]')) return;
-    if (!events.get(active.key)?.view) timer = setTimeout(() => report('view'), 1000);
-    if (!paused && active.lines.length > 1) rotation = setInterval(() => advance(), 6500);
-  }
-
-  function advance() {
-    const { lines, index } = active;
-    lines[index].hidden = true;
-    active.index = (index + 1) % lines.length;
-    lines[active.index].hidden = false;
-  }
-
-  function syncPause() {
-    const button = active?.pause;
-    if (!button) return;
-    button.setAttribute('aria-label', paused
-      ? t('Reanudar rotación', 'Resume rotation', 'Продолжить смену фраз')
-      : t('Pausar rotación', 'Pause rotation', 'Приостановить смену фраз'));
-    button.dataset.paused = String(paused);
-    schedule();
-  }
 
   function element(tag, cls, text) {
     const el = document.createElement(tag);
@@ -71,84 +31,207 @@ function mountPromotions(slot, listing) {
     return el;
   }
 
-  function render(data) {
-    const { mode, key, campaign: ad } = data;
-    if (mode === 'off') {
-      slot.hidden = true;
-      slot.replaceChildren();
-      active = null;
-      schedule();
-      return;
+  const badge = element('span', 'label');
+  const panels = element('div', 'panels');
+  const pause = element('button', 'pause');
+  pause.type = 'button';
+  pause.onclick = () => { paused = !paused; syncPause(); };
+  slot.replaceChildren(badge, panels, pause);
+
+  function visible() {
+    return active && shown && slot.isConnected && !document.hidden &&
+      !document.querySelector('dialog[open]') && active.until > Date.now();
+  }
+
+  function report(type) {
+    if (!active || !crypto.randomUUID || delivery[type]) return;
+    delivery.id ||= crypto.randomUUID();
+    delivery[type] = true;
+    const body = JSON.stringify({ listing, key: active.key, type, eventId: delivery.id });
+    // The receipt belongs to one turn, even when the schedule is refreshed mid-turn.
+    fetch(url + '/event', { method:'POST', credentials:'omit', referrerPolicy:'strict-origin',
+      body, keepalive:true }).catch(() => {});
+  }
+
+  function schedule() {
+    clearTimeout(viewTimer);
+    clearTimeout(rotation);
+    if (!visible()) return;
+    if (!delivery.view) viewTimer = setTimeout(() => {
+      if (visible()) report('view');
+    }, 1000);
+    if (!paused && !pause.hidden) {
+      rotation = setTimeout(() => {
+        if (!visible()) return;
+        // Hold the original target through a touch, long press or keyboard navigation.
+        if (active.paid && active.panel.matches(':active,:focus-visible')) schedule();
+        else advance();
+      }, active.paid ? (active.lines.length === 1 ? 6000 : 3000) : 6500);
     }
-    if (active?.key === key) return;
-    const paid = mode === 'ad';
-    if (paid && (!ad?.lines?.length || !/^https:\/\//i.test(ad.url))) throw Error('Invalid promotion');
-    if (!paid && mode !== 'facts') throw Error('Unknown promotion');
-    const label = paid ? t('Patrocinado','Sponsored','Реклама') : t('¿Sabías que?', 'Food fact', 'Факт о еде');
-    const badge = element('span', 'label', label);
+  }
+
+  function syncPause() {
+    pause.setAttribute('aria-label', paused
+      ? t('Reanudar rotación', 'Resume rotation', 'Продолжить смену фраз')
+      : t('Pausar rotación', 'Pause rotation', 'Приостановить смену фраз'));
+    pause.dataset.paused = String(paused);
+    schedule();
+  }
+
+  function show(item) {
+    if (active) {
+      active.panel.hidden = true;
+      if (active.row) active.row.hidden = true;
+    }
+    if (active?.key !== item.key) delivery = {};
+    active = item;
+    line = 0;
+    active.panel.hidden = false;
+    if (active.row) active.row.hidden = false;
+    active.lines.forEach((el, i) => { el.hidden = i !== 0; });
+    schedule();
+  }
+
+  function advance() {
+    if (!active) return;
+    if (active.until <= Date.now()) return prune();
+    const { lines } = active;
+    if (line + 1 === lines.length && deck.length > 1) {
+      return show(deck[(deck.indexOf(active) + 1) % deck.length]);
+    }
+    lines[line].hidden = true;
+    line = (line + 1) % lines.length;
+    lines[line].hidden = false;
+    schedule();
+  }
+
+  function makePanel(ad) {
+    const paid = !!ad;
     const panel = element(paid ? 'a' : 'button', 'main');
-    const list = element('span', 'deck');
+    const item = { key: paid ? ad.id : 'facts', paid, ad, panel, lines: [], until: Infinity };
+    panel.hidden = true;
     if (paid) {
+      const row = item.row = element('span', 'row');
+      row.hidden = true;
+      // Never change a link's destination in place when the next brand takes over.
       panel.href = ad.url;
       panel.target = '_blank';
       panel.rel = 'sponsored noopener noreferrer';
       panel.onclick = panel.onauxclick = e => {
+        if (item !== active || item.until <= Date.now() || !panel.isConnected) {
+          e.preventDefault();
+          return;
+        }
         if (e.isTrusted && e.button <= 1) {
-          report('view');
+          // A fast click is also a view according to the server's receipt rules.
           report('click');
+          delivery.view = true;
         }
       };
+      const art = element('span','art',ad.brand);
+      if (/^data:image\/(?:png|jpeg|webp);base64,/.test(ad.logo)) {
+        const image = new Image();
+        image.alt = ad.brand;
+        image.onerror = () => { art.textContent = ad.brand; };
+        image.src = ad.logo;
+        art.replaceChildren(image);
+      }
+      const copy = element('span', 'copy');
+      const phrases = element('span', 'deck');
+      item.lines = ad.lines.map(line => element('span', 'phrase', line));
+      phrases.append(...item.lines);
+      copy.append(phrases, element('span', 'learn', t('Más info', 'Learn more', 'Подробнее')));
+      row.append(art, copy);
+      panel.append(row);
     } else {
       panel.type = 'button';
       panel.append(element('span','hint',t('Otro dato', 'Next fact', 'Следующий факт')));
-      panel.onclick = () => { advance(); schedule(); };
-    }
-    const items = paid ? ad.lines.map(line => ['', line]) : facts;
-    const lines = items.map(([picture, copy]) => {
-      const row = element('span','row');
-      const art = element('span','art');
-      if (paid) {
-        art.textContent = ad.brand;
-        if (ad.logo && /^data:image\/(?:png|jpeg|webp);base64,/.test(ad.logo)) {
-          const image = new Image();
-          image.alt = ad.brand;
-          image.onerror = () => { art.textContent = ad.brand; };
-          image.src = ad.logo;
-          art.replaceChildren(image);
-        }
-      } else {
+      panel.onclick = advance;
+      const list = element('span', 'deck');
+      item.lines = facts.map(([picture, copy]) => {
+        const fact = element('span','row');
+        const art = element('span','art');
         const image = new Image();
         image.alt = '';
         image.src = './assets/facts/' + picture + '.svg?v=fts81';
         art.append(image);
-      }
-      const message = element('span','copy',copy);
-      if (paid) message.append(element('span', 'learn', t('Más info', 'Learn more', 'Подробнее')));
-      row.append(art, message);
-      list.append(row);
-      return row;
-    });
-    const pause = element('button','pause');
-    pause.type = 'button';
-    pause.onclick = () => { paused = !paused; syncPause(); };
-    pause.hidden = lines.length < 2;
-    panel.append(list);
-    slot.dataset.mode = mode;
-    const index = 0;
-    lines.forEach((row,i) => { row.hidden = i !== index; });
-    slot.replaceChildren(badge, panel, pause);
-    slot.hidden = false;
-    active = { key, index, lines, pause };
-    syncPause();
+        fact.append(art, element('span','copy',copy));
+        return fact;
+      });
+      list.append(...item.lines);
+      panel.append(list);
+    }
+    return item;
   }
 
-  // Recheck the schedule when a tab comes back. Never leave a stale sponsor on screen offline.
+  function update(items) {
+    clearTimeout(expiry);
+    const previous = deck;
+    deck = items;
+    for (const item of previous) if (!deck.includes(item)) item.panel.remove();
+    for (const item of deck) if (!item.panel.parentNode) panels.append(item.panel);
+    slot.hidden = !deck.length;
+    if (!deck.length) {
+      active = null;
+      slot.dataset.mode = 'off';
+      schedule();
+      return;
+    }
+    const paid = deck[0].paid;
+    const mode = paid ? 'ad' : 'facts';
+    if (slot.dataset.mode !== mode) {
+      badge.textContent = paid ? t('Patrocinado','Sponsored','Реклама') : t('¿Sabías que?', 'Food fact', 'Факт о еде');
+      slot.dataset.mode = mode;
+    }
+    const single = deck.length === 1 && deck[0].lines.length === 1;
+    const changed = pause.hidden !== single;
+    pause.hidden = single;
+    // Keep the current phrase, timer, focus and impression across routine GETs.
+    if (!deck.includes(active)) {
+      const after = previous.indexOf(active) + 1;
+      const edited = deck.find(item => item.key === active?.key);
+      show(edited || previous.slice(after).find(item => deck.includes(item)) || deck[0]);
+    } else if (changed) schedule();
+    const deadline = Math.min(...deck.map(item => item.until));
+    if (Number.isFinite(deadline)) expiry = setTimeout(prune, Math.min(2147483647, Math.max(0, deadline - Date.now())));
+  }
+
+  function prune() {
+    const current = deck.filter(item => item.until > Date.now());
+    update(current.length ? current : [makePanel(null)]);
+  }
+
+  function render(data, requested) {
+    if (data.mode === 'off') return update([]);
+    if (data.mode === 'facts') return update([deck.find(item => !item.paid) || makePanel(null)]);
+    if (data.mode !== 'ad') throw Error('Unknown promotion');
+    const ads = data.campaigns ?? [{...data.campaign, id:data.key}];
+    const current = [];
+    for (const ad of ads) {
+      if (!ad?.id || !ad.lines?.length || !/^https:\/\//i.test(ad.url)) continue;
+      // Use relative server time so a visitor's clock or timezone need not match the point.
+      const until = ad.expiresInMs == null ? Infinity : requested + ad.expiresInMs;
+      if (!(until > Date.now())) continue;
+      // Copy, logo and destination may change without resetting the advertiser's totals.
+      const prior = deck.find(entry => entry.key === ad.id);
+      const old = prior?.ad;
+      const unchanged = old && old.brand === ad.brand && old.url === ad.url && old.logo === ad.logo &&
+        old.lines.length === ad.lines.length && old.lines.every((text,i) => text === ad.lines[i]);
+      const item = unchanged ? prior : makePanel(ad);
+      item.until = until;
+      current.push(item);
+    }
+    update(current.length ? current : [deck.find(item => !item.paid) || makePanel(null)]);
+  }
+
   async function refresh() {
     clearTimeout(recheck);
     controller?.abort();
+    controller = null;
     if (document.hidden || !slot.isConnected) return;
     const request = controller = new AbortController();
     const timeout = setTimeout(() => request.abort(), 8000);
+    const requested = Date.now();
     let next = 30000;
     try {
       const res = await fetch(url + '?listing=' + encodeURIComponent(listing), {
@@ -156,14 +239,14 @@ function mountPromotions(slot, listing) {
       });
       if (!res.ok) throw Error('Unavailable');
       const data = await res.json();
-      if (controller !== request) return;
-      render(data);
-      next = Math.max(1000, Math.min(Number(data.refreshAfterMs) || 60000, 60000));
+      if (controller !== request || !slot.isConnected) return;
+      render(data, requested);
+      next = Math.max(1000, Math.min(Number(data.refreshAfterMs) || 60000, 60000) - (Date.now() - requested));
     } catch {
-      if (controller === request) render({mode:'off'});
+      if (controller === request && active?.paid) prune();
     } finally {
       clearTimeout(timeout);
-      if (controller === request && !document.hidden) recheck = setTimeout(refresh, next);
+      if (controller === request && !document.hidden && slot.isConnected) recheck = setTimeout(refresh, next);
     }
   }
 
@@ -174,7 +257,12 @@ function mountPromotions(slot, listing) {
   const dialogs = new MutationObserver(schedule);
   dialogs.observe(document.body, {subtree:true, attributes:true, attributeFilter:['open']});
   motion.addEventListener('change', () => { paused = motion.matches; syncPause(); });
-  document.addEventListener('visibilitychange', () => { schedule(); refresh(); });
+  document.addEventListener('visibilitychange', () => {
+    if (active?.paid) prune();
+    schedule();
+    refresh();
+  });
   window.addEventListener('online', refresh);
+  syncPause();
   refresh();
 }

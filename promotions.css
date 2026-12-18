@@ -66,18 +66,25 @@
   box-shadow:none;
   text-align:left;
 }
-#fts-promo .fts-promo-main {padding:.91rem .16rem .68rem .7rem;flex:1}
-#fts-promo .fts-promo-deck {display:grid;align-items:center}
+#fts-promo .fts-promo-panels {display:grid;flex:1;min-width:0}
+#fts-promo .fts-promo-main {grid-area:1/1;padding:.91rem .16rem .68rem .7rem;display:grid;align-items:center}
+#fts-promo .fts-promo-deck {display:grid;align-items:center;min-width:0}
 #fts-promo .fts-promo-row {
   grid-area:1/1;
   display:grid;
   grid-template-columns:var(--p-art) minmax(0,1fr);
   align-items:center;
   min-width:0;
-  animation:fts-turn .38s ease-out;
 }
-/* Reserve the largest line's height to keep the order buttons still. */
-#fts-promo .fts-promo-row[hidden] {display:grid!important;visibility:hidden;animation:none;pointer-events:none}
+/* Reserve space for the tallest brand and phrase, without moving adjacent buttons. */
+#fts-promo .fts-promo-phrase {grid-area:1/1;min-width:0}
+#fts-promo .fts-promo-main[hidden], #fts-promo .fts-promo-row[hidden], #fts-promo .fts-promo-phrase[hidden] {
+  display:grid!important;visibility:hidden;pointer-events:none;
+}
+#fts-promo .fts-promo-phrase[hidden] {display:block!important}
+#fts-promo[data-mode=facts] .fts-promo-row:not([hidden]), #fts-promo .fts-promo-phrase:not([hidden]) {
+  animation:fts-turn .32s ease-out;
+}
 #fts-promo .fts-promo-art {
   display:grid;
   justify-items:center;
@@ -113,7 +120,10 @@
 #fts-promo .fts-promo-pause:hover::before {background-color:#ffcf56}
 #fts-promo[data-mode=ad] {--p-art:32%}
 #fts-promo[data-mode=ad] .fts-promo-main {padding-left:clamp(.65rem,3.6vw,1.7rem)}
-#fts-promo .fts-promo-main:last-of-type:is(a):has(+ button[hidden]) {padding-right:1.25rem}
+#fts-promo[data-mode=ad] .fts-promo-row {align-self:stretch}
+#fts-promo[data-mode=ad] .fts-promo-copy {align-self:stretch;display:grid;grid-template-rows:1fr auto}
+#fts-promo[data-mode=ad] .fts-promo-art {font-size:clamp(.88rem,3.65vw,1.32rem);line-height:1.1}
+#fts-promo[data-mode=ad] .fts-promo-panels:has(+ button[hidden]) .fts-promo-main {padding-right:1.25rem}
 #fts-promo :focus-visible {outline:3px solid #086cad;outline-offset:1px}
 .theme-night #fts-promo {--p-fill:#fff6e2;box-shadow:1px 3px 0 #ef6c43, 2px 4px 0 1px #fff3da}
 @media(min-width:736px) {
@@ -127,6 +137,13 @@
   #fts-promo .fts-promo-main {padding-left:.56rem}
   #fts-promo .fts-promo-pause {margin-right:0}
 }
-@keyframes fts-turn {from {opacity:0;transform:translateY(.16rem)} to {opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce) {#fts-promo .fts-promo-row {animation:none}}
+@keyframes fts-turn {from {opacity:0} to {opacity:1}}
+@media(prefers-reduced-motion:no-preference) {
+  #fts-promo .fts-promo-phrase {transition:opacity .15s ease-out,visibility 0s .15s}
+  #fts-promo .fts-promo-phrase[hidden] {opacity:0;transition-delay:0s,.15s}
+  #fts-promo .fts-promo-phrase:not([hidden]) {animation-delay:.15s;animation-fill-mode:backwards;transition:none}
+}
+@media(prefers-reduced-motion:reduce) {
+  #fts-promo[data-mode=facts] .fts-promo-row:not([hidden]), #fts-promo .fts-promo-phrase:not([hidden]) {animation:none}
+}
 @media print {#fts-promo {display:none}}
