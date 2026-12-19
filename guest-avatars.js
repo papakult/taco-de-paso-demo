@@ -32,5 +32,19 @@
     });
     return {avatar:'photo', image:data};
   }
-  window.guestAvatars = Object.freeze({names,src,label,payload});
+  // Earlier profiles store these options as regular JPEG uploads.
+  const sizes = {"chili": 19650, "corn": 23414, "beet": 24251, "carrot": 22069, "artichoke": 24789, "tomato": 22652, "cucumber": 20518, "peppers": 24784, "pumpkin": 22766, "radish": 24109, "broccoli": 23089};
+  async function identify(blob) {
+    const candidates = names.filter(name => sizes[name] === blob.size);
+    if (!candidates.length) return null;
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    for (const name of candidates) {
+      const r = await fetch(src(name));
+      if (!r.ok) continue;
+      const original = new Uint8Array(await r.arrayBuffer());
+      if (bytes.length === original.length && bytes.every((v,i) => v === original[i])) return name;
+    }
+    return null;
+  }
+  window.guestAvatars = Object.freeze({names,src,label,payload,identify});
 })();

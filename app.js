@@ -349,7 +349,7 @@ function storeContact(phone, catering = !pointId) {
       <a class="contact-icon" href="tel:+${international}" aria-label="${gt('Llamar')}" title="${gt('Llamar')}">${icon('phone')}</a>
       <div class="contact-copy">
         <h2 id="phone-orders-title">${gt('Órdenes por teléfono')}</h2>
-        <p class="order-phone">${escape(phone)}</p>${!catering?'':'<p>'+gt('Servicio de taquizas')+'</p>'}
+        <p class="order-phone">${escape(international.replace(/^1(\d{3})(\d{3})(\d{4})$/,'$1.$2.$3'))}</p>${!catering?'':'<p>'+gt('Servicio de taquizas')+'</p>'}
       </div>
       <a class="contact-icon" href="https://wa.me/${international}" target="_blank" rel="noopener" aria-label="${gt('Escribir por WhatsApp')}" title="${gt('Escribir por WhatsApp')}">${icon('message-circle', 2)}</a>
     </div>
@@ -386,7 +386,7 @@ function storeNavigation(config) {
     <a href="#menu-items">${glyph('taco')}<span>${gt('Menú')}</span></a>
     <a href="./menu-a4.pdf?v=24" title="${gt('Menú en PDF')}">${glyph('pdf')}<span>PDF</span></a>
     <a class="tv-link" href="${view('./tv.html')}" title="${gt('Menú para TV')}">${glyph('tv')}<span>TV</span></a>
-    <a class="guest-chat-link" href="${guestLanguage.link('./messenger/index.html?v=fts86')}" title="${gt('Chats')}">
+    <a class="guest-chat-link" href="${guestLanguage.link('./messenger/index.html?v=fts87')}" title="${gt('Chats')}">
       ${glyph('truck')}<span>${pickupText('Chat','Chat','Чат')}</span>
     </a>
     <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="${gt('Tema oscuro')}">
@@ -454,7 +454,7 @@ function storefront(config, compact = false) {
     </section>
     ${compact ? '' : `<section class="pickup-panel"><div><h2>${gt('En la ventanilla')}</h2><p>${escape(gt(config.location))}</p><p>${escape(gt(config.hours||''))}</p></div>
       <nav class="pickup-actions" aria-label="${gt('Sitio')}"></nav></section>`}
-    ${compact ? '' : storeContact(config.orderPhone || (isSampleJefe(config)?'323.350.3994':''), !pointId || isSampleJefe(config))}
+    ${compact ? '' : storeContact(config.orderPhone, !pointId || isSampleJefe(config))}
     <footer class="store-footer"><div class="footer-location">${config.logo ? image(config.logo,'','tenant-logo') : ''}<div><b>${title}</b><p>${escape(gt(config.location))}</p></div></div><a href="#inicio">${gt('Volver arriba')} ↑</a></footer>
   </article>`;
 }
