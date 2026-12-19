@@ -337,7 +337,10 @@ function setupCover() {
   }, 6500);
 }
 
-function storeContact(phone) {
+function isSampleJefe(config) {
+  return config.point?.sample && config.listing === '00000000-0000-4000-8000-000000000007';
+}
+function storeContact(phone, catering = !pointId) {
   if (!phone) return '';
   const digits = phone.replace(/\D/g, '');
   const international = digits.length === 10 ? '1' + digits : digits;
@@ -346,7 +349,7 @@ function storeContact(phone) {
       <a class="contact-icon" href="tel:+${international}" aria-label="${gt('Llamar')}" title="${gt('Llamar')}">${icon('phone')}</a>
       <div class="contact-copy">
         <h2 id="phone-orders-title">${gt('Órdenes por teléfono')}</h2>
-        <p class="order-phone">${escape(phone)}</p>${pointId?'':'<p>'+gt('Servicio de taquizas')+'</p>'}
+        <p class="order-phone">${escape(phone)}</p>${!catering?'':'<p>'+gt('Servicio de taquizas')+'</p>'}
       </div>
       <a class="contact-icon" href="https://wa.me/${international}" target="_blank" rel="noopener" aria-label="${gt('Escribir por WhatsApp')}" title="${gt('Escribir por WhatsApp')}">${icon('message-circle', 2)}</a>
     </div>
@@ -383,7 +386,7 @@ function storeNavigation(config) {
     <a href="#menu-items">${glyph('taco')}<span>${gt('Menú')}</span></a>
     <a href="./menu-a4.pdf?v=24" title="${gt('Menú en PDF')}">${glyph('pdf')}<span>PDF</span></a>
     <a class="tv-link" href="${view('./tv.html')}" title="${gt('Menú para TV')}">${glyph('tv')}<span>TV</span></a>
-    <a class="guest-chat-link" href="${guestLanguage.link('./messenger/index.html')}" title="${gt('Chats')}">
+    <a class="guest-chat-link" href="${guestLanguage.link('./messenger/index.html?v=fts86')}" title="${gt('Chats')}">
       ${glyph('truck')}<span>${pickupText('Chat','Chat','Чат')}</span>
     </a>
     <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="${gt('Tema oscuro')}">
@@ -432,6 +435,7 @@ function storefront(config, compact = false) {
     <section class="dish-area" id="${mainId}">
       <h${compact ? '4' : '2'}>${gt('El menú')}</h${compact ? '4' : '2'}>
       ${config.dishes.some(d => d.displayNumber) ? `<p class="catalog-note">${gt(guestDishes.isCosta(config)?'Fotos y precios de muestra. Valores nutricionales aproximados.':'Fotos ilustrativas.')}</p>` : ''}
+      ${compact?'':sauceNote(config)}
       ${compact?'':`<div class="fts-find">
        <div>${etaLabel(config.point)}<button type="button" id="list-mode" aria-pressed="false">${pickupText('Lista compacta','Compact list','Короткий список')}</button></div>
        <label for="dish-find">${pickupText('Busca por platillo o ingrediente','Find a dish or ingredient','Поиск по блюду или ингредиенту')}</label>
@@ -449,8 +453,8 @@ function storefront(config, compact = false) {
       </div></article>`).join('')}</div>
     </section>
     ${compact ? '' : `<section class="pickup-panel"><div><h2>${gt('En la ventanilla')}</h2><p>${escape(gt(config.location))}</p><p>${escape(gt(config.hours||''))}</p></div>
-      <nav class="pickup-actions" aria-label="${gt('Formatos del menú')}"><a href="./menu-a4.pdf?v=24">${gt('Menú en PDF')}</a><a href="${guestLanguage.link('./tv.html'+(config.preview?'?preview=1':''))}">${gt('Menú para TV')}</a></nav></section>`}
-    ${compact ? '' : storeContact(config.orderPhone)}
+      <nav class="pickup-actions" aria-label="${gt('Sitio')}"></nav></section>`}
+    ${compact ? '' : storeContact(config.orderPhone || (isSampleJefe(config)?'323.350.3994':''), !pointId || isSampleJefe(config))}
     <footer class="store-footer"><div class="footer-location">${config.logo ? image(config.logo,'','tenant-logo') : ''}<div><b>${title}</b><p>${escape(gt(config.location))}</p></div></div><a href="#inicio">${gt('Volver arriba')} ↑</a></footer>
   </article>`;
 }
@@ -462,13 +466,31 @@ function closeOnBackdrop(event) {
   if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) panel.close();
 }
 
+// Counter service is not a kitchen add-on. Scope this policy to these two listings.
+const counterService = new Map([
+  ['00000000-0000-4000-8000-000000000007', []],
+  ['00000000-0000-4000-8000-000000000012', ['Pico de gallo','Chipotle mayo']]
+]);
+function sauceNote(config) {
+  const dips=counterService.get(config.listing);
+  if(!dips)return '';
+  const text=({es:'Salsas gratis en la barra. Sírvete al recoger tu pedido.',en:'Free sauces at pickup. Help yourself at the counter.',ru:'Соусы бесплатно. Возьмите их у окна выдачи.',zh:'取餐时可免费自取酱料。',ko:'픽업 시 소스는 무료로 직접 가져가세요.'})[guestLanguage.code];
+  const flavors=dips.length?pickupText('Pico de gallo y mayo de chipotle','Pico de gallo and chipotle mayo','Пико-де-гайо и майонез чипотле'):'';
+  return `<div class="sauce-note"><span>${text||'Free sauces at pickup.'}</span>${flavors?`<small>${flavors}</small>`:''}</div>`;
+}
+const hasCounterSauces=dish=>!['bebidas','drinks','beverages','drink'].includes(String(dish.category).toLowerCase());
+
 async function menu() {
   const config = await api('menu');
   config.dishes = config.dishes.map(dish=>({...guestDishes(dish),originalIngredients:dish.ingredients||[],allowedOmissions:config.listing?(dish.removable||[]):dish.category==="bebidas"?[]:(dish.ingredients||[])}));
+  const selfServe=counterService.get(config.listing)||[];
+  for(const dish of config.dishes){
+    if(selfServe.length && dish.extras) dish.extras=dish.extras.filter(extra=>!selfServe.includes(extra.name));
+  }
   if(window.menuHead)window.menuHead.update(config.name,config.dishes.find(d=>d.photo)?.photo);
   else document.title=config.name+' | '+gt('Menú');
   const notice = gt(config.preview ? 'Vista previa del editor · Cambios de este navegador' : (config.syncNotice || ''));
-  app.innerHTML = (notice ? `<p class="demo-message" role="status">${escape(notice)}</p>` : '') + storefront(config) + `<div class="fixed-cart"><button id="cart-open" type="button" aria-haspopup="dialog">${pickupIcon('bag')} <span>${gt('Mi pedido')}</span><b id="count">0</b><strong id="cart-value">$0.00</strong></button></div>
+  app.innerHTML = (notice ? `<p class="demo-message" role="status">${escape(notice)}</p>` : '') + storefront(config) + `<div class="fixed-cart"><button id="cart-open" type="button" aria-haspopup="dialog"><img class="pickup-icon" alt="" src="./assets/pickup/bag.jpg"> <span>${gt('Mi pedido')}</span><b id="count">0</b><strong id="cart-value">$0.00</strong></button></div>
     <div id="menu-feedback" class="screen-reader-only" role="status"></div>
     <dialog id="nutrition" class="nutrition-panel" aria-labelledby="nutrition-title">
       <form method="dialog" class="dialog-dismiss"><button autofocus aria-label="${gt('Cerrar')}"><span aria-hidden="true">×</span></button></form>
@@ -546,11 +568,18 @@ async function menu() {
         menuChanged=true;
         continue;
       }
-      const {addOns=[],heat=''}=entry;
+      let {addOns=[],heat=''}=entry;
+      if(Array.isArray(addOns)&&addOns.some(name=>selfServe.includes(name))){
+        addOns=addOns.filter(name=>!selfServe.includes(name));
+        menuChanged=true;
+      }
       if(!Array.isArray(addOns)||new Set(addOns).size!==addOns.length||
          addOns.some(name=>!dish.extras?.some(e=>e.name===name)||entry.omit.some(s=>s.normalize().toLowerCase()===name.normalize().toLowerCase()))||
          !(heat===''||dish.allowHeat&&['none','medium','hot'].includes(heat))){menuChanged=true;continue}
-      selections[selectionKey(entry.id,entry.omit,addOns,heat)]={id:entry.id,qty:entry.qty,omit:entry.omit,addOns,heat};
+      const key=selectionKey(entry.id,entry.omit,addOns,heat);
+      const qty=(selections[key]?.qty||0)+entry.qty;
+      if(qty>dish.stock||qty>20){menuChanged=true;continue}
+      selections[key]={id:entry.id,qty,omit:entry.omit,addOns,heat};
     }
   }catch{}
   const languageSelect=app.querySelector('#guest-language');
@@ -711,6 +740,7 @@ async function menu() {
       <div class="quant"><button data-qty="${escape(d.key)}" data-delta="-1" aria-label="${escape(gt('Quitar una porción de {name}',{name:d.name}))}">−</button>
       <span>${d.qty}</span><button data-qty="${escape(d.key)}" data-delta="1" aria-label="${escape(gt('Agregar una porción de {name}',{name:d.name}))}">+</button></div></div>`).join('') +
       `
+      ${lines.some(hasCounterSauces)?sauceNote(config):''}
       <p class="cart-total"><b>${config.point?.cash?pickupText('Total','Total','Итого'):gt('Total de muestra')}</b><b>${money(total)}</b></p>
       ${etaLabel(config.point)}
       ${config.listing?cashInstructions(config.point,total):''}
@@ -787,7 +817,7 @@ async function menu() {
         }
       };
       if(options)detailsContent.append(options);
-      detailsContent.insertAdjacentHTML('beforeend',optionsMarkup(dish));
+      detailsContent.insertAdjacentHTML('beforeend',(hasCounterSauces(dish)?sauceNote(config):'')+optionsMarkup(dish));
       detailsContent.onchange=recalculate;
       detailsContent.scrollTop=0;
       detailsAdd.dataset.dish = dish.id;

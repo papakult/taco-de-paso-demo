@@ -1,8 +1,4 @@
 'use strict';
-function pickupIcon(name) {
-  return `<svg class="pickup-icon" viewBox="0 0 80 80" aria-hidden="true" focusable="false"><use href="./pickup-icons.svg?v=fts85#${name}"></use></svg>`;
-}
-
 function setupRestaurantTools(app,config) {
   const x=pickupText,store=app.querySelector('.store');
   if(['comic','graffiti'].includes(config.menuStyle))store.dataset.coverStyle=config.menuStyle;
@@ -28,27 +24,34 @@ function setupRestaurantTools(app,config) {
       for(const edge of ['tl','tr','bl','br'])trim(hero,'store-corner corner-'+edge);
     }
   }
-  const actions=store.querySelector('.pickup-actions');
-  if(!actions.querySelector('.share-menu'))actions.classList.add('two-actions');
-  for(const link of actions.querySelectorAll('a')) {
-    link.insertAdjacentHTML('afterbegin',pickupIcon(link.pathname.endsWith('/tv.html')?'tv':'pdf'));
-  }
-  actions.querySelector('.share-menu')?.insertAdjacentHTML('afterbegin',pickupIcon('share'));
+  const pickupPanel=store.querySelector('.pickup-panel');
+  const actions=pickupPanel.querySelector('.pickup-actions');
   const footer=store.querySelector('.store-footer');
   const guest=footer.querySelector('.guest-entry'),back=footer.querySelector('[href="#inicio"]');
-  back.textContent=gt('Volver arriba');
-  for(const [link,id] of [[guest,'guest'],[back,'top']]){
-    const label=document.createElement('span');
-    label.textContent=link.textContent;
-    link.replaceChildren(label);
-    link.insertAdjacentHTML('afterbegin',pickupIcon(id));
-  }
-  const links=document.createElement('nav');
-  links.className='footer-links';
-  links.append(guest,back);
-  footer.append(links);
+  const contact=store.querySelector('.store-contact');
+  if(contact)actions.before(contact);
   const photos=footer.querySelector('.location-photos');
-  if(photos)store.querySelector('.pickup-panel>div').append(photos);
+  if(photos)pickupPanel.querySelector('div').append(photos);
+  const decorate=(link,name,text=link.textContent)=>{
+    const icon=new Image(),label=document.createElement('span');
+    icon.className='pickup-icon';icon.alt='';icon.src='./assets/pickup/'+name+'.jpg';
+    label.textContent=text;
+    link.replaceChildren(icon,label);
+  };
+  decorate(guest,'chef');
+  actions.prepend(guest);
+  const share=actions.querySelector('.share-menu');
+  if(share)decorate(share,'share');
+  decorate(back,'sign',gt('Volver arriba'));
+  back.className='pickup-top';
+  const summary=store.querySelector('.history-card summary');
+  if(summary)decorate(summary,'truck');
+  // Keep the cart sticky through the menu, then dock it above the daily quiz.
+  const cart=app.querySelector('.fixed-cart');
+  pickupPanel.after(cart);
+  const dock=()=>pickupPanel.style.setProperty('--dock-height',cart.offsetHeight+'px');
+  dock();
+  if(window.ResizeObserver)new ResizeObserver(dock).observe(cart);
   // Street cameras are parked. Keep the existing radio trigger in its own row.
   const showStreetCameras=false;
   if(draftMode||!showStreetCameras)return;

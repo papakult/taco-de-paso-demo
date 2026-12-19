@@ -107,17 +107,17 @@
     find('name').textContent = '@' + user.nick;
     let choice, image, finished = false, saving = false, reading = false;
     const active = () => !finished && step.isConnected && step.parentNode === root;
-    const options = Object.keys(pictures).map(key => {
+    const options = [...guestAvatars.names,...Object.keys(pictures)].map(key => {
       const button = document.createElement('button');
       button.type = 'button';
       button.dataset.avatar = key;
-      button.setAttribute('aria-label', t[key]);
+      button.setAttribute('aria-label', t[key] || guestAvatars.label(key,lang));
       if (key === 'lime') {
         button.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="#88b548" stroke="#45601c"/><circle cx="24" cy="24" r="15" fill="#dbea96" stroke="#fff7ce"/><path d="M24 9v30M9 24h30M13 13l22 22M35 13 13 35" stroke="#fff7ce"/></svg>';
       } else {
         const img = new Image();
         img.alt = '';
-        img.src = new URL(pictures[key], base).href;
+        img.src = pictures[key] ? new URL(pictures[key], base).href : guestAvatars.src(key);
         button.append(img);
       }
       button.onclick = () => select(key);
@@ -131,7 +131,7 @@
       status.textContent = '';
       preview.dataset.kind = key;
       preview.setAttribute('role', 'img');
-      preview.setAttribute('aria-label', t[key]);
+      preview.setAttribute('aria-label', t[key] || guestAvatars.label(key,lang));
       for (const button of options) {
         const chosen = button.dataset.avatar === key;
         button.setAttribute('aria-pressed', String(chosen));
@@ -189,7 +189,7 @@
       lock();
       let updated;
       try {
-        const response = await request('/profile', image ? {avatar: choice, image} : {avatar: choice});
+        const response = await request('/profile', await guestAvatars.payload(choice, image));
         updated = response.user;
         if (!updated || updated.nick !== user.nick || updated.owner) throw Error('signin');
       } catch (error) {

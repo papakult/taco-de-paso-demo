@@ -108,13 +108,13 @@
 #fts-promo .fts-promo-main:is(:hover,:focus-visible) .fts-promo-learn {text-decoration:underline}
 #fts-promo .fts-promo-pause {width:44px;height:44px;flex:none;display:grid;place-items:center;margin-right:.13rem}
 #fts-promo .fts-promo-pause::before {
-  content:"";width:1.65rem;height:1.65rem;border-radius:50%;
+  content:"";grid-area:1/1;width:1.65rem;height:1.65rem;border-radius:50%;
   background:linear-gradient(currentColor,currentColor) 35% center / 3px 10px no-repeat,
              linear-gradient(currentColor,currentColor) 65% center / 3px 10px no-repeat,#f7e6be;
 }
 #fts-promo .fts-promo-pause[data-paused=true]::before {background:#f7e6be}
 #fts-promo .fts-promo-pause[data-paused=true]::after {
-  content:"";position:absolute;transform:translateX(1px);
+  content:"";grid-area:1/1;transform:translateX(1px);
   border-block:.38rem solid transparent;border-left:.58rem solid currentColor;
 }
 #fts-promo .fts-promo-pause:hover::before {background-color:#ffcf56}

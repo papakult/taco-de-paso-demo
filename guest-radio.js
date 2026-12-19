@@ -464,7 +464,9 @@ function setupGuestViews(app) {
       css.href='./print-live.css?v=fts72';
       document.head.append(css);
     }
-    frame.src = source;
+    const target = new URL(source,location.href);
+    if(next==='chat')target.searchParams.set('v','fts86');
+    frame.src = target.href;
     panel.setAttribute('aria-label',name);
     panel.append(frame);
     bar.append(radioTools);

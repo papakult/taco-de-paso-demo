@@ -106,3 +106,8 @@ svg.club-art{stroke:none;display:block;width:100%;height:auto;max-width:180px;ma
 .news-special a i{margin-left:auto;font-size:1.6rem;font-style:normal}
 .news-special summary{cursor:pointer;padding:.85rem 0 .35rem;font-weight:700}
 .news-special a:focus-visible,.news-special summary:focus-visible{outline:3px solid #ffd26b}
+
+#profile .avatar-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(52px,1fr));gap:8px;justify-items:center}
+#profile .avatar-option{width:min(100%,72px);aspect-ratio:1;display:grid;place-items:center;min-width:0}
+#profile .avatar-option .avatar{width:100%;height:auto;aspect-ratio:1;border-radius:50%;object-fit:cover}
+#profile .avatar-option:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
