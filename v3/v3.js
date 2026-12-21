@@ -18,11 +18,113 @@ window.mountCompact=function(c){
  const mascot='<img alt="" src="./messenger/sir-purple.png">';
  const storage=(k,f)=>{try{return JSON.parse(localStorage.getItem('fts3:'+ 'v3:'+k))??f}catch{return f}};
  function put(k,v){try{localStorage.setItem('fts3:'+ 'v3:'+k,JSON.stringify(v))}catch{}}
- let key=storage('key','');if(!/^[a-f0-9]{64}$/.test(key)){key=Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('');put('key',key)}
- const ref=new URLSearchParams(location.search).get('ref')||storage('ref','');
+ const session=()=>{try{return sessionStorage.getItem('fts3:naproboo-token')||''}catch{return ''}};
+ let auth=session(),version=0,loads=0,returnProfile=false,ready=!auth;
+ let queue=Promise.resolve();
+ const freshKey=()=>{const v=Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('');put('key',v);return v};
+ let key=storage('key','');if(!/^[a-f0-9]{64}$/.test(key))key=freshKey();
+ const ref=(new URLSearchParams(location.search).get('ref')||storage('ref','')).slice(0,12);
  if(/^[A-F0-9]{12}$/.test(ref))put('ref',ref);
- const profile=async()=>{const r=await fetch(ownerURL+'/api/v3/profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,ref})});if(!r.ok)throw Error();return r.json()};
- profile().catch(()=>{});
+ const guestGroups=()=>{
+  const groups=[];
+  try{for(const k of Object.keys(localStorage)){
+   if(!k.startsWith('fts3:v3:saved:'))continue;
+   const listing=k.slice('fts3:v3:saved:'.length),list=storage('saved:'+listing,[]);
+   if(Array.isArray(list)&&list.length)groups.push([listing,list]);
+  }}catch{}
+  return groups;
+ };
+ function retireGuest(old){
+  if(storage('key','')!==old){key=storage('key','')||freshKey();return}
+  try{
+   for(const k of Object.keys(localStorage))if(k.startsWith('fts3:v3:saved:')||k.startsWith('fts3:taco-tickets:'))localStorage.removeItem(k);
+   localStorage.removeItem('fts3:v3:ref');
+  }catch{}
+  key=freshKey();
+ }
+ const saved=new Set(auth?[]:storage('saved:'+id,[])),busyHearts=new Set();
+ const heartButtons=new Map();
+ function paint(){
+  for(const [item,button] of heartButtons){
+   button.setAttribute('aria-pressed',String(saved.has(item)));
+   button.disabled=!ready||busyHearts.has(item);
+  }
+ }
+ function setSaved(items){saved.clear();for(const item of items)saved.add(item);paint()}
+ function clearTickets(){
+  for(const t of receipts.values())t.card?.remove();
+  receipts.clear();const btn=el('#showTickets');if(btn)btn.hidden=true;
+ }
+ function discardAccountCart(){
+  try{
+   for(const k of Object.keys(sessionStorage)){
+    if(/^fts3:(active-cart$|taco-cart:|v3-note:|pending:)/.test(k))sessionStorage.removeItem(k);
+   }
+  }catch{}
+ }
+ function sessionChanged(){
+  const next=session();if(next===auth)return;
+  const previous=auth;auth=next;version++;loads++;queue=Promise.resolve();
+  clearTickets();busyHearts.clear();ready=!next;setSaved(next?[]:storage('saved:'+id,[]));
+  if(panel.open)panel.close();
+  if(previous){
+   discardAccountCart();
+   // An account switch also discards notes and any outstanding order dialogs.
+   if(!document.querySelector('.guest-view[open]'))location.reload();
+   else reloadOnReturn=true;
+  }else if(next)sync();
+ }
+ let reloadOnReturn=false;
+ function expired(){
+  if(auth&&auth===session()){
+   sessionStorage.removeItem('fts3:naproboo-token');
+   sessionStorage.setItem('fts3:expired','1');
+  }
+  sessionChanged();
+ }
+ window.addEventListener('v3-expired',expired);
+ async function profile(payload={},expected=auth){
+  if(expected!==session()||auth!==expected)throw Error('session');
+  const stamp=version,old=key;
+  const r=await fetch(ownerURL+'/api/v3/profile',{method:'POST',headers:{'Content-Type':'application/json',...(expected?{Authorization:'Bearer '+expected}:{})},
+   body:JSON.stringify({listing:id,key:old,ref,member:!!expected,...payload}),keepalive:payload.action==='save',signal:AbortSignal.timeout(12000)});
+  const data=await r.json();
+  if(version!==stamp||expected!==session())throw Error('session');
+  if(r.status===401){expired();throw Error('session')}
+  if(data.error==='retired'){
+   retireGuest(old);clearTickets();
+   if(!expected){setSaved([]);return profile()}
+  }
+  if(!r.ok||expected&&!(data.nick||payload.action==='save'))throw Error('offline');
+  if(payload.action==='import')retireGuest(old);
+  return data;
+ }
+ async function loadProfile(){
+  const start=++loads,stamp=version;
+  await queue;
+  if(version!==stamp)throw Error('session');
+  const data=await profile();
+  if(auth&&start===loads){
+   syncNotice.hidden=true;
+   ready=true;setSaved(data.saved);
+   const wanted=location.hash.match(/^#ticket-(\d+)$/)?.[1];
+   const pending=[...new Set([...data.active,...(wanted?[Number(wanted)]:[])])];
+   for(const seq of pending){
+    const request='acct:'+seq;
+    if(receipts.has(request)&&seq!==Number(wanted))continue;
+    ticketRequest('status',{listing:id,request}).then(ticket=>{
+     if(version!==stamp||session()!==auth)return;
+     showPickup(ticket);
+     if(seq===Number(wanted)){
+      history.replaceState(history.state,'',location.pathname+location.search+'#tickets');
+      receipts.get(request)?.card.scrollIntoView({block:'center'});
+     }
+    }).catch(()=>{});
+   }
+  }
+  return data;
+ }
+ function sync(){loadProfile().catch(()=>{if(auth&&!ready)syncNotice.hidden=false})}
  const url=(page,venue=id)=>'./'+page+'?lang='+lang+'&listing='+encodeURIComponent(venue);
  const menu=x('Menú','Menu','Меню'),map=x('Mapa','Map','Карта'),basket=x('Carrito','Cart','Корзина'),me=x('Perfil','Profile','Профиль');
  const wait=pt.prep?pt.prep+' '+x('min','min','мин'):'';
@@ -59,12 +161,31 @@ window.mountCompact=function(c){
   btn.prepend(dish?ui('span','v3thumb',image(dish.photo,'')):ui('span','v3thumb',glyph('menu')));
  }
  const notice=el('.catalog-note');if(notice)el('.menu-grid').after(notice);
- const saved=new Set(storage('saved:'+id,[]));
  const star=d=>{const r=c.dishRatings?.[d.id];return r?.n?'★ '+Number(r.stars).toFixed(1)+' ('+Number(r.n)+')':''};
+ const syncNotice=ui('button','v3retry',x('No se guardó. Toca para actualizar.','Couldn’t sync. Tap to retry.','Нет синхронизации. Обновить'));
+ syncNotice.hidden=true;mainTitle.after(syncNotice);
+ syncNotice.onclick=()=>{syncNotice.hidden=true;sync()};
  function heart(b,d){
-   b.setAttribute('aria-pressed',String(saved.has(d.id)));
+   heartButtons.set(d.id,b);
    b.setAttribute('aria-label',x('Favorito','Favorite','В избранное')+' · '+d.name);
-   b.onclick=()=>{if(saved.has(d.id))saved.delete(d.id);else saved.add(d.id);put('saved:'+id,[...saved]);b.setAttribute('aria-pressed',String(saved.has(d.id)))};
+   b.onclick=()=>{
+    if(auth!==session()){sessionChanged();return}
+    const value=!saved.has(d.id);
+    if(!auth){
+     if(value)saved.add(d.id);else saved.delete(d.id);
+     put('saved:'+id,[...saved]);paint();return;
+    }
+    const stamp=version,expected=auth;busyHearts.add(d.id);loads++;paint();
+    queue=queue.then(async()=>{
+     if(stamp!==version)return;
+     try{
+      await profile({action:'save',item:d.id,saved:value},expected);
+      if(stamp!==version)return;
+      if(value)saved.add(d.id);else saved.delete(d.id);
+     }catch{if(stamp===version)syncNotice.hidden=false}
+     finally{if(stamp===version){busyHearts.delete(d.id);paint()}}
+    });
+   };
  }
  all('.dish').forEach((a,i)=>{
    const d=c.dishes[i],b=ui('button','v3heart',glyph('heart'));heart(b,d);a.append(b);
@@ -90,7 +211,10 @@ window.mountCompact=function(c){
  const draftKey='v3-note:'+id;
  let draft={delay:0,note:''};try{Object.assign(draft,JSON.parse(sessionStorage.getItem('fts3:'+ draftKey)||'{}'))}catch{}
  const update=()=>{try{sessionStorage.setItem('fts3:'+ draftKey,JSON.stringify(draft))}catch{}};
- window.v3Order=()=>({...draft,key});
+ window.v3Order=()=>{
+  if(session()!==auth){sessionChanged();throw Error(x('Vuelve a abrir el carrito.','Reopen the cart.','Откройте корзину еще раз.'))}
+  return {...draft,ref,...(auth?{member:true}:{key})};
+ };
  window.v3Reset=()=>{draft={delay:0,note:''};update()};
  window.v3Checkout=(holder,n)=>{
   if(!n)return;
@@ -116,33 +240,85 @@ window.mountCompact=function(c){
  };
  const status=[x('Recibido','Received','Принят'),x('En cocina','Cooking','Готовится'),x('Listo','Ready','Готов'),x('Entregado','Picked up','Выдан'),x('Cancelado','Cancelled','Отменен'),x('Rechazado','Declined','Отказ')];
  async function myProfile(){
+  if(auth!==session()){sessionChanged();if(reloadOnReturn)return}
   open(me,'<p>…</p>');
   let data;
-  try{data=await profile()}catch{panel.querySelector('section').textContent=x('Sin conexión.','Offline.','Нет связи.');return}
-  if(!panel.open)return;
+  const view=panel.querySelector('section');
+  try{data=await loadProfile()}catch{
+   if(panel.open&&view.isConnected){
+    view.innerHTML='<button class="v3go">'+x('Intenta de nuevo','Try again','Загрузить еще раз')+'</button>';
+    view.querySelector('button').onclick=myProfile;
+   }return
+  }
+  if(!panel.open||!view.isConnected)return;
   const {n,unique,trucks,friends,orders,code}=data;
   const points=n*10+friends*25;
   const titles=[x('Explorador','Explorer','Исследователь'),x('Foodie','Foodie','Гурман'),x('Leyenda','Legend','Легенда')],tier=points<50?0:points<150?1:2;
   const badges=[[n,1,x('Primer pedido','First pickup','Первый заказ')],[unique,5,x('5 platillos','5 dishes','5 блюд')],[trucks,2,x('Dos paradas','Two stops','Две точки')],[n,10,x('10 pedidos','10 pickups','10 заказов')]];
+  const historyRow=(o,i)=>`<button class="v3line" data-history="${i}"><span><b>${escape(o.location)} · #${o.seq}</b><small>${status[o.state]} · ${new Date(o.created).toLocaleDateString(guestLanguage.locale)}</small><small>${o.lines.map(l=>escape(l.name)).join(', ')}</small></span><b>${money(o.total)}</b></button>`;
   const favs=c.dishes.filter(d=>saved.has(d.id));
   const share=new URL(url(''),location.href);share.searchParams.set('ref',code);
-  open(me,`<div class="v3rank">${mascot}<div><small>${x('En este dispositivo','On this device','На этом устройстве')}</small><strong>${titles[tier]} · ${points} ${x('pts','pts','бал.')}</strong><progress value="${points}" max="${tier===0?50:150}"></progress><small>${tier<2?(tier===0?50:150)-points+' '+x('para','to','до уровня')+' '+titles[tier+1]:titles[tier]}</small></div></div>
+  const inAccount=!!data.nick,groups=guestGroups(),count=groups.reduce((n,g)=>n+g[1].length,0);
+  const connect=inAccount?x('Abrir chats','Open chats','Открыть чаты'):x('Entrar o crear cuenta','Sign in or create account','Войти или создать аккаунт');
+  const help=inAccount?x('Tus favoritos son privados. En el chat eliges qué compartir.','Favorites are private. Choose what to share in chat.','Избранное видно только вам. В чате можно указать свои предпочтения.'):x('Entra con tu nick del chat para ver tus pedidos y puntos en otro teléfono.','Use your chat login to see orders and points on another phone.','Войдите с ником из чата, чтобы открыть заказы и баллы на другом телефоне.');
+  const ask=inAccount&&(data.pending||count);
+  const merge=ask?`<aside class="v3import"><b>${x('¿Son tuyos estos datos?','Is this your activity?','Это ваши данные?')}</b>
+   <p>${x('Pedidos','Orders','Заказы')} · ${data.pending}<br>${x('Favoritos','Favorites','Избранное')} · ${count}</p>
+   <button class="v3go" data-import>${x('Pasar a','Move to','Перенести в')} @${escape(data.nick)}</button>
+   <button data-skip>${x('Ahora no','Not now','Позже')}</button></aside>`:'';
+  open(me,`<div class="v3rank">${mascot}<div><small data-identity>${inAccount?'@'+escape(data.nick):x('Invitado · este dispositivo','Guest · this device','Гость · на этом устройстве')}</small><strong>${titles[tier]} · ${points} ${x('pts','pts','бал.')}</strong><progress value="${points}" max="${tier===0?50:150}"></progress><small>${tier<2?(tier===0?50:150)-points+' '+x('para','to','до уровня')+' '+titles[tier+1]:titles[tier]}</small></div></div>
+  <div class="v3member"><button class="v3go" data-chats>${glyph('chat')}${connect}</button>${inAccount?'<button data-logout>'+x('Salir','Sign out','Выйти')+'</button>':''}</div>
+  <p class="v3hint">${help}</p>${merge}<div data-issue role="status"></div>
   <div class="v3badges">${badges.map(([v,target,label])=>`<div class="${v>=target?'earned':''}">${glyph('trophy')}<b>${label}</b><small>${Math.min(v,target)}/${target}</small></div>`).join('')}</div>
   <p>${x('10 puntos por cada pedido recogido.','10 points per pickup.','За каждый выданный заказ 10 баллов.')}</p>
-  <a class="v3go" href="${url('messenger/')}&profile=1">${x('Mi cuenta y chats','Account & chats','Мой аккаунт и чаты')}</a>
   <h3>${x('Favoritos','Favorites','Избранное')} · #${escape(pt.number)}</h3>
   ${favs.map(d=>`<button class="v3line" data-fav="${escape(d.id)}">${image(d.photo,'')}<b>${escape(d.name)}</b>${money(d.price)}</button>`).join('')||x('Toca el corazón del platillo.','Tap a heart to save a dish.','Нажмите на сердечко у блюда.')}
   <h3>${x('Invita a un amigo','Invite a friend','Пригласить друга')}</h3>
   <p>${x('25 puntos cuando recoja su primer pedido.','25 points after their first pickup.','25 баллов, когда друг заберет первый заказ.')} ${x('Amigos','Friends','Друзей')}: ${friends}</p>
   <button class="v3go" id="invite-link">${x('Copiar enlace','Copy link','Скопировать ссылку')} · ${escape(code)}</button>
   <h3>${x('Mis pedidos','My orders','Мои заказы')}</h3>
-  ${orders.map((o,i)=>`<button class="v3line" data-history="${i}"><span><b>${escape(o.location)} · #${o.seq}</b><small>${status[o.state]} · ${new Date(o.created).toLocaleDateString(guestLanguage.locale)}</small><small>${o.lines.map(l=>escape(l.name)).join(', ')}</small></span><b>${money(o.total)}</b></button>`).join('')||x('Sin pedidos.','No orders yet.','Заказов пока нет.')}
+  <div data-orders>${orders.map(historyRow).join('')||x('Sin pedidos.','No orders yet.','Заказов пока нет.')}</div>
+  <button class="v3go" data-older ${data.more?'':'hidden'}>${x('Ver pedidos anteriores','Show older orders','Показать предыдущие заказы')}</button>
   <a class="v3owner" href="${ownerURL}/studio/?owner=1&lang=${lang}">${x('Panel del negocio','Owner dashboard','Кабинет владельца')}</a>`);
+  panel.querySelector('[data-chats]').onclick=()=>{
+   panel.close();returnProfile=true;
+   const link=el('.guest-chat-link');link.dataset.backProfile='1';link.click();delete link.dataset.backProfile;
+  };
+  panel.querySelector('[data-skip]')?.addEventListener('click',()=>panel.querySelector('.v3import').remove());
+  const run=async(btn,task)=>{
+   btn.disabled=true;
+   try{await task()}catch{btn.disabled=false;const warning=panel.querySelector('[data-issue]');if(warning)warning.textContent=x('No se pudo guardar. Intenta de nuevo.','Couldn’t save. Try again.','Не удалось сохранить. Повторите попытку.')}
+  };
+  panel.querySelector('[data-import]')?.addEventListener('click',e=>run(e.currentTarget,async()=>{
+   await profile({action:'import',groups});
+   await myProfile();
+  }));
+  panel.querySelector('[data-logout]')?.addEventListener('click',e=>run(e.currentTarget,async()=>{
+   const before=auth;
+   const r=await fetch(ownerURL+'/api/chat/logout?listing='+encodeURIComponent(id),{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+before},body:'{}',signal:AbortSignal.timeout(10000)});
+   if(!r.ok&&r.status!==401)throw Error('offline');
+   if(session()===before)sessionStorage.removeItem('fts3:naproboo-token');
+   sessionChanged();
+  }));
   panel.querySelector('#invite-link').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(share.href);b.textContent=x('Enlace copiado','Copied','Ссылка скопирована')}catch{const input=document.createElement('input');input.value=share.href;b.after(input);input.select()}};
   for(const b of panel.querySelectorAll('[data-fav]'))b.onclick=()=>{panel.close();window.dispatchEvent(new CustomEvent('guest-open-dish',{detail:b.dataset.fav}))};
-  for(const b of panel.querySelectorAll('[data-history]'))b.onclick=()=>{
+  const list=panel.querySelector('[data-orders]');
+  panel.querySelector('[data-older]').onclick=e=>run(e.currentTarget,async()=>{
+   const btn=e.target,more=await profile({before:orders.at(-1).seq});
+   if(!list.isConnected)return;
+   list.insertAdjacentHTML('beforeend',more.orders.map((o,i)=>historyRow(o,orders.length+i)).join(''));
+   orders.push(...more.orders);btn.hidden=!more.more;btn.disabled=false;
+  });
+  list.onclick=e=>{
+   const b=e.target.closest('[data-history]');if(!b)return;
    const o=orders[b.dataset.history];panel.close();
    const t=[...receipts.values()].find(t=>t.seq===o.seq);
+   if(!t&&inAccount&&o.state<3){
+    if(id!==o.listing){location.href=url('',o.listing)+'#ticket-'+o.seq;return}
+    ticketRequest('status',{listing:id,request:'acct:'+o.seq}).then(ticket=>{
+     showPickup(ticket);receipts.get(ticket.request)?.card.scrollIntoView({block:'center'});
+    }).catch(()=>myProfile());return;
+   }
    if(!t&&o.state>=3){
     open('#'+o.seq+' · '+escape(o.location),'<p>'+escape(o.address)+'</p><p>'+status[o.state]+'</p>'+o.lines.map(l=>'<p>'+l.qty+' × '+escape(l.name)+' · '+money(l.qty*l.price)+'</p>').join('')+'<h3>'+money(o.total)+'</h3>');return;
    }
@@ -150,6 +326,33 @@ window.mountCompact=function(c){
   };
  }
  dock.querySelector('.v3me').onclick=myProfile;
+ paint();sync();
+ addEventListener('storage',e=>{
+  if(e.storageArea===sessionStorage&&e.key==='fts3:naproboo-token')sessionChanged();
+  if(e.storageArea===localStorage&&e.key==='fts3:v3:key'&&key!==storage('key','')){
+   if(!auth)location.reload();else key=storage('key','')||freshKey();
+  }
+ });
+ addEventListener('popstate',()=>{
+  if(history.state?.guestMenuView)return;
+  sessionChanged();
+  if(reloadOnReturn){location.reload();return}
+  if(returnProfile){
+   returnProfile=false;
+   if(!document.querySelector('dialog[open]'))myProfile();
+  }else if(auth)sync();
+ });
+ addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+ addEventListener('online',()=>{if(auth)sync()});
+ document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden&&auth&&!history.state?.guestMenuView){
+   if(panel.open&&panel.querySelector('.v3rank'))myProfile();else sync();
+  }
+ });
+ try{if(sessionStorage.getItem('fts3:expired')){
+  sessionStorage.removeItem('fts3:expired');myProfile();
+ }}catch{}
+
  document.body.classList.add('compact-v3');
  function offer(){
   const deal=el('.daily-offer'); if(!deal||deal.querySelector('.v3cat'))return;
@@ -158,5 +361,12 @@ window.mountCompact=function(c){
  }
  offer();new MutationObserver(offer).observe(store,{childList:true});
  
+ function profileLink(){
+  if(location.hash!=='#profile'||history.state?.guestMenuView)return;
+  history.replaceState(history.state,'',location.pathname+location.search);
+  myProfile();
+ }
+ addEventListener('hashchange',profileLink);
+ profileLink();
  if(location.hash==='#tickets')setTimeout(()=>el('#showTickets')?.click(),500);
 };

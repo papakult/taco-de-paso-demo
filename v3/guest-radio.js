@@ -413,7 +413,8 @@ function setupGuestViews(app) {
   const backLabels = {es:'Volver al menú', en:'Back to menu', ru:'Назад в меню'};
   function setBackLanguage(code) {
     close.lang = Object.hasOwn(backLabels,code) ? code : guestLanguage.code;
-    close.textContent = backLabels[close.lang] || guestLanguage.tr('Volver al menú');
+    const labels=history.state?.v3FromProfile?{es:'Volver al perfil',en:'Back to profile',ru:'Назад в профиль'}:backLabels;
+    close.textContent = labels[close.lang] || guestLanguage.tr('Volver al menú');
   }
   document.body.append(panel);
 
@@ -465,7 +466,7 @@ function setupGuestViews(app) {
       document.head.append(css);
     }
     const target = new URL(source,location.href);
-    if(next==='chat')target.searchParams.set('v','fts87');
+    if(next==='chat')target.searchParams.set('v','v3account1');
     frame.src = target.href;
     panel.setAttribute('aria-label',name);
     panel.append(frame);
@@ -481,7 +482,7 @@ function setupGuestViews(app) {
     const next = Object.keys(views).find(key=>url.pathname===new URL('./'+views[key].file,location.href).pathname);
     if (!next) return;
     event.preventDefault();
-    history.pushState({...history.state,guestMenuView:next},'');
+    history.pushState({...history.state,guestMenuView:next,v3FromProfile:next==='chat'&&link.dataset.backProfile==='1'},'');
     render();
   });
   panel.addEventListener('close',()=>{

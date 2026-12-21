@@ -131,3 +131,13 @@ body.compact-v3.menu-night{--bg:#130f21;--tile:#261d38;--fg:#faf7ff;--quiet:#ccc
 .compact-v3 #app .v3ticket{margin-bottom:8px}
 .compact-v3 #app .v3ticket button{min-height:44px}
 .compact-v3 #app .v3ticket p{margin:4px 0}
+.v3member{display:flex;align-items:center;gap:14px;margin-top:12px}
+.v3member [data-chats]{flex:1}
+.v3rank small,.v3member button,.v3import button{overflow-wrap:anywhere}
+.v3member [data-logout]{padding-inline:6px!important}
+.v3hint,.v3import p{font-size:14px;color:var(--quiet)}
+.v3import{margin:12px 0 16px;padding:14px;background:var(--bg);border:1px solid var(--rim);border-radius:16px}
+.v3import button{width:100%;text-align:center}
+.v3import [data-skip]{margin-bottom:-10px!important}
+.v3sheet [data-issue]{font-weight:600}
+.v3retry:not([hidden]){display:block;width:100%;padding:12px;font:inherit;background:#f9df92;border-radius:14px;border:0;color:#361d46}

@@ -42,19 +42,24 @@ function mountPickup(config){
 
 const receipts=new Map();
 const ticketKey=()=> 'taco-tickets:'+pointId;
+const v3Token=()=>{try{return sessionStorage.getItem('fts3:naproboo-token')||''}catch{return ''}};
 function storedTickets(){
+ if(v3Token())return [];
  try{return JSON.parse(localStorage.getItem('fts3:'+ ticketKey())||'[]').filter(t=>/^[0-9a-f]{32}$/.test(t)).slice(0,12)}catch{return []}
 }
 async function ticketRequest(action,data){
  const x=pickupText;
  let response,t;
  try{
-  const token=action==='review'&&sessionStorage.getItem('fts3:'+ 'naproboo-token');
+  const token=v3Token();
   response=await fetch(ownerURL+'/api/pickup/'+action,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(data),signal:AbortSignal.timeout(13000)});
   t=await response.json();
+  if(token!==v3Token())throw Error('session');
+  if(response.status===401&&token)window.dispatchEvent(new Event('v3-expired'));
  }catch{throw Error(x('Sin conexión. Reintenta el mismo pedido.','Connection lost. Retry the same order.','Связь прервалась. Повторите тот же заказ.'))}
  if(!response.ok){
   const messages={
+   signin:x('Vuelve a entrar.','Sign in again.','Войдите еще раз.'),
    state:x('El estado cambió. Revisa el pedido.','Status changed. Check your order.','Статус изменился. Проверьте заказ.'),
    closed:x('No se aceptan pedidos.','Orders are closed.','Прием закрыт.'),
    changed:x('Cambió el menú. Actualiza.','Menu changed. Refresh.','Меню изменилось. Обновите страницу.'),
@@ -76,6 +81,10 @@ async function submitPickup(listing,{request,revision,items,preparations,payment
   sessionStorage.setItem('fts3:'+ key,JSON.stringify({signature,request}));
  }catch{}
  const result=await ticketRequest('create',{listing,request,revision,items,preparations,payment,...opts,pushDevice:appPush.device()});
+ if(opts.member){
+  try{sessionStorage.removeItem('fts3:'+ key)}catch{}
+  return {...result,request:'acct:'+result.seq};
+ }
  try{localStorage.setItem('fts3:'+ ticketKey(),JSON.stringify([request,...storedTickets().filter(s=>s!==request)].slice(0,12)));sessionStorage.removeItem('fts3:'+ key)}catch{}
  return result;
 }
@@ -257,7 +266,7 @@ function showPickup(t){
  card.innerHTML=`<div class="ticket-corner"><button type="button" data-close-ticket aria-label="${x('Ocultar pedido','Hide order','Скрыть заказ')}">×</button></div><strong>#${escape(t.id)} · ${steps[t.state]}</strong>${t.state<4?`<progress max="4" value="${t.state+1}" aria-label="${steps[t.state]}"></progress>`:t.state===5?`<p>${refusalReasons(x)[t.reason]||''}</p>`:''}
  <p>${escape(t.location)} · ${escape(t.address)} ${t.window?' · '+x('Ventanilla','Window','Окно')+' '+escape(t.window):''}</p>
  ${ticketPayment(t)}
- <a class="receipt-link" href="#tickets">${x('Estado en este navegador','Status in this browser','Статус в этом браузере')}</a><details><summary>${money(t.total)} · ${t.payment==='test'?x('Prueba sin cobro','Test · no charge','Тест без оплаты'):x('Ver pedido','Order details','Состав заказа')}</summary>${t.lines.map(l=>`<p>${l.qty} × ${escape(l.name)} · ${money(l.qty*l.price)}${addOnMarkup(l)}${l.omit?.length?`<strong class="order-omissions">${escape(gt('Sin: {ingredients}',{ingredients:l.omit.map(v=>t.sample?guestDishes.ingredient(v):v).join(', ')}))}</strong>`:''}</p>`).join('')}</details>
+ <a class="receipt-link" href="#tickets">${t.request.startsWith('acct:')?x('Mis pedidos','My orders','Мои заказы'):x('Estado en este navegador','Status in this browser','Статус в этом браузере')}</a><details><summary>${money(t.total)} · ${t.payment==='test'?x('Prueba sin cobro','Test · no charge','Тест без оплаты'):x('Ver pedido','Order details','Состав заказа')}</summary>${t.lines.map(l=>`<p>${l.qty} × ${escape(l.name)} · ${money(l.qty*l.price)}${addOnMarkup(l)}${l.omit?.length?`<strong class="order-omissions">${escape(gt('Sin: {ingredients}',{ingredients:l.omit.map(v=>t.sample?guestDishes.ingredient(v):v).join(', ')}))}</strong>`:''}</p>`).join('')}</details>
  ${t.sample&&t.lines.some(l=>l.omit?.length||l.addOns?.length||l.heat)?`<div class="sample-preps">${t.lines.map(l=>`<p>${l.qty} × ${escape(l.name)} · <b>${l.omit?.length?escape(gt('Sin: {ingredients}',{ingredients:l.omit.map(guestDishes.ingredient).join(', ')})):l.heat||l.addOns?.length?'':x('Normal','Regular','Обычная порция')}</b>${addOnMarkup(l)}</p>`).join('')}</div>`:''}
  ${t.sample&&t.state<3?`<button>${x('Cocina demo','Demo kitchen','Демо-кухня')} · ${acts[t.state]}</button>`:''}
  ${t.state===0?`<div><button type="button" class="cancel-ticket">${x('Cancelar pedido','Cancel order','Отменить заказ')}</button><small class="cancel-help">${x('Solo antes de empezar a cocinar.','Only before cooking starts.','Пока кухня не начала готовить.')}</small></div>`:''}
@@ -294,7 +303,7 @@ function showPickup(t){
  card.querySelector('.receipt-link').onclick=()=>{holder.scrollTop=card.offsetTop};
  if(btn)btn.onclick=async()=>{
   if(t.state>=3){
-   try{localStorage.setItem('fts3:'+ ticketKey(),JSON.stringify(storedTickets().filter(n=>n!==t.request)))}catch{}
+   if(!v3Token())try{localStorage.setItem('fts3:'+ ticketKey(),JSON.stringify(storedTickets().filter(n=>n!==t.request)))}catch{}
    receipts.delete(t.request);card.remove();link.hidden=!holder.children.length;return;
   }
   const cash=t.state===2&&t.payment==='demo';
