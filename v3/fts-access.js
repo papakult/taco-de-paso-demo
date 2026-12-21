@@ -2,6 +2,11 @@
 (()=>{
 'use strict';
 const text={
+ nextStep:['Siguiente','Next','Далее'],
+ stepOne:['Paso 1 de 2','Step 1 of 2','Шаг 1 из 2'],
+ stepTwo:['Paso 2 de 2','Step 2 of 2','Шаг 2 из 2'],
+ finishJoin:['Crear cuenta y entrar','Create account and sign in','Создать и войти'],
+
  guest:['Invitado','Guest','Гость'],
  owner:['Mi negocio','My business','Владелец'],
  staff:['Mi turno','My shift','Моя смена'],
@@ -78,6 +83,7 @@ function mount({root,role,lang,intent,onSession,finish,back,exit,initial}){
   if(input&&by(input)){by(input).setAttribute('aria-invalid','true');by(input).focus()}
  };
  const focusTitle=()=>root.querySelector('h1')?.focus({preventScroll:true});
+ let passwordStep=false;
  const action=k=>`<button type="button" class="faPrimary" id="ftsProceed" data-label="${k}">${t(k)}</button>`;
  const message='<p id="ftsError" role="alert"></p>';
  function render(){
@@ -125,7 +131,23 @@ function mount({root,role,lang,intent,onSession,finish,back,exit,initial}){
    };
    by('ftsMode').onclick=()=>switchMode(mode==='login'?'register':'login');
    if(by('ftsForgot'))by('ftsForgot').onclick=()=>switchMode('recover');
-   by('signin').oninput=()=>{if(error)outcome()};
+   const showLength=()=>{
+    if(!register)return;
+    const n=by('pass').value.length;
+    by('ftsPassHint').textContent=t('passHint')+(n<12?' ('+n+'/12)':'');
+   };
+   showLength();by('signin').oninput=()=>{if(error)outcome();showLength()};
+   if(register){
+    const form=by('signin'),marker=document.createElement('div');
+    marker.className='ftsStage';marker.setAttribute('role','status');form.prepend(marker);
+    root.querySelector('.faIntro')?.remove();
+    form.dataset.signup=passwordStep?'2':'1';
+    marker.textContent=t(passwordStep?'stepTwo':'stepOne');
+    by('ftsProceed').dataset.label=passwordStep?'finishJoin':'nextStep';
+    by('nickname').enterKeyHint=passwordStep?'done':'next';
+    by('pass').enterKeyHint='done';
+    if(!passwordStep)by('pass').removeAttribute('required');
+   }
    by('signin').onsubmit=submit;
    if(!reset)window.ftsIdentity?.({
     after:by('signin'),base:(location.hostname==='papakult.github.io'?'https://fts-compact-v3.trenershelest.workers.dev':'')+'/api/chat',lang,isBusy:()=>busy,
@@ -156,7 +178,7 @@ function mount({root,role,lang,intent,onSession,finish,back,exit,initial}){
  }
  function switchMode(next){
   if(busy)return;
-  mode=next;error=field='';by('pass').value='';
+  passwordStep=false;mode=next;error=field='';by('pass').value='';
   const here=new URL(location.href);here.searchParams.set('intent',mode);
   if(mode!=='register')here.searchParams.delete('truck');
   history.replaceState(null,'',here);render();focusTitle();
@@ -181,6 +203,9 @@ function mount({root,role,lang,intent,onSession,finish,back,exit,initial}){
   const nick=by('nickname').value.trim().replace(/^@/,'').toLowerCase(),password=by('pass').value;
   const recovery=by('accessCode')?.value.trim().toLowerCase();
   if(!/^[a-z0-9_]{3,24}$/.test(nick))return outcome('nickHint','nickname');
+  if(mode==='register'&&!passwordStep){
+   passwordStep=true;outcome();render();by('pass').focus();return;
+  }
   if(mode==='recover'&&!/^[a-f0-9]{48}$/.test(recovery))return outcome('keyHint','accessCode');
   if(password.length<12||password.length>128)return outcome('passHint','pass');
   try{sessionStorage.setItem('fts3:'+ 'fts-check','1');sessionStorage.removeItem('fts3:'+ 'fts-check')}catch{return outcome('storage')}

@@ -15,3 +15,15 @@ dialog.ftsBind input{box-sizing:border-box;width:100%;min-width:0;background:whi
 dialog.ftsBind button[type=submit]{background:#195338;color:white;border:0;font-weight:650}
 dialog.ftsBind .exit{border:0;background:none;color:#404d45}
 dialog.ftsBind [role=alert]{color:#a12236;font-weight:600}
+
+/* One screen, two actions. The identifier stays editable on the password step. */
+:is(#signin,#auth) .ftsStage{display:flex;align-items:center;gap:12px;letter-spacing:normal;font:650 14px/1.35 system-ui,sans-serif;color:inherit;margin:2px 0 14px;text-align:left;white-space:nowrap;grid-column:1/-1}
+:is(#signin,#auth) .ftsStage::after{content:"";flex:1;height:5px;border-radius:6px;background:linear-gradient(to right,currentColor 0 48%,transparent 48% 52%,color-mix(in srgb,currentColor 16%,transparent) 52%)}
+:is(#signin,#auth)[data-signup="2"] .ftsStage::after{background:linear-gradient(to right,currentColor 0 48%,transparent 48% 52%,currentColor 52%)}
+#signin[data-signup="1"] :is(.faPwd,label[for=pass],#ftsPassHint),#auth[data-signup="1"] label:has(input[name=password]),dialog.ftsBind form label[hidden]{display:none!important}
+#signin #ftsChatChoice summary{cursor:pointer;line-height:1.35;min-height:32px;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+#signin #ftsChatChoice[open] input{margin-top:5px}
+#auth input,#signin input,dialog.ftsBind form input{font-size:16px}
+#auth .ftsStage{margin-bottom:0}
+#signin #ftsNickHint,#signin #ftsPassHint,#auth label small{text-wrap:balance}
+#auth[data-signup] .primary[type=submit]{width:100%;min-height:48px;line-height:1.3}

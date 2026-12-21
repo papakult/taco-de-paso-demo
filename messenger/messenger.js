@@ -146,15 +146,16 @@ function render(){
  app.innerHTML=`<div class="shell theme-${theme}">${head()}${recovery?`<section class="recovery"><h2>${tr('recovery')}</h2><p>${tr('recoveryHelp')}</p><code>${esc(recovery)}</code><p><button class="primary" data-action="saved">${tr('saved')}</button></p></section>`:!user?(desk?'<p class="place-auth"><a href="'+backToStudio()+'">'+esc(({ru:'Войти через кабинет владельца',es:'Entrar desde mi negocio',en:'Sign in through your dashboard'})[lang])+'</a></p>':loginView()):`<div class="app-layout">${sidebar()}<main class="content">${roomLoading?`<p role="status">${tr('loading')}</p>`:active?threadView():tab==='chats'?chatsView():tab==='visits'?visitsView():tab==='badges'?badgesView():friendsView()}</main></div>`}${sheetHtml()}<p id="connection-status" class="connection-status" role="status" ${connectionLost?'':'hidden'}>${tr('connectionLost')}</p></div>`;
  const auth=app.querySelector('#auth');
  if(auth){
-  if(mode!=='recover'&&(!ownerView||desk))window.ftsIdentity?.({
-   after:auth,base:API,lang,isBusy:()=>busy,onLogin:signIn
-  });
   auth.dataset.mode=mode;
   if(oldAuth?.dataset.mode===mode){
+   if(oldAuth.dataset.signup==='2')auth.dataset.signup='2';
    for(const input of oldAuth.querySelectorAll('input[name]')){
     auth.elements.namedItem(input.name)?.replaceWith(input);
    }
   }
+  if(mode!=='recover'&&(!ownerView||desk))window.ftsIdentity?.({
+   after:auth,base:API,lang,isBusy:()=>busy,onLogin:signIn
+  });
  }
  if(!ownerView&&auth&&mode==='login')window.ftsPhoneAccess?.({
   after:auth,lang,onLogin:async result=>{
