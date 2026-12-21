@@ -127,6 +127,10 @@ function mount({root,role,lang,intent,onSession,finish,back,exit,initial}){
    if(by('ftsForgot'))by('ftsForgot').onclick=()=>switchMode('recover');
    by('signin').oninput=()=>{if(error)outcome()};
    by('signin').onsubmit=submit;
+   if(!reset)window.ftsIdentity?.({
+    after:by('signin'),base:(location.hostname==='papakult.github.io'?'https://taco-de-paso-menu-owner.zanystarling6.chatgpt.site':'')+'/api/chat',lang,isBusy:()=>busy,
+    onLogin:async result=>{mode=result.recovery?'register':'login';await accept(result)}
+   });
    if(role==='guest'&&mode==='login')window.ftsPhoneAccess?.({
     after:by('signin'),lang,
     onLogin:async result=>{
@@ -164,6 +168,14 @@ function mount({root,role,lang,intent,onSession,finish,back,exit,initial}){
   catch{code='';step='retry';error='offline';render()}
   finally{setBusy(false)}
  }
+ async function accept(result){
+   if(!result.user||!result.token)throw Error('offline');
+   user=result.user;code=result.recovery||'';
+   sessionStorage.setItem(tokenKey,result.token);
+   onSession(result.token,mode);by('pass').value='';
+   if(code){step='backup';render();setBusy(false);focusTitle();return}
+   setBusy(false);await complete();
+ }
  async function submit(e){
   e.preventDefault();if(busy)return;
   const nick=by('nickname').value.trim().toLowerCase(),password=by('pass').value;
@@ -175,12 +187,7 @@ function mount({root,role,lang,intent,onSession,finish,back,exit,initial}){
   setBusy(true);outcome();
   try{
    const result=await request('/'+mode,{nick,password,...(mode==='recover'?{recovery}:{})});
-   if(!result.user||!result.token)throw Error('offline');
-   user=result.user;code=result.recovery||'';
-   sessionStorage.setItem(tokenKey,result.token);
-   onSession(result.token,mode);by('pass').value='';
-   if(code){step='backup';render();setBusy(false);focusTitle();return}
-   setBusy(false);await complete();
+   await accept(result);
   }catch(err){
    const key=err.message;
    setBusy(false);

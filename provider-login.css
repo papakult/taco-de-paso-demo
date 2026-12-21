@@ -1,0 +1,17 @@
+.ftsProviders{width:100%;margin:12px auto;display:grid;gap:8px;grid-template-columns:minmax(0,1fr);text-align:center;font:500 15px/1.35 system-ui,sans-serif}
+.ftsProviders>span:empty,.ftsBind small:empty,.ftsBind [role=alert]:empty{display:none}
+:is(#account, .auth-form) .ftsProviders button[data-provider],dialog.ftsBind button{box-sizing:border-box;cursor:pointer;margin:0;width:100%;min-height:48px;height:auto;padding:10px 12px;display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid #747775;border-radius:12px;background:#fff;color:#1f1f1f;line-height:1.28;font:500 16px/1.28 system-ui,sans-serif;letter-spacing:normal;white-space:normal;text-align:center;box-shadow:none}
+:is(#account, .auth-form) .ftsProviders button[data-provider=apple]{background:#000;color:white;border-color:#757575}
+.ftsProviders button svg{flex:none;stroke:none;filter:none;width:20px;height:20px}.ftsProviders [data-provider=apple] path{fill:currentColor}
+.ftsProviders button:focus-visible,dialog.ftsBind :focus-visible{outline:3px solid #9861e4;outline-offset:2px}
+.ftsProviders button:disabled,.ftsBind button:disabled{opacity:.55;cursor:progress}
+dialog.ftsBind{color-scheme:light;box-sizing:border-box;width:min(410px,94vw);max-height:92dvh;border:0;border-radius:20px;padding:clamp(16px,5vw,25px);margin:auto;background:#fffdf7;color:#182c23;font:16px/1.4 system-ui,sans-serif;box-shadow:0 12px 50px #11032f40}
+.ftsBind::backdrop{background:#1b0c39a6}
+dialog.ftsBind form,dialog.ftsBind label{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;text-align:left;width:100%;margin:0;padding:0;border:0;background:transparent;color:inherit}
+dialog.ftsBind label{gap:4px;font-weight:600}
+dialog.ftsBind form strong{font:700 22px/1.18 system-ui,sans-serif}
+dialog.ftsBind p,.ftsBind small{color:#48574e;margin:0;font:400 15px/1.35 system-ui,sans-serif}
+dialog.ftsBind input{box-sizing:border-box;width:100%;min-width:0;background:white;color:#182c23;border:1px solid #71817b;padding:10px;border-radius:9px;font:inherit;font-weight:400;min-height:46px}
+dialog.ftsBind button[type=submit]{background:#195338;color:white;border:0;font-weight:650}
+dialog.ftsBind .exit{border:0;background:none;color:#404d45}
+dialog.ftsBind [role=alert]{color:#a12236;font-weight:600}
