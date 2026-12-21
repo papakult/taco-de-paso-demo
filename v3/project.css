@@ -113,3 +113,22 @@ html:has(#fts-project[open]) {overflow:hidden}
   #fts-project :is(.project-body,.project-copy) {padding:18px 16px}
   #fts-project li {gap:9px}
 }
+
+#fts-project .project-tastings {padding:20px 0 0;margin-top:18px;border-top:1px solid currentColor}
+#fts-project .project-tastings strong {font-size:1.16rem}
+#fts-project .project-tastings p {margin-top:7px;color:var(--story-muted)}
+#fts-project .support-demo {text-align:left;scroll-margin-top:14px;padding-block:0 20px}
+#fts-project .support-demo-label {border-left:4px solid #e8a122;background:var(--story-tint);padding:11px 13px;font-weight:650;margin-bottom:16px}
+#fts-project .support-demo fieldset {border:0;min-width:0;padding:0;margin:18px 0}
+#fts-project .support-demo legend {font-weight:680;padding:0;margin:0 0 9px}
+#fts-project .support-choices {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#fts-project .support-choices label {position:relative;cursor:pointer;margin:0;display:block;font:inherit;color:inherit}
+#fts-project .support-choices input {position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;margin:0}
+#fts-project .support-choices span {display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;height:100%;padding:7px 5px;border:1px solid currentColor;border-radius:12px;box-sizing:border-box;font:700 1rem/1.26 system-ui,sans-serif}
+#fts-project .support-choices input:checked+span {background:var(--story-deep);color:var(--story-gold);box-shadow:inset 0 0 0 2px var(--story-gold)}
+#fts-project .support-choices input:focus-visible+span {outline:3px solid #229bda;outline-offset:2px}
+#fts-project .support-choices:not(.methods) label:last-child {grid-column:1/-1}
+#fts-project .support-custom:not([hidden]) {display:flex;gap:12px;align-items:center;margin-top:10px;font:inherit;color:inherit}
+#fts-project .support-custom input {min-width:0;flex:1;background:var(--story-paper);color:inherit;border:1px solid currentColor;border-radius:9px;font:inherit;padding:12px}
+#fts-project .support-demo output {display:block;text-align:center;padding:11px 5px;border-block:1px dashed currentColor;font-weight:700;overflow-wrap:anywhere}
+@media (max-width:510px){#fts-project .support-choices.methods {grid-template-columns:1fr}}

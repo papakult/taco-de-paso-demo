@@ -4,6 +4,41 @@ function installProjectInfo(host, lang) {
   const x = (es, en, ru) => ({es, en, ru})[lang] || es;
   // Only a reviewed, one-time project payment link may be set here.
   const oneTimeSupportUrl = null;
+  // Review-only route. No credentials, payment activity or personal information.
+  const previewSupport=new URLSearchParams(location.search).get('support')==='preview';
+  function contribution(ways){
+    const panel=document.createElement('section');
+    panel.className='support-demo';
+    const methods=['PayPal','Apple Pay',x('Tarjeta de crédito','Credit card','Банковская карта')];
+    const customLabel=x('Otra cantidad','Other amount','Своя сумма');
+    const choices=(name,labels,defaultIndex)=>labels.map((label,i)=>
+      '<label><input type="radio" name="'+name+'" value="'+i+'" '+(i===defaultIndex?'checked':'')+'><span>'+label+'</span></label>').join('');
+    panel.innerHTML=`
+     <p class="support-demo-label">${x('Vista previa. No se harán cargos.','Preview only. You won’t be charged.','Предпросмотр. Деньги не списываются.')}</p>
+     <h3>${x('Aporte único','One-time support','Разовый взнос')}</h3>
+     <fieldset><legend>${x('Elige el monto en dólares','Choose an amount in USD','Выберите сумму в долларах')}</legend>
+       <div class="support-choices">${choices('fts-sum',['$5','$10','$20',customLabel],2)}</div>
+       <label class="support-custom" hidden>USD <input inputmode="decimal" type="text" aria-label="${customLabel}" placeholder="0.00" autocomplete="off"></label>
+     </fieldset>
+     <fieldset><legend>${x('Forma de pago','Payment method','Способ оплаты')}</legend>
+       <div class="support-choices methods">${choices('fts-method',methods,0)}</div>
+     </fieldset>
+     <output aria-live="polite"></output>`;
+    ways.prepend(panel);
+    const get=s=>panel.querySelector(s),custom=get('.support-custom'),input=get('.support-custom input');
+    const refresh=()=>{
+      const amount=get('[name=fts-sum]:checked').value;
+      const method=methods[get('[name=fts-method]:checked').value];
+      custom.hidden=amount!=='3';
+      const value=custom.hidden?['5','10','20'][amount]:input.value.trim().replace(',','.');
+      const valid=/^\d{1,5}(\.\d{1,2})?$/.test(value)&&Number(value)>0;
+      input.setAttribute('aria-invalid',String(!valid&&!!value));
+      get('output').textContent=valid?'Food Truck Stop · $'+Number(value).toFixed(2)+' · '+method:
+        x('Escribe una cantidad válida, como 12.50','Enter an amount like 12.50','Укажите сумму, например 12,50');
+    };
+    panel.onchange=e=>{refresh();if(e.target.name==='fts-sum'&&!custom.hidden)input.focus()};
+    input.oninput=refresh;refresh();
+  }
   const title = x('El proyecto', 'About us', 'О проекте');
   const close = x('Cerrar', 'Close', 'Закрыть');
   const entry = document.createElement('a');
@@ -79,6 +114,13 @@ function installProjectInfo(host, lang) {
             </div>
             <p class="project-status" role="status"></p>
             <p class="project-note"></p>
+            <section class="project-tastings">
+              <strong>${x('Para repartidores y clientes','For drivers and guests','Курьерам и гостям')}</strong>
+              <p>${x('Comparte el mapa con los negocios de tu ruta. Revisa las invitaciones en el chat de cada lugar. El negocio decide cuántas muestras ofrece y cuándo.',
+                  'Share the map with places on your route. Check each spot’s chat for tasting invites. The business sets the time and number of samples.',
+                  'Расскажите о карте местным кафе. В чате каждой точки можно посмотреть приглашения на дегустации. Условия и количество порций определяет заведение.')}</p>
+              <a data-tastings></a>
+            </section>
           </div>
         </div>
       </div>`;
@@ -90,7 +132,14 @@ function installProjectInfo(host, lang) {
     link.searchParams.set('lang',lang);
     link.hash = 'catalog';
     const note = get('.project-note');
-    if (oneTimeSupportUrl && new URL(oneTimeSupportUrl).protocol === 'https:') {
+    const locationId=new URLSearchParams(location.search).get('listing');
+    const spot=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(locationId||'');
+    const taste=get('[data-tastings]');
+    taste.href=spot?'./messenger/?lang='+encodeURIComponent(lang)+'&listing='+locationId.toLowerCase()+'&channel=tastings':link.href;
+    taste.textContent=spot?x('Ver degustaciones','See tastings','Посмотреть дегустации'):x('Elegir un lugar','Pick a spot','Выбрать заведение');
+    if(previewSupport)contribution(ways);
+    if(previewSupport){note.hidden=true}
+    else if (oneTimeSupportUrl && new URL(oneTimeSupportUrl).protocol === 'https:') {
       const give = document.createElement('a');
       give.href = oneTimeSupportUrl;
       give.target = '_blank';
@@ -141,6 +190,13 @@ function installProjectInfo(host, lang) {
     dialog.querySelector('.project-support').setAttribute('aria-expanded','false');
     dialog.showModal();
     dialog.querySelector('.project-scroll').scrollTop = 0;
+    if(previewSupport){
+      dialog.querySelector('.project-support').click();
+      requestAnimationFrame(()=>{
+        const target=dialog.querySelector('.project-scroll').clientHeight>=690?'.project-support':'.support-demo';
+        dialog.querySelector(target).scrollIntoView({block:'start'});
+      });
+    }
   }
   entry.onclick = event => {
     if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;

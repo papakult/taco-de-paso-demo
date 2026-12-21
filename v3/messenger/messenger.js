@@ -169,6 +169,14 @@ function render(){
  app.querySelector('.profile-intro')?.after(row);serviceAlerts.mountPush(row);
 }if(sheet)document.querySelector('dialog.sheet')?.showModal();
  if(sheet==='profile'&&token&&!user?.owner){const original=token;window.ftsCountry?.mount(app.querySelector('#sheet-title'),{base:API.startsWith('http')?HOST:'',lang,token,current:()=>token===original&&sheet==='profile'})}
+ if(user&&!ownerView&&!recovery&&!sheet&&listing&&placeQuery.get('channel')==='tastings'){
+   const button=app.querySelector('[data-channel="tastings"]');
+   if(button){
+    placeQuery.delete('channel');
+    const clean=new URL(location.href);clean.searchParams.delete('channel');history.replaceState(history.state,'',clean);
+    button.click();
+   }
+ }
  hydrateAvatars();document.documentElement.lang=lang==='es'?'es-US':lang;if(active){const el=document.querySelector('#timeline');if(el)el.scrollTop=el.scrollHeight}}
 async function loadRooms(){rooms=(await api('/rooms')).rooms}
 async function loadVisits(){const d=await api('/visits');visits=d.visits;stats=d.stats;if(user.owner)annual=await api('/summary?year='+(annual?.year||new Date().getFullYear()))}
@@ -198,7 +206,7 @@ app.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b|
  if(b.dataset.mode){
   const next=b.dataset.mode;
   if(!ownerView&&(/\/messenger\/(index\.html)?$/).test(location.pathname)&&['register','recover'].includes(next)){
-   location.assign('../access.html?role=guest&from=chat&intent='+next+'&lang='+lang+placeSuffix);return
+   location.assign('../access.html?role=guest&from=chat&intent='+next+'&lang='+lang+placeSuffix+(placeQuery.get('channel')==='tastings'?'&channel=tastings':''));return
   }
   mode=next;render();return
  }if(b.dataset.tab){roomVersion++;roomLoading=false;tab=b.dataset.tab;active=null;await loadRooms();if(['visits','badges'].includes(tab))await loadVisits();render();return}

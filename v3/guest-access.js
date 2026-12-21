@@ -8,7 +8,7 @@
  const toChat=param.get('from')==='chat';
  const map=()=>'./directory.html?lang='+lang+place;
  const menu=()=>'./?lang='+lang+place;
- const next=()=>toChat?'./messenger/?lang='+lang+place:place?menu():map()+'&welcome=guest';
+ const next=()=>toChat?'./messenger/?lang='+lang+place+(param.get('channel')==='tastings'?'&channel=tastings':''):place?menu():map()+'&welcome=guest';
  const key='naproboo-token';
  let token='',control,avatarOpen=false;
  try{token=sessionStorage.getItem('fts3:'+ key)||''}catch{}
