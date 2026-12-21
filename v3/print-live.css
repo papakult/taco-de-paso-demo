@@ -1,0 +1,111 @@
+@page {size:auto;margin:0}
+body {background:#e2ddd0;color:#172e24;font-family:var(--menu-font)}
+.print-nav {display:flex;flex-wrap:wrap;justify-content:center;align-items:center;text-align:center;gap:1rem;padding:1rem}
+.print-nav a {color:#244a37}
+.print-nav button,.print-nav select {min-height:44px;max-width:100%}
+.print-nav select {font:inherit;background:white;color:#193b2c;padding:.4em;border:1px solid #aaa090;border-radius:.5em}
+#print-main > [role=status],.base-pdf-note {text-align:center;margin:1rem auto;padding-inline:.7rem}
+#print-main > button {display:block;margin:1rem auto;min-height:44px}
+.page {
+  width:min(100%,210mm);min-height:296mm;margin:0 auto 1rem;padding:7mm 9mm;
+  display:flex;flex-direction:column;background:#fffdf8;print-color-adjust:exact;-webkit-print-color-adjust:exact;
+  text-align:center;overflow-wrap:anywhere;--rule:.6pt solid #cdbf9d;
+}
+.print-header {
+  display:grid;grid-template-columns:1fr minmax(0,3fr) 1fr;align-items:center;justify-items:center;gap:2mm;
+  color:#193b2c;font-size:16pt;font-weight:750;line-height:1.1;border-bottom:var(--rule);padding-bottom:2mm;
+}
+.print-header span {grid-column:2;grid-row:1;text-wrap:balance}
+.print-header img {grid-column:1;grid-row:1;width:100%;height:14mm;object-fit:contain}
+.print-header .print-qr {grid-column:3;height:22mm;width:22mm;image-rendering:pixelated}
+.page h1 {margin:2mm 0 0;font-size:19pt;line-height:1.1;letter-spacing:-.02em}
+.print-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 6mm;padding-top:1mm}
+.print-item {
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:5mm 23mm minmax(9mm,auto) 5mm auto;
+  align-content:center;align-items:center;justify-items:center;min-width:0;text-align:center;
+  border-bottom:.5pt solid #d8cdb2;padding:2mm 1mm;break-inside:avoid;
+}
+.print-number {
+  grid-row:1;display:grid;place-items:center;min-width:13mm;min-height:5mm;margin:0;padding:0 .5mm;
+  border-radius:3mm;background:#e7eee3;color:#193b2c;font-size:10pt;font-weight:750;
+  line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.print-number:empty {visibility:hidden}
+.print-photo {grid-row:2;width:100%;height:100%;min-height:0;padding:.8mm}
+.print-photo img {display:block;width:100%;height:100%;object-fit:contain;object-position:center}
+.print-item h2 {grid-row:3;font-size:13pt;line-height:1.1;margin:0;letter-spacing:-.02em;text-wrap:balance}
+.print-price {grid-row:4;color:#913c25;font-size:12pt;line-height:1.1;font-variant-numeric:tabular-nums}
+.print-description {grid-row:5;margin:1mm auto 0;max-width:40ch;color:#334c3d;font-size:9pt;line-height:1.18;text-wrap:balance}
+.print-footer {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:2mm;border-top:var(--rule);margin-top:auto;padding-top:2mm;color:#405849;font-size:8.5pt;line-height:1.15}
+@media print, screen and (min-width:760px){
+  .page.sheet:not(.short-menu) {padding:6mm 7mm}
+  .sheet:not(.short-menu) .print-grid {grid-template-columns:repeat(4,minmax(0,1fr));gap:0 2mm;flex:1;grid-auto-rows:1fr}
+  .sheet:not(.short-menu) .print-item {grid-template-rows:3.5mm 12mm minmax(7mm,auto) 3.6mm;padding:.3mm}
+  .sheet:not(.short-menu) .print-header {font-size:14pt;padding-bottom:1mm}
+  .sheet:not(.short-menu) .print-header img:not(.print-qr) {height:10mm}
+  .sheet:not(.short-menu) h1 {font-size:16pt;margin:1mm 0 0}
+  .sheet:not(.short-menu) .print-number {font-size:8pt;min-height:3.5mm;min-width:11mm}
+  .sheet:not(.short-menu) .print-photo {padding:.35mm}
+  .sheet:not(.short-menu) .print-item h2 {font-size:9pt;line-height:1.06}
+  .sheet:not(.short-menu) .print-price {font-size:9pt}
+  .sheet:not(.short-menu) .print-description {display:none}
+  .short-menu .print-grid {grid-template-columns:1fr;flex:1}
+  .short-menu .print-item {grid-template-rows:5mm 40mm auto 7mm auto;padding:2mm 0;border:0}
+  .short-menu.large .print-item {grid-template-rows:5mm 45mm auto 7mm auto}
+  .short-menu .print-item+.print-item {border-top:var(--rule)}
+  .short-menu .print-item h2 {font-size:16pt}
+  .short-menu .print-price {font-size:14pt}
+  .short-menu .print-description {font-size:11pt;max-width:62ch}
+  .page.large:has(.print-qr) .print-description,.short-menu:has(.print-qr) .print-description {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+}
+@media screen and (max-width:759px){
+  .page {min-height:0;padding:.8rem}
+  .print-header {grid-template-columns:20% minmax(0,1fr) 20%;font-size:1.2rem}
+  .print-header .print-qr {max-width:100%;height:auto}
+  .print-grid {gap:.55rem}
+  .print-item {grid-template-rows:1.25rem 24vw minmax(3.4rem,auto) 1.25rem auto;padding:.6rem .2rem}
+  .print-item h2 {font-size:1rem}
+  .print-description {font-size:.88rem}
+  .print-footer {margin-top:1rem}
+  .short-menu .print-grid,.large .print-grid {grid-template-columns:1fr}
+  .short-menu .print-item,.large .print-item {grid-template-rows:1.25rem min(39vw,12rem) auto 1.65rem auto}
+  .large .print-item {grid-template-rows:1.25rem min(55vw,16rem) auto 1.65rem auto}
+  .short-menu .print-item h2,.large .print-item h2 {font-size:1.2rem}
+}
+@media print {
+  body {background:white}
+  .print-nav {display:none}
+  /* Use the printable area, not A4 dimensions or the phone's viewport.
+     WebKit may resolve vh against the screen, even during printing. */
+  html,body,#print-main,#guest-print-root,
+  html:has(#guest-print-root),body[data-page=menu]:has(#guest-print-root) {height:100%!important}
+  .page {width:100%;min-height:0;height:calc(100% - 2mm);margin:0;break-after:page}
+  .page:last-child {break-after:auto}
+  .sheet:not(.short-menu) .print-grid {min-height:0;grid-auto-rows:minmax(0,1fr)}
+  .sheet:not(.short-menu) .print-item {grid-template-rows:3.5mm minmax(7mm,1fr) minmax(7mm,auto) 3.6mm}
+  .sheet:not(.short-menu) .print-photo {max-height:12mm}
+}
+
+.print-nav [hidden]{display:none!important}
+@media screen and (max-width:540px){
+ .print-nav{gap:.5rem;padding:.65rem}
+ .print-nav select,.print-nav button{font-size:1rem;min-width:0;width:min(100%,22rem)}
+}
+@media print{
+ .page{break-inside:avoid;page-break-inside:avoid}
+ .print-item,.print-photo,.print-item img{break-inside:avoid;page-break-inside:avoid}
+ .page.large:not(.short-menu) .print-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* Print the artwork even if background graphics are disabled in the print dialog. */
+.page.framed{position:relative;overflow:clip}
+.page.framed>img{position:absolute;top:-11mm;width:22mm;height:22mm;pointer-events:none}
+.page.framed>.trim-left{left:-11mm}
+.page.framed>.trim-right{right:-11mm}
+.page.framed .print-header{padding-inline:6mm}
+.page.ink-choice{--paper-ink:color-mix(in srgb,var(--chosen-ink) 43%,#0a1116);--paper-light:color-mix(in srgb,var(--chosen-ink) 13%,white)}
+.page.ink-choice.ink-choice :is(.print-price,h1,.print-footer){color:var(--paper-ink)}
+.page.ink-choice.ink-choice :is(.print-header,.print-number){background:var(--paper-light);color:var(--paper-ink)}
+.page.ink-choice.ink-choice .print-header{border-bottom:1mm solid var(--chosen-ink)}
+.page.ink-choice.ink-choice .print-header:after{display:none}
+.page.ink-choice.ink-choice .print-footer{border-color:var(--chosen-ink)}

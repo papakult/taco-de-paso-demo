@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es-US">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Panel del dueño · El Jefe Tacos</title>
+  <link rel="stylesheet" href="./owner.css?v=dec7-review2">
+  <script defer src="../local-context.js?v=4"></script>
+  <script type="module" src="./owner.js?v=31"></script>
+<link rel="stylesheet" href="../fts-controls.css?v=fts75"></head>
+<body>
+  <header>
+    <div class="bar">
+      <div class="panel-brand">
+        <a class="brand" href="../"><img id="panel-logo" src="../assets/visit/el-jefe-logo.webp" alt=""><span id="panel-brand-name">El Jefe Tacos</span></a>
+        <a class="owner-chat" href="https://fts-compact-v3.trenershelest.workers.dev/messenger.html?mode=owner">Chats</a><a class="owner-chat" href="https://fts-compact-v3.trenershelest.workers.dev/studio/">Mi negocio</a><span id="panel-title">Panel del dueño</span>
+      </div>
+      <div class="language-picker">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <circle cx="12" cy="12" r="9"/>
+          <ellipse cx="12" cy="12" rx="4" ry="9"/>
+          <path d="M3 12h18"/>
+        </svg>
+        <select id="language" aria-label="Idioma">
+          <option lang="en" value="en">English</option>
+          <option lang="es" value="es" selected>Español</option>
+          <option lang="ru" value="ru">Русский</option>
+        </select>
+      </div>
+    </div>
+  </header>
+  <main id="main"><h1>Tu menú</h1><p role="status">Abriendo el panel…</p></main>
+  <div id="paper"></div>
+</body>
+</html>

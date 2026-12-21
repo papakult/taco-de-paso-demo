@@ -1,0 +1,12 @@
+@media screen {
+  .tv-shell .tv-toolbar {flex-wrap:wrap;justify-content:center;align-items:center;gap:.45rem 1rem}
+  .tv-toolbar .view-language,.print-nav .view-language {
+    width:auto;max-width:100%;min-height:44px;background:#fff8e4;color:#123629;
+    padding:.3em .56em;border:1px solid #d5c795;border-radius:.65rem;cursor:pointer;font:600 1rem/1.3 system-ui
+  }
+  @media(max-width:520px) {
+    .tv-shell .tv-toolbar {gap:.3rem .6rem}
+    .tv-toolbar .tv-exit {max-width:54%;text-align:center;line-height:1.2}
+  }
+}
+@media print {.view-language{display:none!important}}

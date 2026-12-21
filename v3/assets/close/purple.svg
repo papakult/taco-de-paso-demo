@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320">
+  <defs>
+    <linearGradient id="petal" x1="0%" x2="100%" y1="0%" y2="0%">
+      <stop stop-color="#7b00d1"/><stop offset=".48" stop-color="#ed14f7"/><stop offset="1" stop-color="#7b00d1"/>
+    </linearGradient>
+    <radialGradient id="rim">
+      <stop offset=".73" stop-color="#fff"/>
+      <stop offset=".76" stop-color="#fff"/>
+      <stop offset=".79" stop-color="#7706b7" stop-opacity=".14"/>
+      <stop offset="1" stop-color="#7706b7" stop-opacity="0"/>
+    </radialGradient>
+    <g id="axis">
+      <path d="M0-142C23-131 38-79 12-47Q6-42 7-51C11-74 17-92 0-111C-17-92-11-74-7-51Q-6-42-12-47C-38-79-23-131 0-142Z"/>
+      <path d="M-16-67Q-24-108 0-134Q24-108 16-67Q20-103 0-125Q-20-103-16-67Z" fill="#6500b4" stroke="none" opacity=".65"/>
+    </g>
+    <g id="bud">
+      <path d="M0-144Q32-115 24-80L15-84Q14-100 0-114Q-14-100-15-84L-24-80Q-32-115 0-144Z"/>
+      <path d="M-11-47C-32-59-22-86 0-86C22-86 32-59 11-47Q5-44 8-53C13-65 8-68 0-71C-8-68-13-65-8-53Q-5-44-11-47Z"/>
+    </g>
+    <g id="dew">
+      <circle cy="-96" r="5.7" stroke-width="1.5"/>
+      <path d="M-4-110C-29-126-18-145-8-139C0-134-11-129-4-110Z"/>
+      <path d="M4-110C29-126 18-145 8-139C0-134 11-129 4-110Z"/>
+    </g>
+  </defs>
+  <g transform="translate(160 160)" fill="url(#petal)" stroke="#7706b7" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+    <circle r="50" cy="1" stroke="none" fill="url(#rim)"/>
+    <use href="#axis" transform="rotate(0)"/>
+    <use href="#axis" transform="rotate(90)"/>
+    <use href="#axis" transform="rotate(180)"/>
+    <use href="#axis" transform="rotate(270)"/>
+    <use href="#bud" transform="rotate(45)"/>
+    <use href="#bud" transform="rotate(135)"/>
+    <use href="#bud" transform="rotate(225)"/>
+    <use href="#bud" transform="rotate(315)"/>
+    <use href="#dew" transform="rotate(22.5)"/>
+    <use href="#dew" transform="rotate(67.5)"/>
+    <use href="#dew" transform="rotate(112.5)"/>
+    <use href="#dew" transform="rotate(157.5)"/>
+    <use href="#dew" transform="rotate(202.5)"/>
+    <use href="#dew" transform="rotate(247.5)"/>
+    <use href="#dew" transform="rotate(292.5)"/>
+    <use href="#dew" transform="rotate(337.5)"/>
+  </g>
+</svg>

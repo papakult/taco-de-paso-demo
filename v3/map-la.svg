@@ -1,0 +1,7 @@
+<svg viewBox="0 0 1000 800" xmlns="http://www.w3.org/2000/svg">
+<defs><pattern id="b" width="56" height="42" patternUnits="userSpaceOnUse" patternTransform="rotate(-27)"><rect width="56" height="42" fill="#e9e5ed" stroke="white" stroke-width="4"/></pattern></defs>
+<rect width="1000" height="800" fill="url(#b)"/>
+<g fill="#b5dac8"><path d="M140 112l66-20 79 168-60 49-46-72Z"/><path d="M533 551l32-52 144 81-28 51Z"/><path d="M400 0H840L732 116 549 133l-64-41Z"/></g>
+<path fill="#8fcee6" d="M176 145q58 63 77 103l-12 21q-47-21-65-124"/>
+<g stroke="#fff" fill="none" stroke-width="10"><path d="M0 95L254 109 447 208 746 367 1000 379M120 0l152 331 68 79 216 390M0 490l316-97 393-66M300 800l450-514M380 800l458-490M500 800l381-423M150 390l703 410M286 320l682 437M0 682l493-216 338-34"/><path stroke="#f1bf70" stroke-width="14" d="M56 800Q430 668 423 468T699 0M0 260Q320 443 536 402T1000 550"/></g>
+<g fill="#635374" font-family="Helvetica,Arial,sans-serif" font-weight="bold" font-size="26" text-anchor="middle"><text x="332" y="144">ECHO PARK</text><text x="450" y="316" font-size="19" transform="rotate(26 450 316)">Sunset Blvd</text><text x="365" y="581" font-size="19" transform="rotate(-62 365 581)">110</text><text x="660" y="706">DOWNTOWN LA</text><text x="698" y="517" font-size="21">Grand Park</text><text x="140" y="422" font-size="19">101</text></g></svg>

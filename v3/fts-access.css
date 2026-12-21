@@ -1,0 +1,89 @@
+/* Account sheet shared by the entry points. Keep touch targets 44px or larger. */
+.ftsGuestPage,body:has(#ftsOwner):has(#account:not([hidden])) {
+ margin:0;background:#f5f2e7;color:#182c23;font:17px/1.4 'Avenir Next',system-ui,sans-serif;
+ min-height:100vh;min-height:100dvh;
+}
+.ftsGuestPage *,#account *{box-sizing:border-box}
+.ftsGuestPage main,main:has(#ftsOwner):has(#account:not([hidden])){
+ max-width:32rem;margin:0 auto;padding:max(8px,env(safe-area-inset-top)) 12px max(24px,env(safe-area-inset-bottom));
+}
+.ftsGuestPage nav,main:has(#ftsOwner):has(#account:not([hidden])) nav {
+ display:flex;align-items:center;justify-content:space-between;max-width:440px;margin:auto;padding:0 0 8px;gap:6px;flex-wrap:wrap
+}
+.ftsGuestPage nav a{font-size:16px;font-weight:700;color:#17573e;text-underline-offset:4px;display:inline-flex;align-items:center;min-height:44px}
+.ftsGuestPage select,main:has(#ftsOwner):has(#account:not([hidden])) nav select{
+ min-height:44px;font:inherit;font-size:16px;font-weight:600;background:#fffaf1;border:1px solid #bdc5b7;border-radius:12px;padding:0 12px;color:#182c23
+}
+main #account:not([hidden]){
+ --leaf:#17573e;--ink:#172e24;--line:#cbd2c2;--cream:#fffaf1;
+ display:block;background:var(--cream);color:var(--ink);border:1px solid var(--line);border-radius:24px;
+ margin:clamp(0px,3vh,32px) auto 0;padding:clamp(16px,4.7vw,28px);width:100%;max-width:440px;
+ box-shadow:0 8px 26px #21390f0b;overflow-wrap:anywhere;box-sizing:border-box
+}
+#account:has(#ftsOwner){--leaf:#883710}
+main #account:before{display:none;content:none}
+#account .faMount{display:grid;min-width:0;gap:0;grid-template-columns:minmax(0,1fr)}
+#account .faBrand{
+ display:flex;align-items:center;gap:10px;font-size:16px;line-height:1.2;font-weight:800;
+ color:var(--leaf);margin:0 0 16px
+}
+#account .faBrand strong{
+ display:inline-flex;align-items:center;justify-content:center;text-align:center;padding:6px 12px;
+ border-radius:8px;letter-spacing:-.05em;transform:rotate(-3deg);background:#ffd263;
+ font:900 20px/1.08 'Avenir Next',system-ui,sans-serif;color:#163527
+}
+#account .faBrand:after{
+ content:'';height:5px;flex:1;background:repeating-linear-gradient(115deg,var(--leaf) 0 8px,transparent 8px 12px);
+ mask-image:linear-gradient(to left,#000,transparent)
+}
+#account .faMount h1{
+ margin:0 0 8px;line-height:1.08;font-size:clamp(26px,7vw,34px);font-weight:820;letter-spacing:-.04em;
+ color:var(--ink);text-align:left;outline:none
+}
+#account .faMount p,#account #signin small{
+ display:block;color:#405849;line-height:1.34;font-size:16px;font-weight:500;
+ margin:0 0 16px;text-align:left
+}
+#account #signin{display:grid;gap:0;grid-template-columns:minmax(0,1fr);margin:0;padding:0;background:none;box-shadow:none;border:0}
+#account #signin label{font-size:16px;display:block;font-weight:700;color:var(--ink);margin:0 0 5px;text-align:left}
+#account #signin small{font-size:14px;margin:5px 0 14px}
+#account #signin small:empty{margin-top:0}
+#account #signin input{
+ display:block;min-width:0;width:100%;font-size:17px;font-family:inherit;color:#172e24;
+ background:white;border:1px solid #8e9f8e;border-radius:12px;min-height:49px;line-height:1.3;
+ padding:10px 12px;margin:0;letter-spacing:normal
+}
+#account #signin input[aria-invalid=true]{border:2px solid #ad2f22}
+#account #signin .faPwd{position:relative;display:block}
+#account #signin #pass{padding-right:52px}
+#account .faMount button,#account .faBack,#account #shiftLogin{
+ font:700 16px/1.25 'Avenir Next',system-ui,sans-serif;cursor:pointer;min-height:46px;
+ white-space:normal;display:flex;align-items:center;justify-content:center;text-align:center;
+ padding:8px 4px;max-width:100%;background:transparent;color:var(--leaf);border:0;
+ margin:0;box-shadow:none;letter-spacing:normal;border-radius:10px;text-underline-offset:3px
+}
+#account #signin #ftsShow{position:absolute;top:50%;right:2px;transform:translateY(-50%);width:46px;min-height:46px}
+#account #ftsProceed,#account #signin #ftsProceed{
+ background:var(--leaf);color:white;border-radius:14px;min-height:52px;font-weight:750;
+ width:100%;font-size:17px;margin:2px 0 4px;padding:10px 12px
+}
+#account #ftsProceed:hover{filter:brightness(.92)}
+#account button:disabled{opacity:.68;cursor:progress}
+#account :is(button,input,a):focus-visible{outline:3px solid #ad5109;outline-offset:2px}
+#account .faMount #ftsError,#account #signin #ftsError{color:#982417;font-size:15px;font-weight:650;margin:0 0 10px}
+#account #ftsError:empty,#account #signin #ftsError:empty,#account #ftsCopyStatus:empty{display:none}
+#account .faBack,#account #shiftLogin{font-size:15px;font-weight:600}
+#account .faBack{border-top:1px solid var(--line);border-radius:0;margin-top:3px;padding-bottom:0}
+#account #shiftLogin{padding-bottom:0;min-height:44px}
+#account:has(.faMount:not([data-step=form])) #shiftLogin{display:none}
+#account .faCode{padding:14px;background:#fff;border:1px solid #9aab96;border-radius:14px;margin:0 0 12px}
+#account #ftsCode{font:650 17px/1.55 ui-monospace,monospace;letter-spacing:.025em;overflow-wrap:anywhere;word-break:break-all;user-select:all;-webkit-user-select:all;display:block}
+#account #ftsNick{font-size:18px;font-weight:800;color:var(--leaf)}
+#account #ftsCopy{border:1px solid var(--leaf);width:100%;margin-top:12px}
+#account #ftsCopyStatus{color:var(--leaf)}
+@media(max-height:740px),(max-width:360px){
+ main #account:not([hidden]){margin-top:0;padding:14px}
+ #account .faBrand{margin-bottom:10px}
+ #account .faMount p{font-size:15px;margin-bottom:12px}
+ #account #signin small{margin-bottom:11px}
+}

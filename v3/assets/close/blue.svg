@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320">
+  <defs>
+    <linearGradient id="petal" x1="0%" x2="100%" y1="0%" y2="0%">
+      <stop stop-color="#0041d6"/><stop offset=".48" stop-color="#079fff"/><stop offset="1" stop-color="#0041d6"/>
+    </linearGradient>
+    <radialGradient id="rim">
+      <stop offset=".73" stop-color="#fff"/>
+      <stop offset=".76" stop-color="#fff"/>
+      <stop offset=".79" stop-color="#0038c5" stop-opacity=".14"/>
+      <stop offset="1" stop-color="#0038c5" stop-opacity="0"/>
+    </radialGradient>
+    <g id="leaf">
+      <path d="M0-141C24-135 35-90 14-55Q3-42 5-57C6-82 14-86 0-111C-14-86-6-82-5-57Q-3-42-14-55C-35-90-24-135 0-141Z"/>
+      <path d="M-12-62C-37-109-13-134 0-138C13-134 37-109 12-62C28-106 10-125 0-131C-10-125-28-106-12-62Z" fill="#12bdfa" opacity=".55" stroke="none"/>
+    </g>
+    <g id="bead">
+      <circle cy="-102" r="3.8" stroke-width="1"/>
+      <path d="M-10-117C-25-118-24-138-11-136C-1-135-1-124-10-117Z"/>
+      <path d="M3-111C6-124 13-134 20-130Q28-122 3-111Z"/>
+    </g>
+  </defs>
+  <g transform="translate(160 160)" fill="url(#petal)" stroke="#0038c5" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+    <circle r="50" cy="1" stroke="none" fill="url(#rim)"/>
+    <use href="#leaf" transform="rotate(0)"/>
+    <use href="#leaf" transform="rotate(45)"/>
+    <use href="#leaf" transform="rotate(90)"/>
+    <use href="#leaf" transform="rotate(135)"/>
+    <use href="#leaf" transform="rotate(180)"/>
+    <use href="#leaf" transform="rotate(225)"/>
+    <use href="#leaf" transform="rotate(270)"/>
+    <use href="#leaf" transform="rotate(315)"/>
+    <use href="#bead" transform="rotate(22.5)"/>
+    <use href="#bead" transform="rotate(67.5)"/>
+    <use href="#bead" transform="rotate(112.5)"/>
+    <use href="#bead" transform="rotate(157.5)"/>
+    <use href="#bead" transform="rotate(202.5)"/>
+    <use href="#bead" transform="rotate(247.5)"/>
+    <use href="#bead" transform="rotate(292.5)"/>
+    <use href="#bead" transform="rotate(337.5)"/>
+  </g>
+</svg>

@@ -1,0 +1,78 @@
+/* The guest account and its messenger keep their own colors and type. */
+.ftsGuestPage .phone-entry,.ftsGuestPage #phonePanel {
+ --ink:#172e24;--line:#cbd2c2;--panel:#fffaf1;--soft:#eef0e2;
+ --muted:#465848;--accent:#17573e;--on-accent:#fff;
+}
+#messenger[hidden],.ftsGuestPage > main[hidden],#phonePanel [hidden],.phone-entry:empty{display:none!important}
+.phone-entry {color:var(--ink);display:grid;gap:8px;min-width:0}
+.auth-form .phone-entry{margin-top:10px}
+.sheet .phone-entry{margin:0 0 16px}
+#auth > .primary{width:100%;min-height:48px}
+.phone-entry strong,.phone-entry span {overflow-wrap:anywhere;line-height:1.35}
+.phone-entry .phone-mask{display:inline-block;white-space:nowrap}
+.phone-entry [role=status],#phoneUnavailable {font:inherit;font-size:15px;text-align:center;color:var(--muted)}
+#account .faMount .phone-entry button,.phone-entry button {
+ display:flex;align-items:center;justify-content:center;gap:10px;min-width:0;
+ width:100%;min-height:48px;padding:10px 14px;border:1.5px solid var(--accent);
+ border-radius:15px;background:transparent;color:var(--accent);box-shadow:none;
+ font:inherit;font-weight:700;font-size:17px;cursor:pointer;
+}
+.phone-entry svg{display:block;width:22px;height:22px;flex-shrink:0}
+#account .faMount .phone-entry button:hover,.phone-entry button:hover {background:var(--soft)}
+#phonePanel{
+ box-sizing:border-box;display:grid;align-items:center;justify-items:center;
+ min-height:100vh;min-height:100dvh;overflow-wrap:anywhere;background:var(--soft);
+ color:var(--ink);font-size:17px;line-height:1.4;
+ padding:max(14px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom));
+}
+#phonePanel *{box-sizing:border-box}
+#phonePanel .phone-card{
+ width:100%;max-width:440px;min-width:0;background:var(--panel);color:var(--ink);
+ border-radius:24px;padding:clamp(16px,4.7vw,28px);border:1px solid var(--line);
+ box-shadow:0 8px 26px #21390f0b;
+}
+#phonePanel header {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+#phonePanel .phone-stamp {
+ display:inline-flex;align-items:center;justify-content:center;transform:rotate(-5deg);
+ border:2px solid currentColor;border-radius:10px;background:var(--accent);color:var(--on-accent,#fff);
+ font-weight:900;letter-spacing:.04em;font-size:17px;min-width:54px;padding:5px 7px;
+}
+#phonePanel h2{color:inherit;margin:0;font:inherit;font-size:clamp(24px,6.8vw,32px);font-weight:800;line-height:1.14;outline:0}
+#phonePanel form{display:block;margin:0}
+#phonePanel p{color:var(--muted);font:inherit;font-size:16px;margin:12px 0}
+#phonePanel label{display:block;font:inherit;font-size:16px;font-weight:700;margin:14px 0 6px}
+#phonePanel strong{color:var(--ink);white-space:nowrap;display:block;margin:2px 0}
+#phonePanel button,#phonePanel a {color:var(--accent);font:inherit;font-weight:700;touch-action:manipulation;text-underline-offset:3px}
+#phonePanel button{background:none;cursor:pointer;border:none;min-height:44px;font-size:16px;padding:6px 0}
+#phonePanel button:disabled{opacity:.68;cursor:default}
+#phonePanel :is(input,button,a):focus-visible,.phone-entry button:focus-visible {outline:3px solid var(--accent);outline-offset:3px}
+#phonePanel #phoneBack{text-align:right;text-decoration:underline}
+#phonePanel input:not([type=checkbox]) {
+ display:block;background:transparent;border:1.5px solid var(--muted);border-radius:12px;
+ font:inherit;font-size:18px;color:var(--ink);width:100%;min-width:0;height:50px;
+ padding:8px 12px;margin:0;
+}
+#phonePanel input::placeholder {color:var(--muted);opacity:.97}
+#phonePanel .phone-number{display:flex;align-items:center;gap:9px}
+#phonePanel .phone-number span{white-space:nowrap;flex-shrink:0;font-size:19px;font-weight:700;color:var(--accent)}
+#phonePanel .phone-consent{display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-weight:500;line-height:1.35;min-height:44px}
+#phonePanel #phoneConsent{
+ display:block;width:22px;height:22px;min-height:0;flex-shrink:0;
+ appearance:auto;accent-color:var(--accent);margin:1px 0 0;padding:0;
+}
+#phonePanel #phonePrivacy{font-size:14px;line-height:1.4;margin:8px 0 0}
+#phonePanel #phoneCode {
+ text-align:center;font-size:26px;font-weight:700;letter-spacing:.28em;
+ font-variant-numeric:tabular-nums;height:56px;padding-left:calc(12px + .28em);
+}
+#phonePanel #phoneError {color:var(--ink);background:var(--soft);border-inline-start:4px solid var(--accent);padding:10px 12px;font-weight:700}
+#phonePanel #phoneError:empty{display:none}
+#phonePanel .phone-submit{
+ background:var(--accent);color:var(--on-accent,#fff);border-radius:15px;font-size:18px;
+ min-height:50px;width:100%;margin-top:16px;padding:10px;
+}
+#phonePanel #phoneActions{display:flex;gap:0 12px;flex-wrap:wrap;justify-content:space-between;margin-top:8px}
+#phonePanel #phoneActions button:not(:disabled){text-decoration:underline}
+@media(min-height:750px){
+ #phonePanel {align-items:start;padding-top:clamp(28px,10vh,120px)}
+}

@@ -1,0 +1,25 @@
+.has-paint{
+ --deep:color-mix(in srgb,var(--paint-accent) 36%,#140f19);
+ --ink-paint:color-mix(in srgb,var(--paint-accent) 40%,#1c1020);
+ --tint:color-mix(in srgb,var(--paint-body) 17%,white);
+ --foil:linear-gradient(90deg,var(--paint-body) 0 42%,var(--paint-awning) 42% 72%,var(--paint-accent) 72% 91%,var(--paint-rim) 91%);
+}
+.public-demo .store.has-paint .store-top,.has-paint.tv-stage :is(.tv-heading,.tv-footer),.store.has-paint .store-footer{background-color:var(--deep);color:white}
+.store.has-paint .store-top,.tv-stage.has-paint .tv-heading,.page.has-paint .print-header{position:relative}
+.tv-stage.has-paint .tv-heading:after,.page.has-paint .print-header:after{content:'';position:absolute;inset:auto 0 0;height:5px;background:var(--foil);pointer-events:none}
+.store.has-paint .store-top{border-bottom:4px solid transparent;border-image:var(--foil) 1}
+.has-paint .tv-section-photo[src*="/kitchens/"],.has-paint .dish-photo[src*="/kitchens/"],.has-paint .print-photo img[src*="/kitchens/"]{clip-path:circle(closest-side)}
+.has-paint .tv-section-photo[src*="/kitchens/"]{width:11.5cqw;justify-self:center;margin-inline:auto}
+.store.has-paint.branded-truck .store-copy{background:var(--deep);color:white}
+.store.has-paint.branded-truck .store-copy :is(h1,.pickup-line,.guest-city,.guest-local-line){color:white}
+.store.has-paint:not(.theme-night) .dish-price,.tv-stage.has-paint:not(.tv-night) :is(.tv-category,.tv-line b){color:var(--ink-paint)}
+.store.has-paint:not(.theme-night) .dish-number,.page.has-paint .print-number{background:var(--tint);color:var(--ink-paint)}
+.store.has-paint .cover-slide:first-child .hero-photo{background-color:var(--tint)}
+.tv-stage.has-paint:not(.tv-night){background:var(--tint);color:var(--ink-paint)}
+.tv-stage.has-paint .tv-heading h1,.tv-stage.has-paint .tv-heading p,.tv-stage.has-paint .tv-menu-title,.tv-stage.has-paint .tv-footer small{color:white}
+.tv-stage.has-paint .tv-line span{overflow-wrap:anywhere}
+.page.has-paint .print-header{border:none;background:var(--tint);color:var(--ink-paint);border-radius:8px 8px 0 0;padding:0 1.5mm 1.5mm}
+.page.has-paint :is(.print-price,h1,.print-footer){color:var(--ink-paint)}
+.page.has-paint .print-qr{background:white}
+.page.has-paint .print-footer{border-color:var(--paint-accent)}
+@media print{.page.has-paint .print-header:after{height:1mm}}

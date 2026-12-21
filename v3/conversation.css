@@ -1,0 +1,10 @@
+dialog.order-talk{margin:auto;padding:18px;border:0;border-radius:20px;background:#fff;color:#2d164c;width:min(94vw,420px);box-sizing:border-box;font:16px/1.35 system-ui}
+dialog.order-talk::backdrop{background:#1b0934b8}
+dialog.order-talk header,dialog.order-talk form:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:8px}
+dialog.order-talk button{background:#5b2aba;color:white;min-height:44px;padding:8px 13px;border-radius:14px;font:bold 15px system-ui;border:none}
+dialog.order-talk section{background:#f4f1fa;padding:14px;margin:12px 0;border-radius:13px;height:min(280px,38dvh);overflow:auto}
+dialog.order-talk p{margin:8px 0;background:white;max-width:84%;width:fit-content;padding:10px;border-radius:12px;overflow-wrap:anywhere;color:#301849}
+dialog.order-talk p.guest{margin-left:auto;background:#502293;color:#fff}
+dialog.order-talk p b{font-size:12px;display:block;opacity:.8}
+dialog.order-talk input:not([type=checkbox]){min-width:0;width:100%;padding:12px;border:1px solid #9687b8;border-radius:12px;font:16px system-ui;color:#281741;background:#fff}
+dialog.order-talk label{font-size:14px}dialog.order-talk form{margin-top:8px}

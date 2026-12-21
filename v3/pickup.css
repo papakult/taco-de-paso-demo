@@ -1,0 +1,53 @@
+.mapLink{background:#143e34;color:white;text-align:center;padding:9px 12px;font:600 15px/1.45 system-ui;overflow-wrap:anywhere}.mapLink a{display:inline-block;color:#ffdb85;text-decoration:underline;padding:5px 10px}.mapLink span{display:inline-block}
+
+#tickets{background:#143e34;overflow:auto;max-height:62svh}
+.ticket{margin:10px auto 16px;padding:16px;width:min(94%,620px);background:#fff9ec;border-radius:18px;color:#163c32;font:16px/1.4 system-ui;overflow-wrap:anywhere}
+.ticket.step-2{background:#cefacb}.ticket strong{display:block;font-size:22px}.ticket p{margin:4px 0}.ticket summary{padding:10px 0;cursor:pointer;font-weight:650}
+.ticket progress{display:block;width:100%;height:14px;accent-color:#0f6643;margin:6px 0}
+.ticket button{background:#164836;color:white;border:0;border-radius:12px;padding:12px 14px;min-height:44px;font:700 16px system-ui;cursor:pointer}.ticket span{display:block;color:#763412}
+#showTickets{position:fixed;z-index:16;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));background:#ffcc63;color:#13382e;box-shadow:0 2px 12px #0002;font:700 14px system-ui;min-height:40px;border-radius:24px;border:1px solid #143e34;padding:9px 14px;max-width:90%}#showTickets[hidden]{display:none}
+#app .fixed-cart #showTickets{position:static;display:block;margin:0 auto 6px;max-width:92vw;transform:none;background:#173f33;color:white;border:1px solid #f4cb80}#app .fixed-cart #showTickets[hidden]{display:none}.ticket .receipt-link{color:#20563e;font-size:14px;display:inline-block;padding:6px 0;text-decoration:underline}#tickets{position:relative}
+.ticket .order-omissions{display:block;overflow-wrap:anywhere}
+.ticket .sample-preps{padding:.35rem .6rem;background:#fff0c7;color:#653014;border-radius:.6rem;overflow-wrap:anywhere}
+.ticket .sample-preps p{color:inherit}
+
+.cash-note{padding:.7rem .8rem;border-radius:.8rem;background:#e2f1df;color:#163c32;font:600 1rem/1.4 system-ui;text-align:center;margin:.6rem 0}
+.ticket .cash-note strong{font-size:1.12rem;font-variant-numeric:tabular-nums}
+.ticket .cash-note b{white-space:nowrap}
+
+.ticket .order-review{margin:12px 0;padding:14px 0;border-block:1px solid #d5c9b9;color:#25332d}
+.ticket .order-review textarea{display:block;width:100%;margin:6px 0 12px;border:1px solid #b2b5ae;font:16px/1.35 system-ui;color:#172c27;background:white;padding:8px;border-radius:10px;box-sizing:border-box}
+.ticket .order-review button:disabled{opacity:.55}
+.ticket .order-stars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:10px 0}
+.ticket .order-stars button{padding:0;background:#e6e3d8;color:#615749;font-size:26px;min-width:0}
+.ticket .order-stars .filled{background:#ffcd63;color:#503005}
+.ticket .order-stars [aria-pressed=true]{box-shadow:inset 0 0 0 2px #623706}
+#app .dish-price .was{display:block;color:inherit;font:700 14px/1.5 system-ui;white-space:nowrap}
+#app .closing-price{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 18px;font:700 18px/1.3 system-ui;text-align:center;padding:15px 10px;background:#ffce57;color:#321642}
+#app .closing-price time{background:#371841;color:#fff;padding:6px 12px;border-radius:25px;font-variant-numeric:tabular-nums}
+#tickets:has(.order-review form){max-height:88svh}
+#tickets .order-review textarea{min-height:60px}
+
+.ticket .cash-note :is(.choose-zelle,.copy-zelle,.copy-amount,.mark-sent){display:block;max-width:100%;margin:12px auto 4px;background:#572688;color:#fff;white-space:normal}
+.ticket .bank-details{background:#f8f2ff;color:#35234b;overflow-wrap:anywhere}
+.ticket .bank-details img{display:block;max-width:100%;margin:12px auto;height:auto}
+.ticket .bank-details div[dir=ltr]{user-select:all;unicode-bidi:isolate}
+
+/* One tap from a ready order to the exact dollar amount. */
+#tickets:has(.bank-details,.choose-zelle,.demo-zelle){max-height:85svh}
+.ticket .cash-note :is(.choose-zelle,.demo-zelle,.copy-amount,.copy-zelle,.mark-sent){
+ display:block;width:100%;margin:10px auto 4px;box-sizing:border-box;min-height:46px;line-height:1.28;
+ background:#572688;color:#fff;white-space:normal;touch-action:manipulation
+}
+.ticket .cash-note :is(.choose-zelle,.bank-details)[hidden],.ticket .bank-details[hidden]{display:none}
+.ticket .cash-note button:disabled{opacity:.6;cursor:progress}
+.ticket .cash-note bdi{white-space:nowrap;font-variant-numeric:tabular-nums}
+.ticket .bank-details .copy-amount bdi{display:block;font-size:1.55rem}
+.ticket .copy-feedback:not(:empty){padding:6px 0;color:#125436;font:650 16px/1.3 system-ui}
+.ticket .copy-feedback bdi,.ticket .bank-account{-webkit-user-select:all;user-select:all;white-space:normal;overflow-wrap:anywhere}
+.ticket .bank-details .bank-how{margin:8px 0;font-weight:500}
+.ticket .bank-details .copy-zelle{background:white;border:1px solid #7746a1;color:#52277c}
+.ticket .bank-details .mark-sent{background:#164836}
+.ticket .bank-details small{display:block;font:500 15px/1.35 system-ui;color:inherit;margin-top:8px}
+.ticket .bank-qr summary{min-height:44px;box-sizing:border-box;color:#52277c}
+.ticket .bank-details p{color:inherit}
