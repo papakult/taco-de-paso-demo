@@ -191,7 +191,7 @@ window.mountCompact=function(c){
    const d=c.dishes[i],b=ui('button','v3heart',glyph('heart'));heart(b,d);a.append(b);
    const p=a.querySelector('.dish-price'),foot=a.querySelector('.dish-foot'),add=foot.querySelector('[data-add]');
    foot.prepend(p);
-   if(add&&!add.disabled)add.textContent='+';
+   if(add&&!add.disabled)add.textContent=cartButtonText();
    const kcal=d.nutrition?.kcal;const meta=[star(d),kcal!=null?Math.round(kcal)+' '+x('kcal','kcal','ккал'):''].filter(Boolean).join(' · ');
    if(meta)foot.before(ui('small','v3meta',escape(meta)));
    const pic=a.querySelector('.dish-picture');
@@ -202,7 +202,7 @@ window.mountCompact=function(c){
  dock.setAttribute('aria-label',x('Navegación','Navigation','Навигация'));app.append(dock);
  dock.firstElementChild.onclick=()=>{toggle(false,false);window.scrollTo({top:0,behavior:'instant'})};
  const panel=ui('dialog','v3sheet','');app.append(panel);
- const open=(title,html)=>{panel.innerHTML='<header><h2>'+title+'</h2><button aria-label="'+gt('Cerrar')+'">×</button></header><section>'+html+'</section>';panel.querySelector('button').onclick=()=>panel.close();if(!panel.open)panel.showModal();panel.scrollTop=0};
+ const open=(title,html)=>{panel.classList.toggle('is-profile',title===me);panel.innerHTML='<header><h2>'+title+'</h2><button aria-label="'+gt('Cerrar')+'">×</button></header><section>'+html+'</section>';panel.querySelector('button').onclick=()=>panel.close();if(!panel.open)panel.showModal();panel.scrollTop=0};
  panel.addEventListener('click',closeOnBackdrop);
  const cart=dock.querySelector('.v3cart');
  let qty=0;
@@ -259,7 +259,7 @@ window.mountCompact=function(c){
   const favs=c.dishes.filter(d=>saved.has(d.id));
   const share=new URL(url(''),location.href);share.searchParams.set('ref',code);
   const inAccount=!!data.nick,groups=guestGroups(),count=groups.reduce((n,g)=>n+g[1].length,0);
-  const connect=inAccount?x('Abrir chats','Open chats','Открыть чаты'):x('Entrar o crear cuenta','Sign in or create account','Войти или создать аккаунт');
+  const connect=inAccount?x('Abrir chats','Open chats','Открыть чаты'):x('Entrar como cliente','Guest sign-in','Вход для гостя');
   const help=inAccount?x('Tus favoritos son privados. En el chat eliges qué compartir.','Favorites are private. Choose what to share in chat.','Избранное видно только вам. В чате можно указать свои предпочтения.'):x('Entra con tu nick del chat para ver tus pedidos y puntos en otro teléfono.','Use your chat login to see orders and points on another phone.','Войдите с ником из чата, чтобы открыть заказы и баллы на другом телефоне.');
   const ask=inAccount&&(data.pending||count);
   const merge=ask?`<aside class="v3import"><b>${x('¿Son tuyos estos datos?','Is this your activity?','Это ваши данные?')}</b>
@@ -268,18 +268,18 @@ window.mountCompact=function(c){
    <button data-skip>${x('Ahora no','Not now','Позже')}</button></aside>`:'';
   open(me,`<div class="v3rank">${mascot}<div><small data-identity>${inAccount?'@'+escape(data.nick):x('Invitado · este dispositivo','Guest · this device','Гость · на этом устройстве')}</small><strong>${titles[tier]} · ${points} ${x('pts','pts','бал.')}</strong><progress value="${points}" max="${tier===0?50:150}"></progress><small>${tier<2?(tier===0?50:150)-points+' '+x('para','to','до уровня')+' '+titles[tier+1]:titles[tier]}</small></div></div>
   <div class="v3member"><button class="v3go" data-chats>${glyph('chat')}${connect}</button>${inAccount?'<button data-logout>'+x('Salir','Sign out','Выйти')+'</button>':''}</div>
+  <a class="v3owner" href="${ownerURL}/studio/?owner=1&intent=login&lang=${lang}">${x('Acceso del dueño','Owner sign-in','Вход владельца')}</a>
   <p class="v3hint">${help}</p>${merge}<div data-issue role="status"></div>
   <div class="v3badges">${badges.map(([v,target,label])=>`<div class="${v>=target?'earned':''}">${glyph('trophy')}<b>${label}</b><small>${Math.min(v,target)}/${target}</small></div>`).join('')}</div>
   <p>${x('10 puntos por cada pedido recogido.','10 points per pickup.','За каждый выданный заказ 10 баллов.')}</p>
   <h3>${x('Favoritos','Favorites','Избранное')} · #${escape(pt.number)}</h3>
-  ${favs.map(d=>`<button class="v3line" data-fav="${escape(d.id)}">${image(d.photo,'')}<b>${escape(d.name)}</b>${money(d.price)}</button>`).join('')||x('Toca el corazón del platillo.','Tap a heart to save a dish.','Нажмите на сердечко у блюда.')}
+  ${favs.map(d=>`<button class="v3line" data-fav="${escape(d.id)}">${image(d.photo,'')}<b>${escape(d.name)}</b><span>${money(d.price)}</span></button>`).join('')||x('Toca el corazón del platillo.','Tap a heart to save a dish.','Нажмите на сердечко у блюда.')}
   <h3>${x('Invita a un amigo','Invite a friend','Пригласить друга')}</h3>
   <p>${x('25 puntos cuando recoja su primer pedido.','25 points after their first pickup.','25 баллов, когда друг заберет первый заказ.')} ${x('Amigos','Friends','Друзей')}: ${friends}</p>
   <button class="v3go" id="invite-link">${x('Copiar enlace','Copy link','Скопировать ссылку')} · ${escape(code)}</button>
   <h3>${x('Mis pedidos','My orders','Мои заказы')}</h3>
   <div data-orders>${orders.map(historyRow).join('')||x('Sin pedidos.','No orders yet.','Заказов пока нет.')}</div>
-  <button class="v3go" data-older ${data.more?'':'hidden'}>${x('Ver pedidos anteriores','Show older orders','Показать предыдущие заказы')}</button>
-  <a class="v3owner" href="${ownerURL}/studio/?owner=1&lang=${lang}">${x('Panel del negocio','Owner dashboard','Кабинет владельца')}</a>`);
+  <button class="v3go" data-older ${data.more?'':'hidden'}>${x('Ver pedidos anteriores','Show older orders','Показать предыдущие заказы')}</button>`);
   const identity=auth,device=key;
   window.ftsCountry?.mount(panel.querySelector('header h2'),{base:ownerURL,lang,token:identity,key:device,current:()=>panel.open&&identity===session()&&(!!identity||device===key)});
   panel.querySelector('[data-chats]').onclick=()=>{

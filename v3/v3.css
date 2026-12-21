@@ -36,8 +36,11 @@ body.compact-v3.menu-night{--bg:#130f21;--tile:#261d38;--fg:#faf7ff;--quiet:#ccc
 .compact-v3 #app .daily-offer.plate-promo .v3cat img{width:100%;display:block}
 .compact-v3 #app .daily-offer.plate-promo .promo-actions{grid-area:2/1;display:flex;align-items:center;gap:6px;z-index:1}
 .compact-v3 #app .daily-offer.plate-promo button{border:0;cursor:pointer;color:#27113f;border-radius:25px;padding:10px 15px;background:#fff;min-height:42px;font:bold 14px/1.1 system-ui}
-.compact-v3 #app .daily-offer.plate-promo .promo-add{display:grid;place-items:center;background:var(--gold);padding:0;font-size:0;width:42px;flex:none}
-.compact-v3 #app .daily-offer.plate-promo .promo-add:after{content:'+';font:bold 26px/1 system-ui}
+.compact-v3 #app .daily-offer.plate-promo .promo-add{background:var(--gold)}
+.compact-v3 #app .daily-offer.plate-promo .promo-actions{grid-column:1/-1;align-self:end}
+.compact-v3 #app .daily-offer.plate-promo .promo-actions button{min-height:44px;padding:8px clamp(10px,3vw,16px);font-size:clamp(12px,3.55vw,15px)}
+@media(max-width:540px){.compact-v3 #app .daily-offer.plate-promo .promo-photo{grid-row:1;width:min(38vw,155px)}}
+
 .compact-v3 #app .store .dish-area{display:flex;flex-direction:column;background:none!important;padding:0 14px 18px!important;max-width:100%;width:100%;margin:0}
 .compact-v3 #app .dish-area>:not(.menu-grid,.category-lane,.v3row,.fts-find){order:4}
 .compact-v3 #app .v3row{gap:10px;margin:17px 0 11px;order:0}
@@ -84,14 +87,14 @@ body.compact-v3.menu-night{--bg:#130f21;--tile:#261d38;--fg:#faf7ff;--quiet:#ccc
 .compact-v3 #app .v3sheet header button{font-size:30px;width:44px;background:var(--bg)}
 .v3rank{gap:13px;background:#401978;color:#fff;padding:14px;border-radius:19px}
 .v3rank img{width:68px}.v3rank>div{flex:1;min-width:0}.v3rank strong,.v3line small,.v3venue small,.cart-pickup small,.v3facts small{display:block}.v3rank progress{width:100%;accent-color:var(--gold)}
-.v3badges{display:grid;grid-template-columns:repeat(4,1fr);margin:15px 0;gap:5px}
+.v3badges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow-wrap:anywhere;margin:15px 0;gap:5px}
 .v3badges div{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:12px;border-radius:13px;background:var(--bg);padding:10px 2px;color:var(--quiet)}
 .v3badges .earned{background:#ffdc66;color:#412907}
 .compact-v3 #app .v3sheet .v3go,.compact-v3 #app .v3ticket button{display:flex;justify-content:center;background:#6632b9;color:white;font:bold 15px/1.3 system-ui;border-radius:18px;padding:12px 15px;gap:8px;border:0}
 .compact-v3 #app .v3sheet .v3line{width:100%;gap:8px;justify-content:space-between;text-align:left;border-bottom:1px solid var(--rim);padding:8px 0;border-radius:0;overflow-wrap:anywhere}
 .v3line img{width:48px;height:48px;object-fit:contain;border-radius:12px;background:white}
 .v3line small{color:var(--quiet)}
-.v3owner{display:block;text-align:center;margin-top:20px!important}
+.v3owner{text-align:center}
 .v3request{margin:16px 0;text-align:left}
 .v3request fieldset{margin:0;border:0;padding:0;display:flex;gap:6px}.v3request legend,.v3request>label{font-weight:bold;font-size:15px;display:block;margin:10px 0}
 .v3request fieldset label{flex:1;cursor:pointer;position:relative}
@@ -141,3 +144,46 @@ body.compact-v3.menu-night{--bg:#130f21;--tile:#261d38;--fg:#faf7ff;--quiet:#ccc
 .v3import [data-skip]{margin-bottom:-10px!important}
 .v3sheet [data-issue]{font-weight:600}
 .v3retry:not([hidden]){display:block;width:100%;padding:12px;font:inherit;background:#f9df92;border-radius:14px;border:0;color:#361d46}
+
+/* Profile follows one axis. Keep the title centered independently of the close button. */
+.compact-v3 #app .v3sheet.is-profile{ text-align:center }
+.v3sheet.is-profile header{display:grid;grid-template-columns:44px minmax(0,1fr) 44px}
+.v3sheet.is-profile header h2{grid-column:2;display:flex;align-items:center;justify-content:center;flex-wrap:wrap}
+.v3sheet.is-profile header>button{grid-column:3}
+.v3sheet.is-profile .v3rank{flex-direction:column;gap:4px;padding:12px 16px}
+.v3sheet.is-profile .v3rank>div{flex:auto;width:100%}
+.v3sheet.is-profile .v3rank img{width:54px;height:54px;object-fit:contain}
+.v3rank strong{font-size:17px}
+.v3sheet.is-profile .v3rank small{display:block;font-size:14px}
+.v3sheet.is-profile .v3rank progress{display:block;width:100%;margin:4px 0}
+.compact-v3 #app .v3sheet.is-profile a.v3owner{display:flex;align-items:center;justify-content:center;box-sizing:border-box;border:1.5px solid #986ed8;border-radius:14px;background:var(--tile);color:var(--fg)!important;font-size:16px;font-weight:700;min-height:46px;margin:8px 0!important;text-decoration:none}
+.compact-v3 #app .v3sheet .v3line[data-fav]{display:grid;grid-template-columns:minmax(58px,19%) minmax(0,1fr) minmax(58px,19%);text-align:center;gap:4px}
+.v3sheet .v3line[data-fav]>span{text-align:right;font-size:14px;font-variant-numeric:tabular-nums}
+.compact-v3 #app .menu-grid .dish .dish-foot{container-type:inline-size;display:flex;flex-wrap:wrap;column-gap:4px;row-gap:6px;align-items:center}
+.compact-v3 #app .menu-grid .dish .dish-foot .dish-price{font-size:clamp(14px,4vw,18px);white-space:nowrap;flex:0 0 auto}
+.compact-v3 #app .menu-grid .dish .dish-foot button{font:700 clamp(12px,3.3vw,15px)/1.15 system-ui;min-height:44px;min-width:0;max-width:100%;padding:5px 7px;flex:1 0 auto;border-radius:14px;letter-spacing:-.25px;white-space:normal}
+.compact-v3 #app .menu-grid .dish .dish-foot button.added{background:#176340}
+.compact-v3 #app .store[data-weekday-art] .v3where>svg:first-child{display:none}
+.compact-v3 #app .store[data-weekday-art] .v3where::before{content:"";display:block;width:clamp(32px,10vw,46px);aspect-ratio:1;flex:none;background:var(--mandala-art) center/contain no-repeat}
+
+
+.compact-v3 #app .v3top .v3where b{white-space:normal;overflow-wrap:anywhere;line-height:1.13}
+@media(max-width:460px){
+ .compact-v3 #app .v3where svg:last-child{width:15px}
+ .compact-v3 #app .v3top .v3where{gap:4px}
+ .v3where b{font-size:15px}
+}
+@media(max-width:375px){
+ .compact-v3 #app .v3where svg:last-child{display:none}
+ .v3where b{font-size:14px}
+}
+
+
+@container (max-width:139px){
+ .compact-v3 #app .menu-grid .dish .dish-foot .dish-price{width:100%;text-align:center}
+}
+@media (max-width:350px){
+ .v3sheet.is-profile .v3badges{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+html[data-fts-trim="plain"] .compact-v3 #app .store[data-weekday-art] .v3where::before{display:none}
+html[data-fts-trim="plain"] .compact-v3 #app .store[data-weekday-art] .v3where>svg:first-child{display:block}

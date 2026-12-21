@@ -373,7 +373,7 @@ function dailyCard(config,poster) {
       <p><span>${escape(choice.name)}</span> ${percent?`<del>${money(saving)}</del>`:''} <b>${money(choice.price)}</b> ${percent?`<small>−${percent}%</small>`:''}</p></div>
       <div class="promo-actions">
         <button class="promo-details" type="button" data-nutrition="${escape(choice.id)}" aria-haspopup="dialog">${gt('Ver detalles')}</button>
-        ${config.point?.previewOnly||draftMode||config.preview||config.syncNotice||config.point&&!config.point.accepting?'':`<button class="promo-add" type="button" data-standard="${escape(choice.id)}" aria-label="${escape(gt('Agregar al carrito: {name}',{name:choice.name}))}">＋ ${gt('Agregar al carrito')}</button>`}
+        ${config.point?.previewOnly||draftMode||config.preview||config.syncNotice||config.point&&!config.point.accepting?'':`<button class="promo-add" type="button" data-standard="${escape(choice.id)}" aria-label="${escape(gt('Agregar al carrito: {name}',{name:choice.name}))}">${cartButtonText()}</button>`}
       </div>
     </section>` : '';
 }
@@ -842,7 +842,7 @@ async function menu() {
       if (button.resetLabel) clearTimeout(button.resetLabel);
       button.resetLabel = setTimeout(() => {
         button.classList.remove('added');
-        button.innerHTML = `${dish.stock===0?gt('Agotado'):'＋ '+gt('Agregar al carrito')}`;
+        button.textContent = dish.stock===0?gt('Agotado'):cartButtonText();
       }, 850);
     }
     if (button.dataset.qty && !busy) {
@@ -953,7 +953,7 @@ async function menu() {
             if(!item)continue;
             clearTimeout(btn.resetLabel);btn.classList.remove('added');
             btn.disabled=item.stock===0;
-            btn.textContent=btn.disabled?gt('Agotado'):(btn.dataset.add?'＋ ':'')+gt('Agregar al carrito');
+            btn.textContent=btn.disabled?gt('Agotado'):btn.dataset.add?cartButtonText():gt('Agregar al carrito');
             btn.setAttribute('aria-label',(btn.disabled?gt('Agotado')+' · '+item.name:gt('Agregar al carrito: {name}',{name:item.name})));
           }
           paintPrices();clearDeal=countdown();
@@ -1016,3 +1016,7 @@ menu().catch(() => {
   retry.onclick=()=>location.reload();
   box.append(message,retry);app.replaceChildren(box);
 });
+
+function cartButtonText(){
+  return '+ '+pickupText('Agregar','Add to cart','В корзину');
+}

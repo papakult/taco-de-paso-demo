@@ -81,7 +81,7 @@ function setupGuestRadio(app) {
       peers.onmessage=({data})=>{
         if(!Number.isFinite(data)||data<=lastStart)return;
         if(requested)stop();
-        ornaments.closeTrack();
+        radioOptions.closeTrack();
       };
     }catch{} // Playback still works if browser storage is restricted.
   }
@@ -92,7 +92,7 @@ function setupGuestRadio(app) {
       peers.postMessage(lastStart);
     }
   }
-  const ornaments=setupRadioOptions(stationName,()=>{stop();watchPlayback()},x,toggleStation,claimPlayback);
+  const radioOptions=setupRadioOptions(stationName,()=>{stop();watchPlayback()},x,toggleStation,claimPlayback);
   let showTimer,hideTimer,streamTimer,speech,volume;
   let buffering=false;
   function setBuffering(value){
@@ -123,7 +123,7 @@ function setupGuestRadio(app) {
   function disarm(){clearTimeout(streamTimer);streamTimer=null}
   function updateLabel(){
     const [name]=currentStream();
-    ornaments.setLive(requested?guestStations[station]:null,name);
+    radioOptions.setLive(requested?guestStations[station]:null,name);
     const own=!station&&!fallback&&!!channel.stream&&(!requested||player.getAttribute('src')===channel.stream);
     join.hidden=!(!station&&requested&&channel.stream&&!own);
     stationName.textContent=(own?x('FTS · En vivo','FTS · Live','FTS · Свой эфир'):name)+(station===0&&fallback?x(' · Música local',' · Local mix',' · Локальный микс'):'');
@@ -176,7 +176,6 @@ function setupGuestRadio(app) {
   function stop(){
     ++generation;requested=false;button.setAttribute('aria-pressed','false');
     status.hidden=mix.hidden=true;
-    ornaments.pause();
     disarm();setBuffering(false);clearSpots();
     player.pause();player.removeAttribute('src');player.load();
     // Keep retry and the next page load on the original station if the
@@ -188,13 +187,13 @@ function setupGuestRadio(app) {
     if(!requested)return;
     // Only try an alternate once. A manual retry starts with the primary stream.
     if(allowBackup&&!fallback&&((station===0&&player.getAttribute('src')!==ftsSong)||genre()?.backup)){
-      fallback=true;clearSpots();ornaments.pause();play();return;
+      fallback=true;clearSpots();play();return;
     }
     stop();status.hidden=false;mix.hidden=!station||!allowBackup||!navigator.onLine;
   }
   async function play(){
     if(!requested)claimPlayback();
-    ornaments.closeTrack();
+    radioOptions.closeTrack();
     status.hidden=mix.hidden=true;const id=++generation;requested=true;
     // Some browsers only populate local voices asynchronously after the first request.
     if(station===0)window.speechSynthesis?.getVoices();
@@ -222,9 +221,9 @@ function setupGuestRadio(app) {
   player.onplaying=()=>{
     if(!requested||player.paused||player.readyState<3)return;
     stationBeforeMix=null;
-    disarm();setBuffering(false);updateLabel();scheduleSpot(6000);ornaments.start();
+    disarm();setBuffering(false);updateLabel();scheduleSpot(6000);
   };
-  player.onwaiting=()=>{if(requested&&player.readyState<3){setBuffering(true);clearSpots();ornaments.pause();watchdog()}};
+  player.onwaiting=()=>{if(requested&&player.readyState<3){setBuffering(true);clearSpots();watchdog()}};
   player.onstalled=()=>{if(player.readyState<3)player.onwaiting()};
   player.onpause=()=>{
     // Ignore events from a previous source and let error/ended handle stream loss.
@@ -244,46 +243,6 @@ function setupGuestRadio(app) {
 }
 
 function setupRadioOptions(stationName,startPreview,x,toggleStation,claimPlayback) {
-  const store=stationName.closest('.store');
-  const header=stationName.closest('.store-top');
-  const enabled=()=>document.documentElement.dataset.ftsTrim!=='plain'&&store.dataset.ornament==='mandala'&&typeof weatherMandalas!=='undefined';
-  const key='fts-radio-mandala-minutes';
-  let minutes=matchMedia('(prefers-reduced-motion: reduce)').matches?0:5;
-  try{
-    const saved=localStorage.getItem('fts3:'+ key);
-    if(['0','5','30'].includes(saved))minutes=Number(saved);
-  }catch{}
-  let playing=false,timer,loading;
-  function rotate(){
-    if(!enabled()||!header.isConnected){pause();return}
-    const sky=store.dataset.ornamentWeather;
-    const group=weatherMandalas[sky];
-    const current=getComputedStyle(header).getPropertyValue('--mandala-art');
-    const choices=(group?.length>1?group:Object.values(weatherMandalas).flat())
-      .filter(id=>!current.includes('mandala-'+id+'.webp'));
-    if(!choices.length)return;
-    const id=choices[Math.floor(Math.random()*choices.length)];
-    const image=loading=new Image();
-    image.onload=()=>{
-      if(image===loading&&enabled()&&sky===store.dataset.ornamentWeather){
-        setBandTone(header,id);
-        header.style.setProperty('--mandala-art','url("./assets/header/mandala-'+id+'.webp")');
-      }
-    };
-    image.src='./assets/header/mandala-'+id+'.webp';
-  }
-  function pause(){
-    playing=false;
-    clearInterval(timer);timer=null;loading=null;
-    // Let the header inherit the owner's weather art again.
-    header.style.removeProperty('--mandala-art');
-    header.style.removeProperty('--band-tone');
-    header.style.removeProperty('--band-thread');
-  }
-  function start(){
-    playing=true;
-    if(minutes&&enabled()&&!timer)timer=setInterval(rotate,minutes*60000);
-  }
   const title=x('Opciones de radio','Radio options','Настройки радио');
   const trigger=document.createElement('button');
   trigger.className='radio-options-trigger';trigger.type='button';
@@ -311,13 +270,7 @@ function setupRadioOptions(stationName,startPreview,x,toggleStation,claimPlaybac
         <button type="button" data-track="${index}" aria-expanded="false" aria-label="${track} · ${label} · Tuneria">
           <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M8 14V5l9-2v9"/><circle cx="5" cy="14" r="3"/><circle cx="14" cy="12" r="3"/></svg>${track}
         </button>
-      </div>`).join('')}</div>
-    <fieldset>
-      <legend>${x('Cambiar mandalas mientras suena la radio','Shuffle mandalas while the radio plays','Менять узоры в шапке, пока играет радио')}</legend>
-      <div>${[[5,x('5 min','5 min','5 мин')],[30,x('30 min','30 min','30 мин')],[0,x('No','Off','Выкл.')]].map(([n,label])=>
-        `<label><input type="radio" name="mandalas" value="${n}" ${n===minutes?'checked':''}><span>${label}</span></label>`
-      ).join('')}</div>
-    </fieldset>`;
+      </div>`).join('')}</div>`;
   document.body.append(panel);
   const listen=panel.querySelector('.tuneria-live');
   const presets=new Map([[listen,tuneriaStation]]);
@@ -376,15 +329,7 @@ function setupRadioOptions(stationName,startPreview,x,toggleStation,claimPlaybac
   }
   trigger.onclick=()=>{
     panel.scrollTop=0;
-    panel.querySelector('fieldset').hidden=!enabled();
     panel.showModal();
-  };
-  panel.onchange=event=>{
-    const resume=playing;
-    pause();
-    minutes=Number(event.target.value);
-    try{localStorage.setItem('fts3:'+ key,String(minutes))}catch{}
-    if(resume)start();
   };
   panel.addEventListener('click',event=>{
     if(event.target===panel){
@@ -392,7 +337,7 @@ function setupRadioOptions(stationName,startPreview,x,toggleStation,claimPlaybac
       if(event.clientX<left||event.clientX>right||event.clientY<top||event.clientY>bottom)panel.close();
     }
   });
-  return {start,pause,closeTrack,setLive};
+  return {closeTrack,setLive};
 }
 
 // Keep the guest menu document and its audio alive while showing related pages.
@@ -466,7 +411,7 @@ function setupGuestViews(app) {
       document.head.append(css);
     }
     const target = new URL(source,location.href);
-    if(next==='chat')target.searchParams.set('v','v3account1');
+    if(next==='chat')target.searchParams.set('v','v3week21a');
     frame.src = target.href;
     panel.setAttribute('aria-label',name);
     panel.append(frame);

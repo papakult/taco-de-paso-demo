@@ -87,3 +87,11 @@ main #account:before{display:none;content:none}
  #account .faMount p{font-size:15px;margin-bottom:12px}
  #account #signin small{margin-bottom:11px}
 }
+
+#account .faMount{text-align:center}
+#account .faBrand{justify-content:center}
+#account .faBrand:after{display:none}
+#account .faMount input{text-align:start}
+#account .faMount .faIntro{margin-inline:auto;text-wrap:balance}
+
+#account .faMount h1,#account .faMount p,#account #signin small,#account #signin label{text-align:center}

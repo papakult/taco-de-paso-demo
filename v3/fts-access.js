@@ -166,7 +166,7 @@ function mount({root,role,lang,intent,onSession,finish,back,exit,initial}){
  }
  async function submit(e){
   e.preventDefault();if(busy)return;
-  const nick=by('nickname').value.trim().toLowerCase(),password=by('pass').value;
+  const nick=by('nickname').value.trim().replace(/^@/,'').toLowerCase(),password=by('pass').value;
   const recovery=by('accessCode')?.value.trim().toLowerCase();
   if(!/^[a-z0-9_]{3,24}$/.test(nick))return outcome('nickHint','nickname');
   if(mode==='recover'&&!/^[a-f0-9]{48}$/.test(recovery))return outcome('keyHint','accessCode');
