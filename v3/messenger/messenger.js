@@ -164,7 +164,9 @@ function render(){
  placeInbox();showClub();mountKarma();if(sheet==='profile'&&window.top===window){
  const row=document.createElement('div');row.className='alert-options';
  app.querySelector('.profile-intro')?.after(row);serviceAlerts.mountPush(row);
-}if(sheet)document.querySelector('dialog.sheet')?.showModal();hydrateAvatars();document.documentElement.lang=lang==='es'?'es-US':lang;if(active){const el=document.querySelector('#timeline');if(el)el.scrollTop=el.scrollHeight}}
+}if(sheet)document.querySelector('dialog.sheet')?.showModal();
+ if(sheet==='profile'&&token&&!user?.owner){const original=token;window.ftsCountry?.mount(app.querySelector('#sheet-title'),{base:API.startsWith('http')?HOST:'',lang,token,current:()=>token===original&&sheet==='profile'})}
+ hydrateAvatars();document.documentElement.lang=lang==='es'?'es-US':lang;if(active){const el=document.querySelector('#timeline');if(el)el.scrollTop=el.scrollHeight}}
 async function loadRooms(){rooms=(await api('/rooms')).rooms}
 async function loadVisits(){const d=await api('/visits');visits=d.visits;stats=d.stats;if(user.owner)annual=await api('/summary?year='+(annual?.year||new Date().getFullYear()))}
 async function openRoom(id){
@@ -291,7 +293,7 @@ function guestStatusHtml(r){const count=r.guest_visits||0,away=r.guest_last_visi
 function summaryHtml(){if(!annual)return '';return `<section class="annual-summary"><h3>${tr('annualReport')}</h3><form id="summary"><label>${tr('year')}<input name="year" type="number" min="2020" max="2100" value="${annual.year}" required></label><button class="secondary">${tr('refresh')}</button></form><p class="muted">${tr('reportHelp')}</p><dl>${[['sentInvites','sent'],['pickups','pickups'],['uniqueGuests','guests'],['returnVisits','repeat_visits'],['reviewsCount','reviews']].map(([label,key])=>`<div><dt>${tr(label)}</dt><dd>${annual[key]}</dd></div>`).join('')}</dl>${annual.undated?`<p>${tr('undated')}: ${annual.undated}</p>`:''}</section>`}
 app.addEventListener('change',e=>{if(e.target.name==='favorites'){const checked=app.querySelectorAll('[name="favorites"]:checked');if(checked.length>8){e.target.checked=false;notice('preferences')}}});
 
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet){e.preventDefault();sheet='';render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet&&!document.getElementById('countrySheet')){e.preventDefault();sheet='';render()}});
 // Venue channels share the existing signed-in session and private tasting inbox.
 let channelLabels,feedNames;function channelLanguage(){channelLabels=lang==='ru'?['Объявления','Дегустации','Соседи по бизнесу','Ответить','Закрыть','Отправить','Здесь пока нет сообщений','Предыдущие','Написать заведению','В ответ на','Читать','Отмена']:lang==='en'?['News','Tastings','Local businesses','Reply','Close','Send','No posts yet','Earlier posts','Chat with the restaurant','Reply to','Read','Cancel']:['Novedades','Degustaciones','Negocios vecinos','Responder','Cerrar','Enviar','Todavía no hay mensajes','Ver anteriores','Chat con el negocio','Respuesta a','Leer','Cancelar'];
 feedNames={club:clubText('Comentarios','Comments','Обсуждение'),news:channelLabels[0],tastings:channelLabels[1],business:channelLabels[2]}}

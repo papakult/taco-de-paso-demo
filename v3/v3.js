@@ -280,6 +280,8 @@ window.mountCompact=function(c){
   <div data-orders>${orders.map(historyRow).join('')||x('Sin pedidos.','No orders yet.','Заказов пока нет.')}</div>
   <button class="v3go" data-older ${data.more?'':'hidden'}>${x('Ver pedidos anteriores','Show older orders','Показать предыдущие заказы')}</button>
   <a class="v3owner" href="${ownerURL}/studio/?owner=1&lang=${lang}">${x('Panel del negocio','Owner dashboard','Кабинет владельца')}</a>`);
+  const identity=auth,device=key;
+  window.ftsCountry?.mount(panel.querySelector('header h2'),{base:ownerURL,lang,token:identity,key:device,current:()=>panel.open&&identity===session()&&(!!identity||device===key)});
   panel.querySelector('[data-chats]').onclick=()=>{
    panel.close();returnProfile=true;
    const link=el('.guest-chat-link');link.dataset.backProfile='1';link.click();delete link.dataset.backProfile;
