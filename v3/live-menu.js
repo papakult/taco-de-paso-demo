@@ -53,7 +53,7 @@ function menuIdentity(target,doc){
 async function sharedButtons(id){
  try{
   const r=await fetch('https://taco-de-paso-menu-owner.zanystarling6.chatgpt.site/api/menu/contacts?listing='+encodeURIComponent(id),
-   {credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(4500)});
+   {credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(22000)});
   if(!r.ok)return {};
   const data=await r.json();
   return data.listing===id&&data.contacts||{};
@@ -61,17 +61,26 @@ async function sharedButtons(id){
 }
 async function readLiveMenu(){
  const sharedId=pointId??'00000000-0000-4000-8000-000000000007';
- const buttons=!draftMode&&/^00000000-0000-4000-8000-0000000000(07|12)$/.test(sharedId)?sharedButtons(sharedId):null;
+ const buttons=!draftMode&&!/\/(tv|print-live)\.html$/.test(location.pathname)&&/^00000000-0000-4000-8000-0000000000(07|12)$/.test(sharedId)?sharedButtons(sharedId):null;
  if(pointId!==null||draftMode){
   const doc=draftMode?await loadDraft():await fetchPublished();
   async function fetchPublished(){
   if(!/^[a-f0-9-]{36}$/.test(pointId))throw Error('Invalid listing');
-  // A cold mobile TLS handshake can consume 9 seconds. Allow the full response, bounded below the 30 s TV refresh.
-  const res=await fetch(ownerURL+'/api/menu?listing='+pointId,{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(22000)});
-  if(!res.ok)throw Error('Missing menu');
-  const doc=await res.json();
-  if(doc.listing!==pointId||!Array.isArray(doc.dishes)||!doc.dishes.length)throw Error('Missing menu');
-  if(doc.contactSource==="shared"&&buttons)doc.contacts=await buttons;
+  const opening=window.ftsOpeningMenu;
+  delete window.ftsOpeningMenu;
+  const initial=opening?.id===pointId?await opening.result:null;
+  let doc;
+  if(initial&&performance.now()-initial.at<15000)doc=initial.doc;
+  else{
+   const res=await fetch(ownerURL+'/api/menu?listing='+pointId,{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(22000)});
+   if(!res.ok)throw Error('Missing menu');
+   doc=await res.json();
+  }
+  if(doc?.listing!==pointId||!Array.isArray(doc.dishes)||!doc.dishes.length)throw Error('Missing menu');
+  if(doc.contactSource==="shared"&&buttons){
+   doc.contacts={};
+   doc.contactRequest=buttons;
+  }
   return doc;
   }
   for(const d of doc.dishes)if(d.photo)d.photo=new URL(d.photo,ownerURL+'/studio/').href;

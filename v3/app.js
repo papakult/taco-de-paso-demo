@@ -588,6 +588,20 @@ async function menu() {
   const omissionMarkup=line=>line.omit.length?`<small class="order-omissions">${escape(gt('Sin: {ingredients}',{ingredients:omissionText(line)}))}</small>`:'';
 
   const showContacts=draftMode?null:orderContactPanel(app,config,getLines,omissionText,()=>saveCart(),()=>busy||switchingLanguage);
+  let contactRead=0;
+  function updateContacts(source){
+    const read=++contactRead;
+    const apply=contacts=>{
+      if(read!==contactRead||source.listing!==config.listing||!cart.isConnected)return;
+      if(JSON.stringify(contacts)===JSON.stringify(config.contacts))return;
+      config.contacts=contacts;
+      app.querySelector('#order-handoff')?.close();
+      showContacts?.(cart,!!getLines().length,!!cart.querySelector('.cart-line ~ [role=alert]'));
+    };
+    // Late or out-of-order replies must not reset an open cart or replace newer contact details.
+    if(source.contactRequest)source.contactRequest.then(apply);
+    else apply(source.contacts);
+  }
   function saveCart(view){
     if(draftMode)return;
     try{
@@ -891,6 +905,7 @@ async function menu() {
   render();
   if(draftMode){draftEvent('menu-shown');return}
   if(config.listing){
+    updateContacts(config);
     let checking=false,expired=false;
     const countdown=()=>showClosing(config,()=>{
       expired=true;
@@ -915,11 +930,7 @@ async function menu() {
       try{
         const fresh=await readLiveMenu();
         if(busy)return;
-        if(JSON.stringify(fresh.contacts)!==JSON.stringify(config.contacts)){
-          config.contacts=fresh.contacts;
-          app.querySelector('#order-handoff')?.close();
-          showContacts?.(cart,!!getLines().length,!!cart.querySelector('.cart-line ~ [role=alert]'));
-        }
+        updateContacts(fresh);
         const stockChanged=fresh.dishes.some((d,i)=>d.stock!==config.dishes[i]?.stock);
         const priceChanged=fresh.dishes.some((d,i)=>d.price!==config.dishes[i]?.price);
         const revisionChanged=fresh.revision!==config.revision;
