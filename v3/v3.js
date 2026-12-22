@@ -152,6 +152,11 @@ window.mountCompact=function(c){
  el('#guest-radio-stream')?.addEventListener('pause',()=>radioBtn.classList.remove('live'));
  const promo=el('#fts-promo');if(promo&&promo.parentElement===store)el('.dish-area').after(promo);
  const finder=el('.fts-find'),field=el('#dish-find');
+ const rowSwitch=el('#list-mode');
+ if(rowSwitch && bar){
+   bar.append(rowSwitch);
+   rowSwitch.addEventListener('click',()=>{toggle(false,false);el('.dish-area').scrollIntoView({block:'start',behavior:'instant'})});
+ }
  const mainTitle=ui('div','v3row',`<h1>${menu} <small>${c.dishes.length}</small></h1><span>${glyph('clock')}${wait}</span>`);
  const search=ui('label','v3search',glyph('search'));search.htmlFor=field.id;
  field.placeholder=x('Busca un platillo','Find a dish','Найти блюдо');

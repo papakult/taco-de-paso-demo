@@ -187,3 +187,16 @@ body.compact-v3.menu-night{--bg:#130f21;--tile:#261d38;--fg:#faf7ff;--quiet:#ccc
 }
 html[data-fts-trim="plain"] .compact-v3 #app .store[data-weekday-art] .v3where::before{display:none}
 html[data-fts-trim="plain"] .compact-v3 #app .store[data-weekday-art] .v3where>svg:first-child{display:block}
+/* fts-sabor22 */
+.compact-v3 #app #v3tools #list-mode{background:#faf5ff;color:#4a2087;min-height:44px;border:1px solid #d7bdec;border-radius:14px;font-size:1rem;padding:8px 14px}
+.compact-v3 #app #v3tools #list-mode[aria-pressed=true]{background:#66259e;color:white}
+.compact-v3 #app .dish-area .menu-grid.quick-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));gap:10px}
+.compact-v3 #app .dish-area .menu-grid.quick-list .dish:not([hidden]){display:grid;grid-template-columns:minmax(74px,31%) minmax(0,1fr);grid-template-rows:auto;align-items:center;padding:0;gap:0}
+.compact-v3 #app .dish-area .menu-grid.quick-list .dish .dish-picture{grid-area:1/1;aspect-ratio:1;width:100%;margin:0;align-self:center}
+.compact-v3 #app .dish-area .menu-grid.quick-list .dish .dish-photo{max-height:none}
+.compact-v3 #app .dish-area .menu-grid.quick-list .dish .dish-content{grid-area:1/2;display:flex;min-height:145px;justify-content:center;padding:12px 12px 12px 4px;gap:3px}
+.compact-v3 #app .dish-area .menu-grid.quick-list .dish h3{padding-inline:clamp(12px,5vw,26px);text-wrap:balance}
+.compact-v3 #app .dish-area .menu-grid.quick-list .dish .v3meta{margin:0}
+.compact-v3 #app .dish-area .menu-grid.quick-list .dish .dish-foot{width:100%;max-width:15rem;align-self:center;margin-top:0;display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
+.compact-v3 #app .dish-area .menu-grid.quick-list .dish .dish-foot .dish-price{width:100%;text-align:center}
+.compact-v3 #app .dish-area .menu-grid.quick-list .dish .dish-price del{display:inline-block;margin-inline-end:.3rem}

@@ -132,3 +132,14 @@ html:has(#fts-project[open]) {overflow:hidden}
 #fts-project .support-custom input {min-width:0;flex:1;background:var(--story-paper);color:inherit;border:1px solid currentColor;border-radius:9px;font:inherit;padding:12px}
 #fts-project .support-demo output {display:block;text-align:center;padding:11px 5px;border-block:1px dashed currentColor;font-weight:700;overflow-wrap:anywhere}
 @media (max-width:510px){#fts-project .support-choices.methods {grid-template-columns:1fr}}
+/* fts-sabor22 */
+#fts-project .project-ideas{display:grid;gap:6px;margin:1.35rem 0 1.15rem;padding:1rem;border:1px solid #a77cce77;border-radius:17px;color:inherit;background:#ae85e512;grid-template-columns:minmax(0,1fr)}
+#fts-project .project-ideas :is(h3,p){margin:0 0 6px;text-align:start}
+#fts-project .project-ideas label{font-weight:700;font-size:1rem;text-align:start}
+#fts-project .project-ideas textarea{font-family:inherit;font-size:16px;line-height:1.35;display:block;box-sizing:border-box;width:100%;padding:.6rem .7rem;color:#28153c;background:#fffcf6;border:1px solid #936bad;border-radius:10px;resize:vertical;scroll-margin:65px;min-height:70px}
+#fts-project .project-ideas textarea:focus-visible{outline:3px solid #a45add;outline-offset:1px}
+#fts-project .project-ideas small{font-size:.875rem;text-align:end;font-variant-numeric:tabular-nums}
+#fts-project .ideas-send{color:white;background:#672c96;border:0;border-radius:12px;min-height:46px;width:100%;padding:10px 6px;font-size:1rem;font-weight:700}
+#fts-project .ideas-send:disabled{opacity:.67}
+#fts-project .ideas-status{font-size:1rem;font-weight:600;text-align:center}
+#fts-project .ideas-status[data-error=true]{background:#ffebdb;color:#8b2518;padding:.6rem;border-radius:8px}

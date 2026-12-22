@@ -65,6 +65,16 @@ function installProjectInfo(host, lang) {
         <div class="project-body">
           <h3>${x('Nuestras metas', 'Our goals', 'Наши цели')}</h3>
           <ul>${goals.map(([icon,name,copy])=>`<li>${icon}<div><strong>${name}</strong><p>${copy}</p></div></li>`).join('')}</ul>
+          <form class="project-ideas" aria-labelledby="ideas-title">
+            <h3 id="ideas-title">${x('Cuéntanos tu idea','Share an idea','Обратная связь')}</h3>
+            <p id="ideas-help">${x('Con una respuesta basta. No incluyas datos personales.','One answer is enough. Leave out personal details.','Можно ответить на один вопрос. Не пишите личные данные.')}</p>
+            <label for="suggest-change">${x('¿Qué mejorarías?','What could we improve?','Что улучшить?')}</label>
+            <textarea id="suggest-change" maxlength="500" rows="2" aria-describedby="ideas-help"></textarea><small>0 / 500</small>
+            <label for="suggest-remove">${x('¿Qué quitarías?','What would you remove?','Что убрать?')}</label>
+            <textarea id="suggest-remove" maxlength="500" rows="2" aria-describedby="ideas-help"></textarea><small>0 / 500</small>
+            <button class="ideas-send" type="submit">${x('Enviar al equipo de FTS','Send to the FTS team','Отправить команде FTS')}</button>
+            <div class="ideas-status" role="status" aria-live="polite"></div>
+          </form>
           <button type="button" class="project-support" aria-expanded="false" aria-controls="ways-to-help">
             ${svg('<path d="M12 21 3.8 13A5.8 5.8 0 0 1 12 4.8 5.8 5.8 0 0 1 20.2 13Z"/>')}
             ${x('Apoyar el proyecto','Support the project','Поддержать проект')}
@@ -83,6 +93,44 @@ function installProjectInfo(host, lang) {
         </div>
       </div>`;
     const get = selector => dialog.querySelector(selector);
+    const suggestionId=new URLSearchParams(location.search).get('listing');
+    const validSpot=/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(suggestionId||'');
+    const ideas=get('.project-ideas');
+    const improve=get('#suggest-change'),remove=get('#suggest-remove'),send=get('.ideas-send'),notice=get('.ideas-status');
+    let pending=false,ticket='';
+    const setNotice=(s,error=false)=>{notice.textContent=s;notice.dataset.error=String(error)};
+    ideas.oninput=()=>{
+      if(pending)return;
+      ticket='';setNotice('');
+      for(const field of [improve,remove])field.nextElementSibling.textContent=field.value.length+' / 500';
+    };
+    ideas.onsubmit=async e=>{
+      e.preventDefault();if(pending)return;
+      const values=[improve.value.trim(),remove.value.trim()];
+      if(!/[\p{L}\p{N}]/u.test(values.join(''))){
+       setNotice(x('Escribe una sugerencia en uno de los dos campos.','Enter a suggestion in either box.','Заполните хотя бы одно поле.'),true);improve.focus();return;
+      }
+      pending=true;
+      for(const field of [improve,remove])field.readOnly=true;
+      send.disabled=true;
+      setNotice(x('Enviando…','Sending…','Отправляем…'));
+      const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),14000);
+      try{
+       ticket ||= crypto.randomUUID();
+       const resp=await fetch('https://taco-de-paso-menu-owner.zanystarling6.chatgpt.site/api/project-feedback',{
+        method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',signal:ctrl.signal,referrerPolicy:'no-referrer',
+        body:JSON.stringify({ticket,version:1,listing:validSpot?suggestionId.toLowerCase():null,lang:['ru','en'].includes(lang)?lang:'es',improve:values[0],remove:values[1]})});
+       if(resp.status===429)throw Error('wait');
+       if(!resp.ok||(await resp.json()).ok!==true)throw Error('offline');
+       ideas.reset();ticket='';for(const field of [improve,remove])field.nextElementSibling.textContent='0 / 500';
+       setNotice(x('Gracias. Recibimos tu sugerencia.','Thanks, we got your suggestion.','Спасибо! Предложение получили.'));
+      }catch(err){
+       setNotice(err.message==='wait'?x('Espera unos minutos y vuelve a intentarlo.','Try again in a few minutes.','Попробуйте еще раз через несколько минут.'):x('No se pudo confirmar el envío. Tu texto sigue aquí. Inténtalo de nuevo.','Could not confirm delivery. Your text is still here. Try again.','Не удалось подтвердить отправку. Текст на месте, попробуйте еще раз.'),true);
+      }finally{
+       clearTimeout(timer);send.disabled=pending=false;
+       for(const field of [improve,remove])field.readOnly=false;
+      }
+    };
     get('.project-close').onclick = () => dialog.close();
     const support = get('.project-support'), ways = get('#ways-to-help');
     const status = get('.project-status'), share = get('[data-share]');

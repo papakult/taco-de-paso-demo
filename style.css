@@ -1008,3 +1008,15 @@ dialog.nutrition-panel::backdrop{background:rgba(6,13,16,.91);-webkit-backdrop-f
 #app dialog .quick-language {position:absolute;left:0;top:0}
 #cart .cart-head {min-height:44px;padding-inline:48px}
 #cart .cart-head h2 {overflow-wrap:anywhere}
+/* fts-sabor22 */
+@media screen {
+ #app .store:not(.compact) .menu-grid.quick-list .dish .dish-content{
+  grid-template-columns:minmax(0,1fr);justify-items:stretch;min-width:0;max-width:none;width:100%;justify-self:stretch
+ }
+ #app .menu-grid.quick-list .dish .dish-content .dish-foot{
+  justify-self:center;box-sizing:border-box;width:min(100%,15rem);min-width:0;max-width:none;display:flex;justify-content:center
+ }
+ #app .menu-grid.quick-list .dish .dish-content .dish-foot button[data-add]{
+  min-height:44px;width:100%;max-width:none;min-width:0;box-sizing:border-box;white-space:normal;line-height:1.2;padding:.55rem .4rem
+ }
+}

@@ -132,3 +132,39 @@ svg.club-art{stroke:none;display:block;width:100%;height:auto;max-width:180px;ma
  .auth .story p,.auth .story h1{max-width:100%}
 }
 .auth .auth-form .tabs{justify-content:center;flex-wrap:wrap}
+/* fts-sabor22 */
+#messenger .auth .story.flavor-day{
+ isolation:isolate;position:relative;overflow:hidden;box-sizing:border-box;align-self:center;display:grid;place-items:center;
+ width:100%;min-width:0;max-width:520px;min-height:0;height:auto;margin:0 auto;
+ padding:clamp(24px,6vw,39px) 0 clamp(17px,4vw,30px);
+ border-radius:24px;background:var(--paper);color:var(--salsa);border:1px solid #caa768;
+ box-shadow:inset 0 0 0 5px var(--paper),inset 0 0 0 6px #ce9b4a90;
+}
+#messenger .story.flavor-day:before,#messenger .story.flavor-day:after{
+ content:"";position:absolute;inset:0;opacity:1;z-index:-1;pointer-events:none;
+ width:100%;height:100%;border:0;transform:none;
+ background:var(--tile-art) -18% -28%/31% auto no-repeat,var(--tile-art) 118% -28%/31% auto no-repeat;
+}
+#messenger .story.flavor-day:after{transform:scaleY(-1)}
+#messenger .auth .flavor-day h1{font:850 clamp(23px,6.5vw,37px)/1.02 system-ui,sans-serif;letter-spacing:-.045em;max-width:68%;text-align:center;color:inherit;text-wrap:balance;margin:0 auto}
+#messenger .auth .flavor-day p{max-width:78%;text-wrap:balance;margin:12px auto 0;font:500 clamp(15px,3.4vw,18px)/1.35 system-ui;color:#422e29;text-align:center}
+#messenger .auth .flavor-day .food-collage{width:93%;margin:10px auto 0;inset:auto;position:relative;display:flex;justify-content:center;align-items:center;gap:0;opacity:1;transform:none}
+#messenger .auth .flavor-day .food-collage img{display:block;width:32%;height:auto;aspect-ratio:1;object-fit:contain;flex:none;margin:0;transform:rotate(-9deg);border:0;box-shadow:none;border-radius:0;background:none;filter:drop-shadow(0 4px 3px #44251833)}
+#messenger .auth .flavor-day .food-collage img:nth-child(2){width:40%;margin:0 -4%;transform:translateY(-3%);z-index:1}
+#messenger .auth .flavor-day .food-collage img:last-child{transform:rotate(9deg)}
+#messenger .auth .flavor-day[data-day="3"] .food-collage,#messenger .auth .flavor-day[data-day="5"] .food-collage{flex-direction:row-reverse}
+@media(min-width:760px){#messenger .auth .story.flavor-day{align-self:start;margin-top:28px}}
+@media(max-width:760px){
+ #messenger .topbar .wordmark.ms-brand{flex:1 1 0%;min-width:0;gap:5px;font-size:clamp(15px,4.4vw,20px);letter-spacing:-.6px}
+ #messenger .topbar .wordmark.ms-brand span{min-width:0;line-height:1.1;overflow-wrap:anywhere}
+ #messenger .topbar .wordmark.ms-brand small{white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+ #messenger .topbar .top-actions{flex-shrink:0;gap:3px}
+ #messenger .topbar .top-actions .menu-return{display:inline-flex;justify-content:center;align-items:center;min-width:40px;width:40px;padding:0!important}
+ #messenger .auth .auth-form{min-width:0}
+ #messenger .auth .tabs button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+}
+/* WebKit still measures the transparent localized option under the flag. */
+@supports selector(select:has(option:checked)){
+ #messenger .top-actions select#chat-language{overflow:hidden;text-indent:-300px!important;text-align:left!important}
+ #messenger .top-actions #chat-language option{text-indent:0}
+}
