@@ -66,7 +66,8 @@ async function readLiveMenu(){
   const doc=draftMode?await loadDraft():await fetchPublished();
   async function fetchPublished(){
   if(!/^[a-f0-9-]{36}$/.test(pointId))throw Error('Invalid listing');
-  const res=await fetch(ownerURL+'/api/menu?listing='+pointId,{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(9000)});
+  // A cold mobile TLS handshake can consume 9 seconds. Allow the full response, bounded below the 30 s TV refresh.
+  const res=await fetch(ownerURL+'/api/menu?listing='+pointId,{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(22000)});
   if(!res.ok)throw Error('Missing menu');
   const doc=await res.json();
   if(doc.listing!==pointId||!Array.isArray(doc.dishes)||!doc.dishes.length)throw Error('Missing menu');

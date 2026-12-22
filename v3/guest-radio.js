@@ -412,7 +412,7 @@ function setupGuestViews(app) {
     }
     const target = new URL(source,location.href);
     if(next==='chat')target.searchParams.set('v','turn22k');
-    if(next==='tv')target.searchParams.set('v','bulk22');
+    if(next==='tv'||next==='print')target.searchParams.set('v','bulk22b');
     frame.src = target.href;
     panel.setAttribute('aria-label',name);
     panel.append(frame);
