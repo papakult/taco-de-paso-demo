@@ -337,25 +337,6 @@ function setupCover() {
   }, 6500);
 }
 
-function isSampleJefe(config) {
-  return config.point?.sample && config.listing === '00000000-0000-4000-8000-000000000007';
-}
-function storeContact(phone, catering = !pointId) {
-  if (!phone) return '';
-  const digits = phone.replace(/\D/g, '');
-  const international = digits.length === 10 ? '1' + digits : digits;
-  return `<section class="store-contact" aria-labelledby="phone-orders-title">
-    <div class="contact-actions">
-      <a class="contact-icon" href="tel:+${international}" aria-label="${gt('Llamar')}" title="${gt('Llamar')}">${icon('phone')}</a>
-      <div class="contact-copy">
-        <h2 id="phone-orders-title">${gt('Órdenes por teléfono')}</h2>
-        <p class="order-phone">${escape(international.replace(/^1(\d{3})(\d{3})(\d{4})$/,'$1.$2.$3'))}</p>${!catering?'':'<p>'+gt('Servicio de taquizas')+'</p>'}
-      </div>
-      <a class="contact-icon" href="https://wa.me/${international}" target="_blank" rel="noopener" aria-label="${gt('Escribir por WhatsApp')}" title="${gt('Escribir por WhatsApp')}">${icon('message-circle', 2)}</a>
-    </div>
-  </section>`;
-}
-
 function etaLabel(pt){
   if(!pt?.prep||!pt.accepting)return '';
   return '<small class="prep-time">'+pickupText('Preparación aprox. ','Prep about ','Приготовление около ')+Number(pt.prep)+pickupText(' min',' min',' мин')+'</small>';
@@ -454,7 +435,7 @@ function storefront(config, compact = false) {
     </section>
     ${compact ? '' : `<section class="pickup-panel"><div><h2>${gt('En la ventanilla')}</h2><p>${escape(gt(config.location))}</p><p>${escape(gt(config.hours||''))}</p></div>
       <nav class="pickup-actions" aria-label="${gt('Sitio')}"></nav></section>`}
-    ${compact ? '' : storeContact(config.orderPhone, !pointId || isSampleJefe(config))}
+
     <footer class="store-footer"><div class="footer-location">${config.logo ? image(config.logo,'','tenant-logo') : ''}<div><b>${title}</b><p>${escape(gt(config.location))}</p></div></div><a href="#inicio">${gt('Volver arriba')} ↑</a></footer>
   </article>`;
 }
@@ -609,6 +590,7 @@ async function menu() {
   }).join(', ');
   const omissionMarkup=line=>line.omit.length?`<small class="order-omissions">${escape(gt('Sin: {ingredients}',{ingredients:omissionText(line)}))}</small>`:'';
 
+  const showContacts=draftMode?null:orderContactPanel(app,config,getLines,omissionText,()=>saveCart(),()=>busy||switchingLanguage);
   function saveCart(view){
     if(draftMode)return;
     try{
@@ -748,6 +730,7 @@ async function menu() {
       ${excess.map(d=>`<p role="alert"><b>${escape(d.name)}</b> · ${d.stock?pickupText('Quedan','Left','Осталось')+' '+d.stock:gt('Agotado')}</p>`).join('')}
       <button id="send-order" ${excess.length||config.syncNotice||config.point&&!config.point.accepting ? 'disabled' : ''}>${config.point&&!config.point.accepting?pickupText('Sin pedidos','Orders closed','Прием закрыт'):config.point?.cash?orderButton(config.point,total):gt('Mandar pedido de prueba')}</button>` : `<p>${gt('Agrega algo del menú y aquí aparecerá tu pedido.')}</p>`;
     window.v3Checkout?.(cart,lines.length);
+    showContacts?.(cart,!!lines.length,!!excess.length);
   }
   function change(id, delta, omit=[], addOns=[], heat='') {
     if(busy)return;
@@ -935,6 +918,11 @@ async function menu() {
       try{
         const fresh=await readLiveMenu();
         if(busy)return;
+        if(JSON.stringify(fresh.contacts)!==JSON.stringify(config.contacts)){
+          config.contacts=fresh.contacts;
+          app.querySelector('#order-handoff')?.close();
+          showContacts?.(cart,!!getLines().length,!!cart.querySelector('.cart-line ~ [role=alert]'));
+        }
         const stockChanged=fresh.dishes.some((d,i)=>d.stock!==config.dishes[i]?.stock);
         const priceChanged=fresh.dishes.some((d,i)=>d.price!==config.dishes[i]?.price);
         const revisionChanged=fresh.revision!==config.revision;

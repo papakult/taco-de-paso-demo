@@ -90,6 +90,7 @@ async function readLiveMenu(){
  menu.syncNotice='No pudimos comprobar los precios actuales. Confírmalos en la ventanilla.';
  }
  if(update){
+ menu.contacts=update.contacts??{};
  menu.serverRevision=update.revision;
  menu.revision+=':'+update.revision;
  menu.updated=update.revision!=='initial';

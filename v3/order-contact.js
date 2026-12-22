@@ -1,0 +1,131 @@
+'use strict';
+// A handoff never submits a kitchen ticket or changes checkout state.
+function orderContactPanel(app,config,readLines,omissions,remember,isBusy){
+ const x=pickupText;
+ const label={call:x('Llamar','Call','Позвонить'),sms:'SMS',whatsapp:'WhatsApp'};
+ const icons={
+  call:'<path d="M5 3h3l2 5-2.4 2.4a14 14 0 0 0 6 6L16 14l5 2v3a2 2 0 0 1-2 2C10.5 20.5 3.5 13.5 3 5a2 2 0 0 1 2-2Z"/>',
+  sms:'<path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 3v-3a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M6 9h12M6 13h7"/>',
+  whatsapp:'<path d="M3.5 16.7A9.8 9.8 0 1 1 7.6 21L2 22.4Z"/><path fill="currentColor" stroke="none" d="M8.4 6.6c-.8 0-1.8 1.3-1.8 2.5 0 3.4 5.1 8.4 8.5 8.4 1.5 0 2.8-1.1 2.8-2.4 0-.4-2.8-1.9-3.2-1.8l-1.2 1.4a8.2 8.2 0 0 1-4.2-4.1l1.2-1.3-1.2-2.7Z"/>'
+ };
+ const svg=path=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+path+'</svg>';
+ const apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const end=document.createElement('div');
+ end.className='contact-end';
+ const up=app.querySelector('.store-footer .pickup-top');
+ up.className='contact-up';up.setAttribute('aria-label',gt('Volver arriba'));
+ up.innerHTML=svg('<path d="m5 15 7-7 7 7"/>');
+ up.onclick=e=>{e.preventDefault();window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})};
+ end.append(up);
+ app.querySelector('.fixed-cart').after(end);
+ const preview=document.createElement('dialog');
+ preview.id='order-handoff';preview.setAttribute('aria-labelledby','handoff-title');
+ preview.innerHTML=`<form method="dialog"><h2 id="handoff-title">${x('Revisa tu pedido','Review your order','Проверьте заказ')}</h2>
+  <button aria-label="${gt('Cerrar')}" type="submit">×</button></form>
+  <p>${x('Envía el mensaje en tu app. Espera a que el local confirme tu pedido y la hora de recogida.','Send the message in your app. Wait for the restaurant to confirm your order and pickup time.','Отправьте сообщение в приложении. Дождитесь подтверждения заказа и времени выдачи от заведения.')}</p>
+  <label id="handoff-include" hidden><input type="checkbox"> ${x('Incluir mi nota para la cocina','Include my kitchen note','Добавить комментарий для кухни')}</label>
+  <textarea id="order-text" rows="7" readonly aria-labelledby="handoff-title"></textarea>
+  <div id="handoff-links"></div>
+  <button type="button" id="copy-order">${x('Copiar pedido','Copy order','Скопировать заказ')}</button>
+  <p role="status"></p><p id="handoff-tip"></p>`;
+ app.append(preview);
+ const text=preview.querySelector('textarea'),links=preview.querySelector('#handoff-links'),tip=preview.querySelector('#handoff-tip'),status=preview.querySelector('[role=status]');
+ const noteLabel=preview.querySelector('#handoff-include'),include=noteLabel.querySelector('input');
+ const kitchenNote=()=>app.querySelector('.v3request textarea')?.value.trim().slice(0,180)||'';
+ const channels=()=>Object.keys(label).filter(k=>!config.syncNotice&&/^\+[1-9]\d{7,14}$/.test(config.contacts?.[k]));
+ function href(k,body=''){
+  const phone=config.contacts[k];
+  if(k==='call')return 'tel:'+phone;
+  const url=k==='sms'?'sms:'+phone:'https://wa.me/'+phone.slice(1);
+  if(!body)return url;
+  return url+(k==='sms'?(apple?'&body=':'?body='):'?text=')+encodeURIComponent(body);
+ }
+ function external(k,link){
+  link.rel='noopener noreferrer';
+  if(k==='whatsapp')link.target='_blank';
+  return link;
+ }
+ function message(lines){
+  const rows=[x('Hola, quisiera pedir para recoger en ','Hi, I’d like to order for pickup at ','Хочу заказать с собой в ')+config.name,''];
+  let total=0;
+  for(const line of lines){
+   const subtotal=line.qty*line.price;
+   total+=subtotal;
+   rows.push(line.qty+' × '+line.name+' · '+money(subtotal));
+   if(line.omit?.length)rows.push('  '+gt('Sin: {ingredients}',{ingredients:omissions(line)}));
+   if(line.addOns?.length)rows.push('  + '+line.addOns.join(', '));
+   if(line.heat)rows.push('  '+spiceLabels()[line.heat]);
+  }
+  rows.push('',x('Total','Total','Итого')+' '+money(total)+' USD');
+  const delay=Number(app.querySelector('.v3request input:checked')?.value);
+  if(delay)rows.push(x('Recoger en ','Pickup in ','Забрать через ')+delay+x(' min',' min',' мин'));
+  if(include.checked&&kitchenNote())rows.push(x('Nota','Note','Комментарий')+' · '+kitchenNote());
+  rows.push(x('¿Me confirman el pedido y a qué hora puedo pasar?','Can you confirm my order and pickup time?','Подтвердите заказ и время выдачи, пожалуйста.'));
+  return rows.join('\n');
+ }
+ function open(k){
+  if(isBusy()||!channels().includes(k))return;
+  const lines=readLines();
+  if(!lines.length)return;
+  noteLabel.hidden=!kitchenNote();include.checked=false;
+  include.onchange=()=>paint(k,readLines());
+  paint(k,lines);
+  preview.showModal();preview.scrollTop=0;
+  text.style.height=Math.min(310,text.scrollHeight+4)+'px';
+ }
+ function paint(k,lines){
+  const stored=remember();
+  text.style.height='auto';text.value=message(lines);
+  status.textContent=stored?'':x('Copia el pedido antes de salir.','Copy your order before leaving.','Скопируйте заказ перед выходом.');
+  links.replaceChildren();
+  for(const key of [k,...channels().filter(a=>a!==k&&a!=='call')]){
+   const a=external(key,document.createElement('a'));
+   a.href=href(key,text.value);
+   const long=a.href.length>1800;
+   if(long)a.href=href(key);
+   a.dataset.via=key;
+   a.textContent=(long?x('Abrir sin texto','Open without text','Открыть без текста'):x('Abrir','Open','Открыть'))+' '+label[key];
+   a.onclick=e=>{
+    if(!channels().includes(key)||message(readLines())!==text.value||a.href!==new URL(href(key,long?'':text.value)).href){
+     e.preventDefault();preview.close();app.querySelector('#cart-open').click();
+    }
+   };
+   links.append(a);
+  }
+  tip.textContent=(links.firstElementChild.getAttribute('href').includes('=')?'':x('Pedido largo. Copia el texto primero. ','Long order. Copy the text first. ','Длинный заказ. Сначала скопируйте текст. '))+
+    x('Si no se abre o falta el texto, copia el pedido y pégalo en el chat.','If the app doesn’t open or the text is missing, copy your order and paste it in the chat.','Если приложение не открылось или текст не появился, скопируйте заказ и вставьте в чат.');
+  if(preview.open)text.style.height=Math.min(310,text.scrollHeight+4)+'px';
+ }
+ preview.querySelector('#copy-order').onclick=async()=>{
+  try{
+   await navigator.clipboard.writeText(text.value);
+   status.textContent=x('Pedido copiado.','Order copied.','Заказ скопирован.');
+  }catch{
+   text.focus();text.select();text.setSelectionRange(0,text.value.length);
+   status.textContent=x('Elige Copiar en tu teléfono.','Choose Copy on your phone.','Нажмите Копировать на телефоне.');
+  }
+ };
+ function buttons(full,invalid){
+  const group=document.createElement('div');group.className='contact-row';
+  for(const k of channels()){
+   const review=full&&k!=='call';
+   const el=document.createElement(review?'button':'a');
+   el.dataset.channel=k;el.innerHTML=svg(icons[k])+'<span>'+label[k]+'</span>';
+   if(review){
+    el.type='button';el.setAttribute('aria-haspopup','dialog');
+    el.onclick=()=>{if(invalid){if(!app.querySelector('#cart').open)app.querySelector('#cart-open').click();return}open(k)};
+   }else{
+    external(k,el);el.href=href(k);
+   }
+   group.append(el);
+  }
+  return group;
+ }
+ return (cart,full,invalid)=>{
+  end.querySelector('.contact-row')?.remove();
+  cart.querySelector('.contact-row')?.remove();
+  if(!channels().length)return;
+  end.prepend(buttons(full,invalid));
+  cart.append(buttons(full,invalid));
+ };
+}

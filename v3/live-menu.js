@@ -48,7 +48,20 @@ function menuIdentity(target,doc){
  }
  target.classList.add('has-paint');
 }
+// Cloudflare cannot always reach the demo editor. Read its public buttons
+// directly from the phone, with no cookies and no order data.
+async function sharedButtons(id){
+ try{
+  const r=await fetch('https://taco-de-paso-menu-owner.zanystarling6.chatgpt.site/api/menu/contacts?listing='+encodeURIComponent(id),
+   {credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(4500)});
+  if(!r.ok)return {};
+  const data=await r.json();
+  return data.listing===id&&data.contacts||{};
+ }catch{return {}}
+}
 async function readLiveMenu(){
+ const sharedId=pointId??'00000000-0000-4000-8000-000000000007';
+ const buttons=!draftMode&&/^00000000-0000-4000-8000-0000000000(07|12)$/.test(sharedId)?sharedButtons(sharedId):null;
  if(pointId!==null||draftMode){
   const doc=draftMode?await loadDraft():await fetchPublished();
   async function fetchPublished(){
@@ -57,6 +70,7 @@ async function readLiveMenu(){
   if(!res.ok)throw Error('Missing menu');
   const doc=await res.json();
   if(doc.listing!==pointId||!Array.isArray(doc.dishes)||!doc.dishes.length)throw Error('Missing menu');
+  if(doc.contactSource==="shared"&&buttons)doc.contacts=await buttons;
   return doc;
   }
   for(const d of doc.dishes)if(d.photo)d.photo=new URL(d.photo,ownerURL+'/studio/').href;
@@ -90,6 +104,7 @@ async function readLiveMenu(){
  menu.syncNotice='No pudimos comprobar los precios actuales. Confírmalos en la ventanilla.';
  }
  if(update){
+ menu.contacts=update.contactSource==='shared'&&buttons?await buttons:update.contacts??{};
  menu.serverRevision=update.revision;
  menu.revision+=':'+update.revision;
  menu.updated=update.revision!=='initial';

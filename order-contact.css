@@ -1,0 +1,44 @@
+#app .pickup-panel::after{border-radius:0}
+#app .store>.fixed-cart{padding:10px 12px 8px}
+body.compact-v3 #app .store>.fixed-cart:not([hidden]){display:grid!important;position:relative;transform:none}
+#app .contact-end{box-sizing:border-box;position:relative;isolation:isolate;background:#300445;width:var(--pickup-width);margin:0 auto;padding:0 12px 4px;border-radius:0 0 var(--pickup-radius) var(--pickup-radius)}
+#app .contact-up{display:grid;place-items:center;margin:0 auto;width:48px;height:48px;color:white;background:none;border:0;box-shadow:none;padding:0}
+#app .contact-up svg{width:25px;height:25px}
+#app .contact-row{container-type:inline-size;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+#app #cart-content .contact-row{margin:14px 0 0}
+#app .contact-row [data-channel],#order-handoff a[data-via],#order-handoff #copy-order{
+ box-sizing:border-box;display:flex;justify-content:center;align-items:center;gap:5px;width:100%;min-width:0;min-height:50px;
+ padding:10px 5px;border:0;border-radius:15px;box-shadow:none;cursor:pointer;text-align:center;
+ color:#fff;text-decoration:none;font:700 15px/1.15 system-ui,sans-serif;letter-spacing:-.015em;text-transform:none;
+ -webkit-tap-highlight-color:transparent;touch-action:manipulation
+}
+#app .contact-row [data-channel] svg{width:20px;height:20px;flex:none}
+#app .contact-row [data-channel=call]{background:#8642ca}
+#app .contact-row [data-channel=sms],#order-handoff a[data-via=sms]{background:#1464cc}
+#app .contact-row [data-channel=whatsapp],#order-handoff a[data-via=whatsapp]{background:#047649}
+#app .contact-row :is(button,a):active,#order-handoff a:active{filter:brightness(.85)}
+#app :is(.contact-row,.contact-end,#order-handoff) :focus-visible{outline:3px solid #ffb500;outline-offset:2px}
+@container (max-width:368px){
+ #app .contact-row:has(:nth-child(3)) [data-channel]{flex-direction:column;font-size:14px;gap:4px;padding:8px 2px}
+}
+@container (max-width:272px){
+ #app .contact-row:has(:nth-child(3)) [data-channel]{font-size:12px;overflow-wrap:anywhere}
+}
+#app #order-handoff{box-sizing:border-box;margin:auto;width:min(94vw,450px);max-height:90dvh;overflow:auto;overscroll-behavior:contain;padding:20px;border:none;border-radius:24px;background:#fff;color:#281737;box-shadow:0 10px 50px #12002147;text-align:left;font:500 16px/1.4 system-ui,sans-serif}
+#order-handoff::backdrop{background:#16022599}
+#order-handoff form{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:0}
+#order-handoff h2{font:800 21px/1.15 system-ui;margin:0;color:inherit}
+#order-handoff form button{margin:0;flex:0 0 44px;height:44px;padding:0;border:none;border-radius:50%;background:#f1ebf9;color:#421467;font-size:25px}
+#order-handoff p{font:inherit;margin:10px 0;color:inherit}
+#order-handoff [role=status]:empty{display:none}
+#order-handoff #order-text{display:block;box-sizing:border-box;width:100%;padding:12px;border:1px solid #cfc3de;border-radius:14px;background:#faf7ff;color:#281737;font:500 16px/1.4 system-ui;resize:vertical}
+#handoff-links{margin-top:14px;display:grid;gap:8px}
+#order-handoff #copy-order{background:#eee5fb;color:#4e1c88}
+#order-handoff #handoff-tip{font-size:14px}
+
+#order-handoff #handoff-include:not([hidden]){display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+#order-handoff #handoff-include input{width:20px;height:20px;accent-color:#64299e}
+
+#app .contact-end{box-shadow:0 -2px #300445}
+#order-handoff #copy-order{margin-top:8px}
+#order-handoff #handoff-tip{margin-bottom:0}
