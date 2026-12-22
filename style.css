@@ -988,6 +988,7 @@ dialog.nutrition-panel::backdrop{background:rgba(6,13,16,.91);-webkit-backdrop-f
 
 /* The globe stays still while the guest swipes through categories. */
 .store .category-lane {
+  min-width:0;max-width:100%;overflow:clip;
   position: sticky; top: 0; z-index: 2; display: flex; align-items: center;
   gap: .45rem; margin: .5rem auto .75rem; background: var(--sand); color: var(--text);
   border-bottom: 1px solid var(--menu-rule);
