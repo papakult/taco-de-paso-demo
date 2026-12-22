@@ -42,3 +42,55 @@ body.compact-v3 #app .store>.fixed-cart:not([hidden]){display:grid!important;pos
 #app .contact-end{box-shadow:0 -2px #300445}
 #order-handoff #copy-order{margin-top:8px}
 #order-handoff #handoff-tip{margin-bottom:0}
+
+/* Pickup at the window. The sticky cart still docks between the address and channels. */
+#app .store>.pickup-panel,#app .store>.contact-end {
+ background:none;box-shadow:none;padding:0;border:0;border-radius:0;color:#103b2e;
+}
+#app .store>.pickup-panel{margin:1rem auto 0}
+#app .store>.pickup-panel::after{display:none}
+#app .store>.pickup-panel>div>h2{font:800 clamp(16px,4.35vw,22px)/1.38 system-ui,sans-serif;letter-spacing:-.035em;margin:0}
+#app .pickup-panel h2 svg{width:1.17em;height:1.17em;vertical-align:-.2em;margin-right:3px}
+#app .pickup-panel h2 a{color:inherit;text-decoration:underline;text-underline-offset:2px;padding-block:.28em}
+#app .pickup-panel h2 a svg{height:.8em;width:.8em;margin-left:2px;vertical-align:baseline}
+#app .store>.pickup-panel p{font:550 clamp(15px,4vw,19px)/1.35 system-ui,sans-serif;color:#262645;margin:.18rem 0 0}
+#app .store>.fixed-cart{padding:14px 0 max(15px,env(safe-area-inset-bottom))}
+#app .store>.fixed-cart #cart-open{background:#ffd109;color:#001e1d;min-height:55px;box-shadow:0 2px 0 #977827;border:1px solid #edb400}
+#app .store>.contact-end .contact-up{color:inherit;margin-top:5px}
+#app .contact-up svg{stroke-width:3;width:28px;height:28px}
+#app .store>.contact-end .contact-row [data-channel]{
+ border-radius:100px;flex-direction:row;gap:4px;min-height:48px;padding:6px 2px;line-height:1;
+ font-size:clamp(13px,3.95cqi,18px);letter-spacing:-.04em
+}
+#app .contact-end .contact-row [data-channel] svg{width:clamp(17px,5.8cqi,25px);height:auto}
+#app .contact-end .contact-row [data-channel=call]{background:#800086}
+#app .contact-end .contact-row [data-channel=sms]{background:#0757e0}
+#app .contact-end .contact-row [data-channel=whatsapp]{background:#00843c}
+@container (max-width:335px){
+ #app .store>.contact-end .contact-row [data-channel]{gap:2px;font-size:12px}
+}
+#app .store>.pickup-actions {width:var(--pickup-width);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:10px auto;padding:0;gap:8px;color:#462565}
+#app .store>.pickup-actions>:is(a,button){border:1px solid #947e9f;font-size:clamp(14px,3.8vw,18px);text-align:center;justify-content:center;min-height:46px;border-radius:15px}
+#app .store>.pickup-actions .pickup-icon{width:34px}
+#app .store>.pickup-actions span{max-width:none}
+.menu-night #app .store>:is(.pickup-panel,.pickup-actions,.contact-end),.menu-night #app .store>.pickup-panel p{color:#fff}
+#app .chef-poster{width:var(--pickup-width);max-width:none;position:relative;isolation:isolate;aspect-ratio:1282/960;margin:24px auto 0;padding:0;overflow:hidden;border-radius:clamp(16px,5.3vw,32px);container-type:inline-size;background:#fffbf4;box-shadow:inset 0 0 0 2px #712310}
+#app .chef-poster[hidden]{display:none}
+#app .chef-photos,#app .grill-triptych{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
+#app .chef-speech{box-sizing:border-box;position:absolute;left:22.3%;width:42%;top:2.3%;min-height:30.4%;padding:1.9% 4%;
+ display:grid;place-content:center;text-align:center;border-radius:50%;background:#fffaf3;border:1.65px solid #74220d;color:#171211;
+ font:500 3.28cqi/1.12 Arial,sans-serif;letter-spacing:-.025em;text-wrap:balance}
+#app .chef-speech strong{font:bold 4.06cqi/1.12 Arial,sans-serif;color:#227243;margin-bottom:.35cqi}
+#app .chef-hide{position:absolute;right:0;top:0;min-width:44px;min-height:44px;width:13.4%;aspect-ratio:1;padding:0;border:0;background:none;cursor:pointer;box-shadow:none;border-radius:50%}
+#app .chef-hide:focus-visible{outline:3px solid #50207d;outline-offset:-3px}
+#app .chef-costa .chef-hide:before{content:"×";display:grid;place-items:center;background:#fff url('./assets/close/purple.svg') center/100% 100% no-repeat;color:#441158;font:700 4cqi/1 system-ui;width:74%;aspect-ratio:1;margin:auto;border-radius:50%}
+#app .grill-triptych{background:linear-gradient(110deg,#eba957,#f8e2a1 53%,#fffcf2 53.1%,#fffcf2 54%,#217366 54.1%,#065247);border:2px solid #71351c;border-radius:inherit;overflow:hidden}
+#app .grill-triptych img{position:absolute;height:auto;max-width:none;filter:drop-shadow(0 4px 5px #350e0052)}
+#app .grill-triptych img:nth-child(1){width:75%;left:-9%;bottom:-3%;transform:rotate(-7deg)}
+#app .grill-triptych img:nth-child(2){width:45%;top:9%;right:-9%;transform:rotate(8deg)}
+#app .grill-triptych img:nth-child(3){width:55%;bottom:-7%;right:-6%}
+#app .grill-triptych .grill-cat{width:23%;left:0;top:1%;clip-path:polygon(40% 9%,53% 6%,71% 10%,81% 17%,77% 31%,86% 28%,91% 33%,92% 52%,87% 65%,95% 66%,94% 75%,86% 76%,76% 86%,60% 93%,38% 94%,20% 83%,13% 73%,7% 75%,7% 64%,16% 63%,15% 40%,20% 25%,29% 26%,38% 31%)}
+#app .store>.pickup-actions .pickup-icon{border-radius:50%}
+#app .chef-speech:lang(es) strong{font-size:3.6cqi}
+#app .chef-costa .chef-speech:after{content:"";position:absolute;bottom:15%;left:1%;width:10%;height:13%;transform:skew(-38deg,-12deg);border:solid #74220d;border-width:0 0 1.6px 1.6px;background:#fffaf3;border-bottom-left-radius:60%}
+#app .grill-triptych .grill-cat{clip-path:polygon(39.5% 8%,53% 5%,71% 9%,81% 17%,77% 31%,86% 28%,91% 33%,92% 52%,87% 65%,94% 66%,94% 68%,86% 67%,85% 70%,93% 74%,93% 75%,83% 72%,76% 86%,60% 93%,38% 94%,20% 83%,13% 73%,9% 74%,9% 72%,14% 70%,13% 66%,7% 66%,7% 64%,13% 63%,16% 56%,15% 40%,20% 25%,29% 26%,38% 31%)}

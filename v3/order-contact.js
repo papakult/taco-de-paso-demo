@@ -18,6 +18,7 @@ function orderContactPanel(app,config,readLines,omissions,remember,isBusy){
  up.onclick=e=>{e.preventDefault();window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})};
  end.append(up);
  app.querySelector('.fixed-cart').after(end);
+ finishPickup(app,config,end);
  const preview=document.createElement('dialog');
  preview.id='order-handoff';preview.setAttribute('aria-labelledby','handoff-title');
  preview.innerHTML=`<form method="dialog"><h2 id="handoff-title">${x('Revisa tu pedido','Review your order','Проверьте заказ')}</h2>
@@ -128,4 +129,60 @@ function orderContactPanel(app,config,readLines,omissions,remember,isBusy){
   end.prepend(buttons(full,invalid));
   cart.append(buttons(full,invalid));
  };
+}
+
+function finishPickup(app,config,end){
+ const pickup=app.querySelector('.pickup-panel'),details=pickup.firstElementChild;
+ const x=pickupText,label=details.querySelector('h2'),[address,hours]=details.querySelectorAll('p');
+ const place=config.point||{},raw=(config.location||config.address||place.address||'').trim();
+ const [street,...region]=raw.split(/\s+·\s+/);
+ const city=region.join(' · ')||config.city||'';
+ label.replaceChildren();
+ const pin='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 23C10 20 3.5 13 3.5 9a8.5 8.5 0 1 1 17 0c0 4-6.5 11-8.5 14Zm0-11a3 3 0 1 0 0-6 3 3 0 1 0 0 6Z"/></svg>';
+ label.innerHTML=pin;
+ label.append(x('Recoge aquí','Pickup','Самовывоз'));
+ if(street){
+  const a=document.createElement('a');
+  const gps=Number.isFinite(place.lat)&&Number.isFinite(place.lng)&&Math.abs(place.lat)<=90&&Math.abs(place.lng)<=180&&(place.lat||place.lng);
+  const target=gps?place.lat+','+place.lng:[street,city].filter(Boolean).join(', ');
+  a.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(target);
+  a.target='_blank';a.rel='noopener noreferrer';a.textContent=street;
+  a.insertAdjacentHTML('beforeend','<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>');
+  label.append(' · ',a);
+ }
+ address.remove();
+ hours.textContent=[city,hours.textContent].filter(Boolean).join(' · ');
+ const actions=pickup.querySelector('.pickup-actions');
+ end.after(actions);
+ const promo=app.querySelector('#fts-promo');
+ const costa=guestDishes.isCosta(config);
+ const jefe=place.sample&&place.number==='07'||!config.listing&&config.name==='El Jefe Tacos';
+ if(!(jefe||costa)||!promo)return;
+ const card=document.createElement('aside');
+ card.className='chef-poster'+(costa?' chef-costa':'');
+ const heading=x('Consejo del chef','Chef’s tip','Совет шефа');
+ const tip=costa?x('Agrega limón a los camarones antes de servir.','Add a squeeze of lime to grilled shrimp before serving.','Сбрызните креветки соком лайма перед подачей.'):
+ x('Prueba tus tacos con un poco de limón recién exprimido.','Squeeze fresh lime over your tacos before the first bite.','Выжмите немного лайма на тако перед первым укусом.');
+ const art=costa?
+  '<div class="grill-triptych"><img src="./assets/costa/03.webp" alt=""><img src="./assets/costa/07.webp" alt=""><img src="./assets/costa/20.webp" alt=""><img class="grill-cat" src="./assets/pickup/sir-purple.jpg" alt=""></div>':
+  '<img class="chef-photos" src="./assets/pickup/chef-tacos.jpg" alt="" loading="lazy">';
+ card.innerHTML=art+'<div class="chef-speech"><strong></strong><span></span></div><button type="button" class="chef-hide"></button>';
+ card.querySelector('strong').textContent=heading;
+ card.querySelector('span').textContent=tip;
+ const close=card.querySelector('button');
+ close.setAttribute('aria-label',gt('Cerrar')+' · '+heading);
+ const key='dismiss-chef:'+ (config.listing||'07');
+ try{if(sessionStorage.getItem(key))return}catch{}
+ close.onclick=()=>{
+  try{sessionStorage.setItem(key,'1')}catch{}
+  card.remove();
+  label.querySelector('a')?.focus({preventScroll:true});
+ };
+ // A paid placement or a store that disabled promotions takes precedence.
+ const paint=()=>{card.hidden=promo.dataset.mode==='off'||promo.dataset.mode==='ad'};
+ paint();
+ const watch=new MutationObserver(paint);
+ watch.observe(promo,{attributes:true,attributeFilter:['data-mode']});
+ close.addEventListener('click',()=>watch.disconnect(),{once:true});
+ pickup.before(card);
 }
