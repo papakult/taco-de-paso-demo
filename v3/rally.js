@@ -19,7 +19,14 @@ const model=(v,sign)=>({size:18,body:colors[v[0]],accent:['#e23839','#ff53a0','#
 const random=()=>Array.from({length:3},()=>Math.floor(Math.random()*6));
 let free=false,level=1,score=0,tries=0,won=false,picks=[0,1,4],target,started;
 const title=()=>free?$('sign').value.trim():['LA LUNA','SOL & MAR','LA FIESTA'][level-1];
-function art(){ $('art').src=truckImage(model(picks,title()),'LA LUNA') }
+function art(){
+ for(const im of document.querySelectorAll('.opts .sample')){
+  const v=picks.slice(),i=+im.parentElement.dataset.i;
+  if(v.some(n=>n===undefined))continue;
+  v[i]=+im.parentElement.dataset.j;
+  im.src=truckImage(model(v,title()),'LA LUNA',false,i===1?'pattern':'mark');
+ }
+  $('art').src=truckImage(model(picks,title()),'LA LUNA') }
 function remember(){
  const code=picks.join(''),sign=title()||'LA LUNA';
  garage=[{code,sign},...garage.filter(g=>g.code!==code||g.sign!==sign)].slice(0,6);save();records()
@@ -38,7 +45,7 @@ function start(isFree=false,reset=false){
  $('stage').textContent=free?'Studio':level+' / 3 · '+score;
  $('result').textContent=free?'':t('3 rondas. Cada intento extra resta 20 puntos.','3 rounds. Lose 20 for each retry.','3 раунда. Повторная попытка стоит 20 очков.');
  $('go').textContent=free?t('Guardar en mi garaje','Save to garage','Сохранить в гараж'):t('Revisar mi truck','Check my truck','Проверить мой трак');
- $('choices').innerHTML=values.map((v,i)=>'<div class="group"><b>'+names[i]+'</b><div class="opts">'+v.map((name,j)=>'<button data-i="'+i+'" data-j="'+j+'" aria-pressed="'+(picks[i]===j)+'">'+(!i?'<i style="background:'+colors[j]+'"></i>':'')+name+'</button>').join('')+'</div></div>').join('');
+ $('choices').innerHTML=values.map((v,i)=>'<div class="group"><b>'+names[i]+'</b><div class="opts">'+v.map((name,j)=>'<button data-i="'+i+'" data-j="'+j+'" aria-pressed="'+(picks[i]===j)+'">'+(!i?'<i style="background:'+colors[j]+'"></i>':(i===2&&j===5?'':'<img class="sample" alt="">'))+name+'</button>').join('')+'</div></div>').join('');
  art();records()
 }
 $('choices').onclick=e=>{

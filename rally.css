@@ -4,3 +4,18 @@
 
 .score strong{font-size:clamp(1.34rem,5.75vw,2.85rem);text-wrap:balance}
 .score span{flex:none;font-variant-numeric:tabular-nums}
+
+.opts .sample{width:32px;height:32px;border-radius:9px;object-fit:cover;pointer-events:none}
+.opts button{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0}
+@media(max-width:760px){
+ main .poster{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:42% 1fr;align-items:center;gap:5px;background:#392355;border-radius:17px;padding:8px;box-shadow:0 4px 10px #25084225}
+ .poster .score{grid-column:1/-1;margin:0}.poster .score strong{font-size:16px}
+ main .poster #art{width:100%;height:auto;max-height:16dvh;object-fit:contain;margin:0;transform:none}
+ main .poster .ticket{margin:0;padding:6px;line-height:1.2;font-size:13px;overflow-wrap:anywhere}
+ .poster .ticket img{display:none}.poster .ticket p{margin:0}
+ main .deck #go{position:static;margin:8px 0;min-height:48px}
+ .deck .opts button{display:flex;flex-direction:column;min-height:52px;padding:4px 1px;scroll-margin-top:185px;gap:3px}
+ .deck .opts .sample{width:28px;height:28px}
+ header,main,.deck,.poster{min-width:0}
+}
+@media(max-height:440px){main .poster{position:static}}
