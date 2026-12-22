@@ -171,18 +171,29 @@ function finishPickup(app,config,end){
  card.querySelector('span').textContent=tip;
  const close=card.querySelector('button');
  close.setAttribute('aria-label',gt('Cerrar')+' · '+heading);
- const key='dismiss-chef:'+ (config.listing||'07');
- try{if(sessionStorage.getItem(key))return}catch{}
- close.onclick=()=>{
+ // Keep the owner’s content first. Only one expanded placement at the bottom.
+ const key='dismiss-chef:'+(config.listing||'00000000-0000-4000-8000-000000000007');
+ const adBox=document.createElement('section'),facts=document.createElement('details');
+ const labelFact=document.createElement('summary'),adClose=close.cloneNode(true);
+ labelFact.textContent=x('Datos sobre la comida','Food facts','Факты о еде');
+ facts.className='pickup-facts';facts.append(labelFact);actions.after(facts);
+ adBox.className='pickup-sponsor';adClose.setAttribute('aria-label',gt('Cerrar'));
+ adBox.append(adClose);pickup.before(card,adBox);
+ const hide=()=>{
   try{sessionStorage.setItem(key,'1')}catch{}
-  card.remove();
+  watch.disconnect();card.remove();adBox.hidden=facts.hidden=true;
   label.querySelector('a')?.focus({preventScroll:true});
  };
- // A paid placement or a store that disabled promotions takes precedence.
- const paint=()=>{card.hidden=promo.dataset.mode==='off'||promo.dataset.mode==='ad'};
- paint();
+ const paint=()=>{
+  const mode=promo.dataset.mode,paid=mode==='ad';
+  card.hidden=paid||mode==='off';
+  adBox.hidden=!paid;facts.hidden=mode!=='facts';
+  const host=paid?adBox:facts;
+  if(promo.parentNode!==host)host.append(promo);
+ };
  const watch=new MutationObserver(paint);
  watch.observe(promo,{attributes:true,attributeFilter:['data-mode']});
- close.addEventListener('click',()=>watch.disconnect(),{once:true});
- pickup.before(card);
+ close.onclick=adClose.onclick=hide;
+ paint();
+ try{if(sessionStorage.getItem(key)){watch.disconnect();card.remove();adBox.hidden=facts.hidden=true}}catch{}
 }

@@ -150,7 +150,7 @@ window.mountCompact=function(c){
  radioBtn.onclick=()=>toggle(tools.hidden||!tools.classList.contains('radio-only'),true);
  el('#guest-radio-stream')?.addEventListener('playing',()=>radioBtn.classList.add('live'));
  el('#guest-radio-stream')?.addEventListener('pause',()=>radioBtn.classList.remove('live'));
- const promo=el('#fts-promo');if(promo)el('.dish-area').after(promo);
+ const promo=el('#fts-promo');if(promo&&promo.parentElement===store)el('.dish-area').after(promo);
  const finder=el('.fts-find'),field=el('#dish-find');
  const mainTitle=ui('div','v3row',`<h1>${menu} <small>${c.dishes.length}</small></h1><span>${glyph('clock')}${wait}</span>`);
  const search=ui('label','v3search',glyph('search'));search.htmlFor=field.id;

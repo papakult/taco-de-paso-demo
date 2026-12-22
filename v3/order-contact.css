@@ -94,3 +94,9 @@ body.compact-v3 #app .store>.fixed-cart:not([hidden]){display:grid!important;pos
 #app .chef-speech:lang(es) strong{font-size:3.6cqi}
 #app .chef-costa .chef-speech:after{content:"";position:absolute;bottom:15%;left:1%;width:10%;height:13%;transform:skew(-38deg,-12deg);border:solid #74220d;border-width:0 0 1.6px 1.6px;background:#fffaf3;border-bottom-left-radius:60%}
 #app .grill-triptych .grill-cat{clip-path:polygon(39.5% 8%,53% 5%,71% 9%,81% 17%,77% 31%,86% 28%,91% 33%,92% 52%,87% 65%,94% 66%,94% 68%,86% 67%,85% 70%,93% 74%,93% 75%,83% 72%,76% 86%,60% 93%,38% 94%,20% 83%,13% 73%,9% 74%,9% 72%,14% 70%,13% 66%,7% 66%,7% 64%,13% 63%,16% 56%,15% 40%,20% 25%,29% 26%,38% 31%)}
+/* End of menu options */
+#app .pickup-facts{margin:12px auto 0;text-align:center;color:inherit;width:var(--pickup-width)}
+#app .pickup-facts summary{cursor:pointer;padding:13px;font:600 15px/1.2 system-ui}
+#app .pickup-sponsor{position:relative;padding:36px 0 1px}
+#app .pickup-sponsor .chef-hide{z-index:1;right:10px;width:44px;background:white url('./assets/close/purple.svg') center/100% no-repeat}
+#app :is(.pickup-sponsor,.pickup-facts)[hidden]{display:none!important}

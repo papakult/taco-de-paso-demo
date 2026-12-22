@@ -906,7 +906,7 @@ async function menu() {
     function paintPrices(){
       app.querySelector('.daily-offer')?.remove();
       const hero=app.querySelector('.store-hero');
-      const after = app.querySelector('.closing-price') || app.querySelector('.v3tools') || app.querySelector('#fts-promo') || hero;
+      const after = app.querySelector('.closing-price') || app.querySelector('.v3tools') || hero;
       after.insertAdjacentHTML('afterend',dailyCard(config,hero.classList.contains('comic-cover')));
       if(details.open)detailsContent.onchange?.();
       app.querySelectorAll('.menu-grid .dish-price').forEach((el,i)=>{if(config.dishes[i])el.innerHTML=closingPrice(config.dishes[i])});
