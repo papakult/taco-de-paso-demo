@@ -1,5 +1,6 @@
 'use strict';
 window.mountCompact=function(c){
+ guestUsage(c);
  const x=pickupText, el=s=>app.querySelector(s),all=s=>[...app.querySelectorAll(s)],pt=c.point,id=c.listing,lang=guestLanguage.code;
  const ui=(tag,cls,html)=>{const a=document.createElement(tag);a.className=cls;a.innerHTML=html;return a};
  const glyph=(name)=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+({
@@ -378,3 +379,25 @@ window.mountCompact=function(c){
  profileLink();
  if(location.hash==='#tickets')setTimeout(()=>el('#showTickets')?.click(),500);
 };
+
+// Count only actual taps on named features. No form values, profile keys or order details.
+function guestUsage(c){
+ guestUsage.off?.();
+ if(!c.listing||c.preview||c.point?.previewOnly||window.self!==window.top||
+    navigator.globalPrivacyControl||navigator.doNotTrack==='1')return;
+ const keys=[
+  ['.v3where,.v3dock a,.mapLink','map'],['.v3top a:not(.v3where),.guest-chat-link,[data-chats]','chat'],
+  ['.v3cart,#cart-open,#hero-cart','cart'],['.v3me','profile'],['.tv-link','tv'],
+  ['a[href*="print-live.html"]','pdf'],['.project-link','project'],
+  ['.v3radio,#guest-radio','radio'],['[data-nutrition],.dish h3,[data-cover-dish]','dish']
+ ];
+ const endpoint=ownerURL+'/api/v3/usage/guest?listing='+encodeURIComponent(c.listing);
+ const onTap=e=>{
+  if(!e.isTrusted||!(e.target instanceof Element))return;
+  const entry=keys.find(([selector])=>e.target.closest(selector));
+  if(!entry)return;
+  fetch(endpoint,{method:'POST',body:entry[1],credentials:'omit',referrerPolicy:'no-referrer',keepalive:true}).catch(()=>{});
+ };
+ document.addEventListener('click',onTap,true);
+ guestUsage.off=()=>document.removeEventListener('click',onTap,true);
+}
