@@ -88,7 +88,7 @@ function installProjectInfo(host, lang) {
       <div class="project-scroll" tabindex="0" role="region" aria-label="Food Truck Stop">
         <div class="project-hero">
           <div class="project-art" aria-hidden="true">
-            <img class="project-photo" src="./assets/truck.jpg" alt="">
+            <img class="project-photo" src="./assets/fts-truck22.jpg" alt="">
           </div>
           <div class="project-copy">
             <h2>${x('¡Nos vemos en la ventanilla!', 'See you at the window!', 'Увидимся у окошка!')}</h2>
@@ -100,16 +100,6 @@ function installProjectInfo(host, lang) {
         <div class="project-body">
           <h3>${x('Nuestras metas', 'Our goals', 'Наши цели')}</h3>
           <ul>${goals.map(([icon,name,copy])=>`<li>${icon}<div><strong>${name}</strong><p>${copy}</p></div></li>`).join('')}</ul>
-          <form class="project-ideas" aria-labelledby="ideas-title">
-            <h3 id="ideas-title">${x('Cuéntanos tu idea','Share an idea','Обратная связь')}</h3>
-            <p id="ideas-help">${x('Con una respuesta basta. No incluyas datos personales.','One answer is enough. Leave out personal details.','Можно ответить на один вопрос. Не пишите личные данные.')}</p>
-            <label for="suggest-change">${x('¿Qué mejorarías?','What could we improve?','Что улучшить?')}</label>
-            <textarea id="suggest-change" maxlength="500" rows="2" aria-describedby="ideas-help"></textarea><small>0 / 500</small>
-            <label for="suggest-remove">${x('¿Qué quitarías?','What would you remove?','Что убрать?')}</label>
-            <textarea id="suggest-remove" maxlength="500" rows="2" aria-describedby="ideas-help"></textarea><small>0 / 500</small>
-            <button class="ideas-send" type="submit">${x('Enviar al equipo de FTS','Send to the FTS team','Отправить команде FTS')}</button>
-            <div class="ideas-status" role="status" aria-live="polite"></div>
-          </form>
           <button type="button" class="project-support" aria-expanded="false" aria-controls="ways-to-help">
             ${svg('<path d="M12 21 3.8 13A5.8 5.8 0 0 1 12 4.8 5.8 5.8 0 0 1 20.2 13Z"/>')}
             ${x('Apoyar el proyecto','Support the project','Поддержать проект')}
@@ -132,6 +122,16 @@ function installProjectInfo(host, lang) {
               <a data-tastings></a>
             </section>
           </div>
+          <form class="project-ideas" aria-labelledby="ideas-title">
+            <h3 id="ideas-title">${x('Cuéntanos tu idea','Share an idea','Обратная связь')}</h3>
+            <p id="ideas-help">${x('Con una respuesta basta. No incluyas datos personales.','One answer is enough. Leave out personal details.','Можно ответить на один вопрос. Не пишите личные данные.')}</p>
+            <label for="suggest-change">${x('¿Qué mejorarías?','What could we improve?','Что улучшить?')}</label>
+            <textarea id="suggest-change" maxlength="500" rows="2" aria-describedby="ideas-help"></textarea><small>0 / 500</small>
+            <label for="suggest-remove">${x('¿Qué quitarías?','What would you remove?','Что убрать?')}</label>
+            <textarea id="suggest-remove" maxlength="500" rows="2" aria-describedby="ideas-help"></textarea><small>0 / 500</small>
+            <button class="ideas-send" type="submit">${x('Enviar al equipo de FTS','Send to the FTS team','Отправить команде FTS')}</button>
+            <div class="ideas-status" role="status" aria-live="polite"></div>
+          </form>
         </div>
       </div>`;
     const get = selector => dialog.querySelector(selector);

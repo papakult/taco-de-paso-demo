@@ -12,11 +12,7 @@ function orderContactPanel(app,config,readLines,omissions,remember,isBusy){
  const apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  const end=document.createElement('div');
  end.className='contact-end';
- const up=app.querySelector('.store-footer .pickup-top');
- up.className='contact-up';up.setAttribute('aria-label',gt('Volver arriba'));
- up.innerHTML=svg('<path d="m5 15 7-7 7 7"/>');
- up.onclick=e=>{e.preventDefault();window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})};
- end.append(up);
+ app.querySelector('.store-footer .pickup-top')?.remove();
  app.querySelector('.fixed-cart').after(end);
  finishPickup(app,config,end);
  const preview=document.createElement('dialog');
@@ -125,6 +121,13 @@ function orderContactPanel(app,config,readLines,omissions,remember,isBusy){
  return (cart,full,invalid)=>{
   end.querySelector('.contact-row')?.remove();
   cart.querySelector('.contact-row')?.remove();
+  const phone=app.querySelector('.pickup-panel .point-phone');
+  if(phone){
+   const call=channels().includes('call')?config.contacts.call:'';
+   phone.hidden=!call;
+   if(call){phone.href='tel:'+call;phone.textContent=call.replace(/^\+1(\d{3})(\d{3})(\d{4})$/,'+1 ($1) $2-$3')}
+   else{phone.textContent='';phone.removeAttribute('href')}
+  }
   if(!channels().length)return;
   end.prepend(buttons(full,invalid));
   cart.append(buttons(full,invalid));
@@ -152,6 +155,8 @@ function finishPickup(app,config,end){
  }
  address.remove();
  hours.textContent=[city,hours.textContent].filter(Boolean).join(' · ');
+ const phone=document.createElement('a');phone.className='point-phone';phone.hidden=true;
+ hours.after(phone);
  const actions=pickup.querySelector('.pickup-actions');
  end.after(actions);
  const promo=app.querySelector('#fts-promo');

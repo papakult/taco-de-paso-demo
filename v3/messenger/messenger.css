@@ -168,3 +168,26 @@ svg.club-art{stroke:none;display:block;width:100%;height:auto;max-width:180px;ma
  #messenger .top-actions select#chat-language{overflow:hidden;text-indent:-300px!important;text-align:left!important}
  #messenger .top-actions #chat-language option{text-indent:0}
 }
+#messenger .auth .story.flavor-day{box-shadow:none;border:1.5px solid color-mix(in srgb,var(--salsa),#ffa85e 68%);border-radius:17px;padding:18px 0 16px}
+#messenger .story.flavor-day:before,#messenger .story.flavor-day:after{content:none}
+#messenger .auth .flavor-day .flavor-corner{position:absolute;display:block;pointer-events:none;width:14%;aspect-ratio:1;background-image:var(--tile-art);background-size:1557.6923% 2076.9231%;background-repeat:no-repeat;mix-blend-mode:multiply;mask-image:radial-gradient(circle at var(--origin),#000 61%,transparent 74%);-webkit-mask-image:radial-gradient(circle at var(--origin),#000 61%,transparent 74%)}
+#messenger .flavor-corner:nth-child(1){top:0;left:0;--origin:top left}
+#messenger .flavor-corner:nth-child(2){top:0;right:0;--origin:top right}
+#messenger .flavor-corner:nth-child(3){bottom:0;left:0;--origin:bottom left}
+#messenger .flavor-corner:nth-child(4){bottom:0;right:0;--origin:bottom right}
+@media(max-width:760px){
+ #messenger .auth{gap:16px;padding-top:12px}
+ #messenger .auth .story.flavor-day{order:-2;padding:13px 0 11px;margin-top:0}
+ #messenger .auth .story.flavor-day .food-collage{width:min(76%,260px);margin-top:5px}
+ #messenger .auth .auth-form h2{font-size:23px}
+ #messenger .auth .tabs{margin:12px 0}
+}
+#messenger .auth .flavor-day h1{font-size:clamp(20px,5.85vw,31px);line-height:1.06;max-width:71%;letter-spacing:-.04em}
+#messenger .auth .flavor-day p{margin-top:8px;max-width:79%;line-height:1.25;font-size:clamp(15px,3.6vw,18px);color:#35251b}
+#messenger .auth .flavor-day .food-collage{width:79%;margin-top:10px}
+#messenger .auth .flavor-day .food-collage img{width:33.3%;transform:none}
+#messenger .auth .flavor-day .food-collage img:nth-child(2){margin:0;transform:none;width:33.3%}
+#messenger .palette-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:5px;gap:10px}
+#messenger .palette-grid .palette-card{min-width:0;max-width:100%;padding:12px 8px;overflow-wrap:anywhere}
+#messenger .palette-grid .palette-card.chosen{outline-offset:-4px}
+#messenger .palette-demo{flex-wrap:wrap;justify-content:center}

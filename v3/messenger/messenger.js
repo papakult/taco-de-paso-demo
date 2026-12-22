@@ -94,8 +94,9 @@ const menuLink=(dish='')=>MENU+'?lang='+lang+placeSuffix+(dish?'&dish='+encodeUR
 function head(){return `<header class="topbar"><a class="wordmark ms-brand" href="${menuLink()}" target="_top" aria-label="Food Truck MS · ${esc(tr('menu'))} · ${esc(placeName()||'food & friends')}"><span>Food Truck MS<small>${esc(placeName()||'food & friends')}</small></span></a><div class="top-actions"><a class="icon-button menu-return" href="${menuLink()}" target="_top" title="${tr('menu')}" aria-label="${tr('menu')}">${svg('menu')}</a><button class="icon-button palette-toggle" data-action="theme" aria-label="${tr('theme')}" title="${tr('theme')}"><span class="palette-orb"></span></button><select id="chat-language" aria-label="Language"><option value="es" ${lang==='es'?'selected':''}>Español</option><option value="en" ${lang==='en'?'selected':''}>English</option><option value="ru" ${lang==='ru'?'selected':''}>Русский</option></select>${user?`<button class="profile-toggle" data-action="profile" aria-label="${tr('profile')}">${avatarHtml(user.owner?'venue':user.avatar,user.id,user.avatar_version,user.nick)}</button>`:''}</div></header>`}
 function photo(id){const d=dishes.find(d=>d.id===id);return d?new URL(d.photo,MENU).href:MENU+'assets/visit/asada-paper.webp'}
 function flavorStory(day=new Date().getDay()){
- const motifs=['ornament-1','mandala-17','ornament-2','mandala-16','ornament-3','mandala-18','ornament-4'];
- const palette=[['#fff5d6','#21523e'],['#fff1d7','#9f281f'],['#fbf3dc','#274788'],['#fff3dd','#692484'],['#fff8df','#165e54'],['#fff1d8','#8c2a48'],['#fdf0dd','#553281']];
+ // Coordinates on the seven supplied cards in the shared 405 x 540 design.
+ const corners=[[9,42],[207,42],[9,163],[207,163],[9,286],[207,286],[107,411]];
+ const palette=[['#fff1dc','#17492e'],['#edffdc','#155128'],['#fff0d7','#174b2b'],['#ffe5df','#971d22'],['#e7fafa','#0b4134'],['#fff3df','#20502d'],['#ffeedc','#164629']];
  const mex=['ej-tacos','ej-quesadilla','ej-nachos','sopes','ej-torta','ej-dorados','ej-burrito','ej-huaraches','ej-asadaplate','alambres','birria','ej-veggie','ej-mulita','ej-fries','hongos','ej-birriaplate','ej-quesacombo','ej-quesabirria','pollo','asada','ej-tacocombo'];
  const costa=listing==='00000000-0000-4000-8000-000000000012';
  const familiar=costa||!listing||listing==='00000000-0000-4000-8000-000000000007';
@@ -104,7 +105,10 @@ function flavorStory(day=new Date().getDay()){
  }))];
  const group=pics.length?Array.from({length:Math.min(pics.length,3)},(_,i)=>pics[(day*3+i)%pics.length]):[MENU+'messenger/sir-purple.png'];
  const [bg,ink]=palette[day];
- return '<section class="story flavor-day" data-day="'+day+'" style="--paper:'+bg+';--salsa:'+ink+';--tile-art:url('+MENU+'assets/header/'+motifs[day]+'.webp)">'+
+ const [left,top]=corners[day];
+ const corner=(x,y)=>'<i class="flavor-corner" aria-hidden="true" style="background-position:'+((x/379)*100)+'% '+((y/514)*100)+'%"></i>';
+ return '<section class="story flavor-day" data-day="'+day+'" style="--paper:'+bg+';--salsa:'+ink+';--tile-art:url('+MENU+'assets/fts-week22.jpg)">'+
+ corner(left,top)+corner(left+163,top)+corner(left,top+75)+corner(left+163,top+75)+
  '<h1>'+tr('hello')+'</h1><p>'+tr('intro')+'</p><div class="food-collage" aria-hidden="true">'+group.map(src=>'<img alt="" decoding="async" referrerpolicy="no-referrer" src="'+esc(src)+'">').join('')+'</div></section>';
 }
 function loginView(){return `<div class="auth">${flavorStory()}<section class="auth-form"><a class="owner-entry" href="${HOST}/studio/?owner=1&amp;intent=login&amp;lang=${lang}" target="_top">${tr('ownerLink')}</a><h2>${tr(mode==='register'?'join':mode==='recover'?'recover':'enter')}</h2><div class="tabs"><button class="${mode==='login'?'selected':''}" data-mode="login">${tr('login')}</button><button class="${mode==='register'?'selected':''}" data-mode="register">${tr('join')}</button></div><form id="auth"><label>${tr('nick')}<input name="nick" autocomplete="username" required minlength="3" maxlength="25" pattern="@?[A-Za-z0-9_]{3,24}" autocapitalize="none" spellcheck="false"><small>${tr('nickHelp')}</small></label>${mode==='recover'?`<label>${tr('recovery')}<input name="recovery" required autocomplete="off"></label>`:''}<label>${tr('password')}<input name="password" type="password" autocomplete="${mode==='login'?'current-password':'new-password'}" required minlength="12" maxlength="128"><small>${tr('passwordHelp')}</small></label><p class="error" id="auth-error" role="alert"></p><button class="primary" type="submit">${tr(mode==='register'?'join':mode==='recover'?'recover':'login')}</button></form><button class="link-button" data-mode="recover">${tr('recover')}</button><p class="muted"><small>${tr('rules')}</small></p></section></div>`}

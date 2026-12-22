@@ -11,7 +11,7 @@ $('h1').textContent=x('¿Dónde comemos?','Where to eat?','Где поедим?'
 $('#logo').href='./?lang='+lang;
 $('#owner').href=root+'/studio/?owner=1&lang='+lang+'&intent=login';
 $('#owner').textContent=x('Dueño','Owner','Владельцу');
-$('#owner').insertAdjacentHTML('afterbegin','<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M10 15a6.4 6.4 0 1 1 4 3l-2 2H9v2H3v-4z"/><circle cx="16" cy="8" r="1"/></svg>');
+$('#owner').insertAdjacentHTML('afterbegin','<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path stroke-linecap="round" d="M10.2 10.3a6.2 6.2 0 1 1 3.5 3.5L11 16.5H8.5V19H6v2.5H2.5V18z"/><circle cx="17.4" cy="6.6" r="1.45" fill="currentColor" stroke="none"/></svg>');
 const cityFilter=$('#cityFilter');
 cityFilter.setAttribute('aria-label',x('Ciudad','City','Город'));
 $('#language').value=lang;

@@ -411,7 +411,7 @@ function setupGuestViews(app) {
       document.head.append(css);
     }
     const target = new URL(source,location.href);
-    if(next==='chat')target.searchParams.set('v','sabor22g');
+    if(next==='chat')target.searchParams.set('v','turn22k');
     frame.src = target.href;
     panel.setAttribute('aria-label',name);
     panel.append(frame);

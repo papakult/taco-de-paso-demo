@@ -200,3 +200,31 @@ html[data-fts-trim="plain"] .compact-v3 #app .store[data-weekday-art] .v3where>s
 .compact-v3 #app .dish-area .menu-grid.quick-list .dish .dish-foot{width:100%;max-width:15rem;align-self:center;margin-top:0;display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
 .compact-v3 #app .dish-area .menu-grid.quick-list .dish .dish-foot .dish-price{width:100%;text-align:center}
 .compact-v3 #app .dish-area .menu-grid.quick-list .dish .dish-price del{display:inline-block;margin-inline-end:.3rem}
+
+/* Keep the phone with pickup information and secondary actions in More. */
+.compact-v3 #app .v3tools:not(.radio-only) .store-top-radio{margin-bottom:12px}
+#app .pickup-panel .point-phone:not([hidden]){display:inline-flex;align-items:center;min-height:44px;font:750 clamp(17px,4.5vw,22px)/1.25 system-ui;color:inherit;white-space:nowrap;text-decoration:underline;text-underline-offset:4px}
+#app .pickup-panel .point-phone[hidden]{display:none}
+#app .contact-end:empty{display:none}
+.compact-v3 #app .v3tools .pickup-actions{display:flex;flex-direction:column;align-items:center;background:var(--tile);color:var(--fg);width:100%;padding:10px;margin:0}
+.compact-v3 #app .v3tools .pickup-actions .share-menu{display:flex;align-items:center;justify-content:center;min-height:46px;gap:12px;background:var(--tile);color:var(--fg);border:1px solid #9575a8;padding:7px 16px;border-radius:16px;font-weight:700}
+.compact-v3 #app .v3tools .pickup-icon{width:34px;aspect-ratio:1;border-radius:50%}
+.compact-v3 #app .v3tools .share-result:empty{display:none}
+.compact-v3 #app .v3tools .share-result{color:inherit;max-width:100%;overflow-wrap:anywhere}
+.compact-v3 #app .v3tools.radio-only>.pickup-actions{display:none}
+.compact-v3 #app .v3sheet .v3invite{text-align:center}
+.compact-v3 #app .v3sheet .v3invite #invite-link{display:flex;justify-content:center;text-align:center;max-width:100%;margin:8px auto;min-height:46px;white-space:normal;overflow-wrap:anywhere}
+.compact-v3 #app .v3sheet .v3line[data-history]{display:grid;grid-template-columns:minmax(0,1fr) max-content;width:100%;box-sizing:border-box;align-items:center;gap:10px;padding:12px 8px;text-align:start}
+.compact-v3 #app .v3sheet .v3line[data-history]>span{min-width:0;overflow-wrap:anywhere}
+.compact-v3 #app .v3sheet .v3line[data-history]>b{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:15px}
+.compact-v3 #app #tickets .ticket{position:relative;box-sizing:border-box;text-align:center;padding:14px 14px 18px}
+.compact-v3 #app #tickets .ticket .ticket-corner{position:absolute;top:8px;right:8px;float:none;width:44px;height:44px;margin:0}
+.compact-v3 #app #tickets .ticket>strong:first-of-type{padding-inline:40px;min-height:44px;display:grid;align-items:center;text-align:center;line-height:1.15;text-wrap:balance}
+.compact-v3 #app #tickets .ticket .v3ticket{display:grid;justify-items:center;gap:5px;text-align:center;margin:6px 0 12px}
+.compact-v3 #app #tickets .v3ticket p:empty{display:none}
+.compact-v3 #app #tickets .v3ticket button{margin:4px auto;align-items:center;justify-content:center;gap:8px;min-width:min(100%,185px)}
+.compact-v3 #app #tickets .ticket :is(.cash-note,.receipt-link,details>summary){text-align:center}
+.compact-v3 #app #tickets .ticket .cash-note{margin-inline:auto;overflow-wrap:break-word}
+.compact-v3 #app #tickets .ticket :is(.cash-note strong,.receipt-link){font-variant-numeric:tabular-nums}
+.compact-v3 #app #tickets .ticket .receipt-link{display:block;width:fit-content;margin:8px auto;padding:8px}
+.compact-v3 #app #tickets .ticket details>summary{list-style-position:inside}

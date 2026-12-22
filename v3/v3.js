@@ -137,6 +137,10 @@ window.mountCompact=function(c){
  if(ticket)header.after(ticket);
  const tickets=el("#tickets");if(tickets)ticket.after(tickets);
  tools.append(el('.store-top'),bar,el('.store-hero'));
+ // Keep sharing and the daily quiz accessible without repeating the profile in the footer.
+ const shareActions=el('.pickup-actions'),quiz=el('.history-card');
+ if(shareActions){shareActions.querySelector('.guest-entry')?.remove();if(shareActions.querySelector('.share-menu'))tools.append(shareActions);else shareActions.remove()}
+ if(quiz)tools.append(quiz);
  const radio=el('.store-top-radio'),radioBtn=ui('button','v3radio',glyph('radio'));
  radioBtn.setAttribute('aria-label',gt('Radio'));radioBtn.setAttribute('aria-expanded','false');
  header.querySelector('a+a').before(radioBtn);
@@ -232,7 +236,7 @@ window.mountCompact=function(c){
  };
  window.v3Ticket=(t,card)=>{
   const box=ui('div','v3ticket','<b>'+escape(t.delay?x('Hora solicitada','Requested time','К выдаче')+' '+new Date(t.created+t.delay*60000).toLocaleTimeString(guestLanguage.locale,{timeZone:pt.zone,hour:'2-digit',minute:'2-digit'}):x('Lo antes posible','ASAP','Как можно скорее'))+'</b><p>'+escape(t.note)+'</p><button>'+glyph('chat')+x('Chat del pedido','Order chat','Чат заказа')+'</button>');
-  card.querySelector('.ticket-corner').after(box);
+  card.querySelector('strong').after(box);
   box.querySelector('button').onclick=()=>window.orderConversation('#'+t.id+' · '+t.location,x,data=>ticketRequest('conversation',{listing:id,request:t.request,...data}),t.sample);
  };
  window.v3Facts=(holder,d)=>{
@@ -279,9 +283,9 @@ window.mountCompact=function(c){
   <p>${x('10 puntos por cada pedido recogido.','10 points per pickup.','За каждый выданный заказ 10 баллов.')}</p>
   <h3>${x('Favoritos','Favorites','Избранное')} · #${escape(pt.number)}</h3>
   ${favs.map(d=>`<button class="v3line" data-fav="${escape(d.id)}">${image(d.photo,'')}<b>${escape(d.name)}</b><span>${money(d.price)}</span></button>`).join('')||x('Toca el corazón del platillo.','Tap a heart to save a dish.','Нажмите на сердечко у блюда.')}
-  <h3>${x('Invita a un amigo','Invite a friend','Пригласить друга')}</h3>
+  <div class="v3invite"><h3>${x('Invita a un amigo','Invite a friend','Пригласить друга')}</h3>
   <p>${x('25 puntos cuando recoja su primer pedido.','25 points after their first pickup.','25 баллов, когда друг заберет первый заказ.')} ${x('Amigos','Friends','Друзей')}: ${friends}</p>
-  <button class="v3go" id="invite-link">${x('Copiar enlace','Copy link','Скопировать ссылку')} · ${escape(code)}</button>
+  <button class="v3go" id="invite-link">${x('Copiar enlace','Copy link','Скопировать ссылку')} · ${escape(code)}</button></div>
   <h3>${x('Mis pedidos','My orders','Мои заказы')}</h3>
   <div data-orders>${orders.map(historyRow).join('')||x('Sin pedidos.','No orders yet.','Заказов пока нет.')}</div>
   <button class="v3go" data-older ${data.more?'':'hidden'}>${x('Ver pedidos anteriores','Show older orders','Показать предыдущие заказы')}</button>`);
