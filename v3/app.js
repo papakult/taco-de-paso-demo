@@ -498,10 +498,7 @@ async function menu() {
   }
   menuIdentity(app.querySelector('.store'),config);
   mountGuestLocal(config);
-  mountHistory(app,config.point?.day);
-  const trivia=app.querySelector('.history-card');
-  if(trivia)app.querySelector('.pickup-panel').after(trivia);
-  if(!draftMode){mountPickup(config);if(!config.preview&&!config.point?.previewOnly)window.installMenuSharing?.(config)}
+  if(!draftMode)mountPickup(config);
   setupGuestRadio(app);
   if(config.locationPhotos?.length){
     const gallery=document.createElement('div');gallery.className='location-photos';

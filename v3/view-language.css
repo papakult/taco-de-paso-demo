@@ -10,3 +10,8 @@
   }
 }
 @media print {.view-language{display:none!important}}
+
+/* Put the board directly under the controls on tall screens. */
+@media (orientation:portrait){
+ .tv-page .tv-shell:not(:fullscreen){justify-content:flex-start}
+}

@@ -228,3 +228,20 @@ html[data-fts-trim="plain"] .compact-v3 #app .store[data-weekday-art] .v3where>s
 .compact-v3 #app #tickets .ticket :is(.cash-note strong,.receipt-link){font-variant-numeric:tabular-nums}
 .compact-v3 #app #tickets .ticket .receipt-link{display:block;width:fit-content;margin:8px auto;padding:8px}
 .compact-v3 #app #tickets .ticket details>summary{list-style-position:inside}
+
+/* TV keeps the live player in the parent document, even while paging the menu. */
+dialog.guest-view[data-view="tv"] .guest-view-bar{
+ display:grid;grid-template-columns:minmax(0,max-content) auto;align-items:center;
+ justify-content:center;justify-items:center;gap:0 clamp(6px,2vw,16px);
+ padding:6px max(6px,env(safe-area-inset-right)) 2px max(6px,env(safe-area-inset-left));
+}
+dialog.guest-view[data-view="tv"] .guest-view-bar form{position:static;min-width:0;margin:0}
+dialog.guest-view[data-view="tv"] .guest-view-back{padding:6px clamp(8px,2.8vw,18px);line-height:1.12;min-height:46px;border-radius:28px;font-size:15px;white-space:normal}
+dialog.guest-view[data-view="tv"] .guest-radio-tools{display:contents}
+dialog.guest-view[data-view="tv"] .guest-radio-controls{grid-area:1/2;gap:2px;padding:2px}
+dialog.guest-view[data-view="tv"] .guest-radio-controls button{min-height:44px;min-width:44px}
+dialog.guest-view[data-view="tv"] .guest-radio-tools>:not(.guest-radio-controls){grid-column:1/-1;justify-self:center}
+@media(max-width:360px){
+ dialog.guest-view[data-view="tv"] .guest-view-back{font-size:14px;padding-inline:6px}
+ dialog.guest-view[data-view="tv"] .guest-radio-controls #guest-radio{padding-inline:5px;font-size:14px}
+}

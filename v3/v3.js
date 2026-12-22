@@ -137,10 +137,7 @@ window.mountCompact=function(c){
  if(ticket)header.after(ticket);
  const tickets=el("#tickets");if(tickets)ticket.after(tickets);
  tools.append(el('.store-top'),bar,el('.store-hero'));
- // Keep sharing and the daily quiz accessible without repeating the profile in the footer.
- const shareActions=el('.pickup-actions'),quiz=el('.history-card');
- if(shareActions){shareActions.querySelector('.guest-entry')?.remove();if(shareActions.querySelector('.share-menu'))tools.append(shareActions);else shareActions.remove()}
- if(quiz)tools.append(quiz);
+ el('.pickup-actions')?.remove();
  const radio=el('.store-top-radio'),radioBtn=ui('button','v3radio',glyph('radio'));
  radioBtn.setAttribute('aria-label',gt('Radio'));radioBtn.setAttribute('aria-expanded','false');
  header.querySelector('a+a').before(radioBtn);
