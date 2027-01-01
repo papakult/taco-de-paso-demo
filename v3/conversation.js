@@ -14,16 +14,21 @@ window.orderConversation=(title,x,send,demo=false)=>{
   label.innerHTML='<input type="checkbox"> '+x('Contestar como cocina de prueba','Reply as demo kitchen','Ответить за демо-кухню');
   form.before(label);
  }
- let pending,last='',loading=false;
+ // A refresh can be slow. Snapshot the confirmed message at the tap, and
+ // never let an older poll overwrite the send result or a newer draft.
+ const submit=form.querySelector('button[type=submit]');
+ let pending,last='',reading=false,sending=false,revision=0,edit=0;
+ field.addEventListener('input',()=>edit++);
  async function sync(post){
-  if(loading||!d.open)return;
-  loading=true;
+  if(!d.open||sending||!post&&reading||post&&(form.hidden||!field.value.trim()))return;
+  const sentAt=edit,stamp=++revision;
+  if(post){sending=true;submit.disabled=true}else reading=true;
   const text=field.value.trim(),demoKitchen=!!d.querySelector('label input:checked');
   try{
    if(post&&(!pending||pending.text!==text||pending.demoKitchen!==demoKitchen))pending={text,demoKitchen,nonce:crypto.randomUUID().replaceAll('-','')};
    const r=await send(post?pending:{});
-   if(!d.open)return;
-   if(post){if(field.value.trim()===text)field.value='';pending=null}
+   if(!d.open||revision!==stamp)return;
+   if(post){if(edit===sentAt&&field.value.trim()===text)field.value='';pending=null}
    const version=JSON.stringify(r.messages);
    if(last!==version){
     log.replaceChildren();
@@ -38,10 +43,10 @@ window.orderConversation=(title,x,send,demo=false)=>{
    form.hidden=r.closed; if(demo)d.querySelector('label').hidden=r.closed;
    hint.textContent=r.closed?x('Pedido cerrado','Order closed','Заказ закрыт'):'';
    if(r.closed)clearInterval(timer);
-  }catch{hint.textContent=x('Sin conexión o chat cerrado','Offline or chat closed','Нет связи или чат закрыт')}
-  finally{loading=false}
+  }catch{if(d.open&&revision===stamp)hint.textContent=x('Sin conexión o chat cerrado','Offline or chat closed','Нет связи или чат закрыт')}
+  finally{if(post){sending=false;submit.disabled=false}else reading=false}
  }
  d.showModal();const timer=setInterval(()=>sync(false),4500);d.onclose=()=>{clearInterval(timer);d.remove()};
- form.onsubmit=async e=>{e.preventDefault();if(!field.value.trim())return;while(loading&&d.open)await new Promise(r=>setTimeout(r,60));if(field.value.trim())await sync(true)};
+ form.onsubmit=e=>{e.preventDefault();sync(true)};
  sync(false);
 };

@@ -64,13 +64,14 @@ async function ticketRequest(action,data){
    signin:x('Vuelve a entrar.','Sign in again.','Войдите еще раз.'),
    state:x('El estado cambió. Revisa el pedido.','Status changed. Check your order.','Статус изменился. Проверьте заказ.'),
    closed:x('No se aceptan pedidos.','Orders are closed.','Прием закрыт.'),
+   pickupTime:pickupTimeWarning(),
    changed:x('Cambió el menú. Actualiza.','Menu changed. Refresh.','Меню изменилось. Обновите страницу.'),
    stock:x('No hay suficientes porciones. Actualiza el menú.','Not enough portions left. Refresh.','Не хватает порций. Обновите меню.'),
    limit:x('Espera un minuto.','Wait a minute.','Подождите минуту.'),
    items:x('Revisa las cantidades. Máximo 50 platos distintos.','Check amounts. Up to 50 different dishes.','Проверьте количество. До 50 разных блюд.')
   };
   const e=Error(messages[t.error]||x('Vuelve a intentar.','Please retry.','Повторите попытку.'));
-  e.status=response.status;throw e;
+  e.status=response.status;e.code=t.error;throw e;
  }
  return {...t,request:data.request};
 }
@@ -89,6 +90,9 @@ async function submitPickup(listing,{request,revision,items,preparations,payment
  }
  try{localStorage.setItem('fts3:'+ ticketKey(),JSON.stringify([request,...storedTickets().filter(s=>s!==request)].slice(0,12)));sessionStorage.removeItem('fts3:'+ key)}catch{}
  return result;
+}
+function pickupTimeWarning(){
+ return pickupText('El local estará cerrado a esa hora. Elige una hora más temprana.','This location will be closed then. Choose an earlier pickup.','К этому времени точка закроется. Выберите время пораньше.');
 }
 function missingTicket(){
  return pickupText('Este enlace ya no funciona. Abre tus pedidos en el perfil. No vuelvas a pagar.','This link is unavailable. Open your orders in your profile. Don’t pay again.','Ссылка на заказ недоступна. Откройте заказы в профиле. Повторно платить не нужно.');
@@ -413,12 +417,20 @@ function showPickup(t){
  ${t.state>=3?`<button>${x('Ocultar','Hide','Скрыть')}</button>`:''}<span role="status"></span>`;
  window.v3Ticket?.(t,card);
  if(t.state===3)mountReview(t,card);
- if(!previous){holder.prepend(card);holder.scrollTop=0}
+ // A delayed response for a previous visit must not hide the latest order.
+ if(!previous||previous.state!==t.state){
+  const newer=(a,b)=>(a.state<3)!==(b.state<3)?a.state<3:a.created>b.created||a.created===b.created&&a.seq>b.seq;
+  const next=[...receipts.values()].filter(o=>o!==t&&newer(t,o)).sort((a,b)=>newer(a,b)?-1:1)[0];
+  holder.insertBefore(card,next?.card||null);
+  if(!previous&&t.state<3&&!card.previousElementSibling)holder.scrollTop=0;
+ }
  const link=document.getElementById('showTickets');
  link.hidden=false;
  const active=Array.from(receipts.values()).filter(o=>o.state<3).sort((a,b)=>b.created-a.created);
  link.textContent=active.length?('#'+active[0].id+' · '+steps[active[0].state]):x('Mis pedidos','My orders','Мои заказы');
- if(!previous&&t.state<3&&(!location.hash||location.hash==='#tickets')&&!document.querySelector('dialog[open]'))requestAnimationFrame(()=>card.scrollIntoView({block:'start',behavior:'instant'}));
+ if(!previous&&t.state<3&&(!location.hash||location.hash==='#tickets')&&!document.querySelector('dialog[open]'))requestAnimationFrame(()=>{
+  if(card.isConnected&&card===holder.querySelector('.ticket'))card.scrollIntoView({block:'start',behavior:'instant'});
+ });
  card.querySelector('[data-close-ticket]').onclick=()=>{card.hidden=true;link.focus({preventScroll:true})};
  const btn=card.querySelector(':scope > button');
  const cancel=card.querySelector('.cancel-ticket'),reject=card.querySelector('[data-refuse]');
@@ -461,29 +473,37 @@ function trackPickup(bar){
   holder.scrollTop=latest?.card.offsetTop||0;holder.scrollIntoView({block:'start'});
  };
  document.querySelector('.fixed-cart').prepend(link);
- let checking=false;
- const check=async()=>{
-  if(checking||document.hidden&&!serviceAlerts.background())return;
-  checking=true;
+ const checking=new Set();
+ async function read(request,old){
+  checking.add(request);
   try{
-   const keys=[...new Set([...storedTickets(),...receipts.keys()])].reverse();
-   for(const request of keys){
-    const old=receipts.get(request);
-    if(old?.state>=3||old?.bankBusy)continue;
-    try{
-     const t=await ticketRequest('status',{request,listing:pointId});
-     if(receipts.get(request)!==old||old?.bankBusy)continue;
-     showPickup(t);
-    }catch(e){if(old&&receipts.get(request)===old&&!old.bankBusy)paymentOffline(old,e.status===404?missingTicket():null)}
-   }
-  }finally{checking=false}
+   const t=await ticketRequest('status',{request,listing:pointId});
+   if(receipts.get(request)!==old||old?.bankBusy||!old&&!storedTickets().includes(request))return;
+   showPickup(t);
+  }catch(e){
+   if(old&&receipts.get(request)===old&&!old.bankBusy)paymentOffline(old,e.status===404?missingTicket():null);
+  }finally{checking.delete(request)}
+ }
+ const check=()=>{
+  if(document.hidden&&!serviceAlerts.background())return;
+  // Each receipt has its own in-flight guard. Older requests can time out
+  // without stopping the next refresh of an order that is ready to collect.
+  const keys=[...new Set([...storedTickets(),...receipts.keys()])];
+  for(const request of keys){
+   const old=receipts.get(request);
+   if(old?.state>=3||old?.bankBusy||checking.has(request))continue;
+   read(request,old);
+  }
  };
+ window.addEventListener('storage',e=>{
+  if(e.storageArea===localStorage&&e.key==='fts3:'+ticketKey()&&!v3Token())check();
+ });
  window.addEventListener('offline',()=>{for(const t of receipts.values())if(t.state<3&&!t.sample)paymentOffline(t)});
  window.addEventListener('online',check);
  check();setInterval(check,5000);document.addEventListener('visibilitychange',check);
 }
 
-function mountReview(ticket,card){
+function mountReview(ticket,card,listing=pointId){
  const x=pickupText,box=document.createElement('div');
  box.className='order-review';
  card.insertBefore(box,card.querySelector(':scope > button'));
@@ -520,7 +540,7 @@ function mountReview(ticket,card){
  form.onsubmit=async ev=>{
   ev.preventDefault();if(submitting||!stars||submit.disabled)return;
   lockReview(true);const msg=form.querySelector('p');msg.textContent='…';
-  const data={listing:pointId,request:ticket.request};
+  const data={listing,request:ticket.request};
   try{
    const r=await ticketRequest('review',{...data,stars,note:note.value.trim()});
    done(r.review);

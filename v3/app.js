@@ -740,8 +740,8 @@ async function menu() {
       ${config.listing?cashInstructions(config.point,total):''}
       ${excess.map(d=>`<p role="alert"><b>${escape(d.name)}</b> · ${d.stock?pickupText('Quedan','Left','Осталось')+' '+d.stock:gt('Agotado')}</p>`).join('')}
       <button id="send-order" ${excess.length||config.syncNotice||config.point&&!config.point.accepting ? 'disabled' : ''}>${config.point&&!config.point.accepting?pickupText('Sin pedidos','Orders closed','Прием закрыт'):paidPickup(config.point)?orderButton(config.point,total):gt('Mandar pedido de prueba')}</button>` : `<p>${gt('Agrega algo del menú y aquí aparecerá tu pedido.')}</p>`;
-    window.v3Checkout?.(cart,lines.length);
-    showContacts?.(cart,!!lines.length,!!excess.length);
+    const expiredTime=window.v3Checkout?.(cart,lines.length,render);
+    showContacts?.(cart,!!lines.length,!!excess.length||expiredTime);
   }
   function change(id, delta, omit=[], addOns=[], heat='') {
     if(busy)return;
@@ -882,6 +882,15 @@ async function menu() {
       } catch (error) {
         // The prior request now belongs to an accepted order, even when
         // only its kitchen note changed. Keep the new draft separate.
+        if(error.code==='pickupTime'){
+          // Keep quantities and notes. Never replace a requested time with ASAP.
+          const late=Number(cart.querySelector('.v3request input:checked')?.value);
+          config.point.pickupDelays=(config.point.pickupDelays||[0,15,30,45]).filter(v=>v<late);
+          request=null;status.textContent='';render();
+          cart.querySelector('.v3request')?.scrollIntoView({block:'nearest'});
+          setTimeout(refreshAvailable,0);
+          return;
+        }
         if(error.receiptRecovered)request=null;
         status.textContent = error.message;
         reload.hidden = error.status !== 409;
@@ -934,6 +943,11 @@ async function menu() {
         const fresh=await readLiveMenu();
         if(busy)return;
         updateContacts(fresh);
+        const slotsChanged=JSON.stringify(config.point?.pickupDelays)!==JSON.stringify(fresh.point?.pickupDelays);
+        if(slotsChanged&&config.point?.accepting&&fresh.point?.accepting&&fresh.revision===config.revision){
+          config.point.pickupDelays=fresh.point.pickupDelays;
+          if(getLines().length)render();
+        }
         const stockChanged=fresh.dishes.some((d,i)=>d.stock!==config.dishes[i]?.stock);
         const priceChanged=fresh.dishes.some((d,i)=>d.price!==config.dishes[i]?.price);
         const revisionChanged=fresh.revision!==config.revision;

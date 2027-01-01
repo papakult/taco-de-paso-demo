@@ -192,6 +192,9 @@ window.mountCompact=function(c){
     if(auth!==session()){sessionChanged();return}
     const value=!saved.has(d.id);
     if(!auth){
+     // Merge only this tap, including choices made in another tab.
+     const latest=storage('saved:'+id,[]);
+     if(Array.isArray(latest))setSaved(latest);
      if(value)saved.add(d.id);else saved.delete(d.id);
      put('saved:'+id,[...saved]);paint();return;
     }
@@ -236,14 +239,27 @@ window.mountCompact=function(c){
   return {...draft,ref,...(auth?{member:true}:{key})};
  };
  window.v3Reset=()=>{draft={delay:0,note:''};update()};
- window.v3Checkout=(holder,n)=>{
+ window.v3Checkout=(holder,n,rerender)=>{
   if(!n)return;
   const pickup=holder.querySelector('.cart-pickup');
   pickup.innerHTML=venue+'<small>'+x('Ventanilla','Window','Окно')+' '+escape(pt.window||'1')+' · '+wait+'</small>';
-  const notes=ui('section','v3request',`<fieldset><legend>${x('¿Para cuándo?','Pickup time','Когда забрать?')}</legend>${[0,15,30,45].map(n=>`<label><input type="radio" name="delay" value="${n}" ${draft.delay===n?'checked':''}><span>${n?'+'+n:x('Ya','ASAP','Сразу')}</span></label>`).join('')}</fieldset><small>${x('Minutos desde el pedido. La cocina confirma.','Minutes from order. Wait for confirmation.','Минуты с момента заказа. Дождитесь подтверждения кухни.')}</small><label>${x('Nota para la cocina','Kitchen note','Комментарий для кухни')}<textarea maxlength="180" rows="2"></textarea></label>`);
+  const slots=[0,15,30,45].filter(d=>!Array.isArray(c.point.pickupDelays)||c.point.pickupDelays.includes(d));
+  const expired=!!c.point.accepting&&!slots.includes(draft.delay);
+  const notes=ui('section','v3request',`<fieldset><legend>${x('¿Para cuándo?','Pickup time','Когда забрать?')}</legend>${slots.map(n=>`<label><input type="radio" name="delay" value="${n}" ${draft.delay===n?'checked':''}><span>${n?'+'+n:x('Ya','ASAP','Сразу')}</span></label>`).join('')}</fieldset><small>${x('Minutos desde el pedido. La cocina confirma.','Minutes from order. Wait for confirmation.','Минуты с момента заказа. Дождитесь подтверждения кухни.')}</small><label>${x('Nota para la cocina','Kitchen note','Комментарий для кухни')}<textarea maxlength="180" rows="2"></textarea></label>`);
   pickup.after(notes);const input=notes.querySelector('textarea');input.value=draft.note;
   input.oninput=()=>{draft.note=input.value;update()};
-  notes.onchange=()=>{draft.delay=Number(notes.querySelector(':checked').value);update()};
+  if(expired){
+   const alert=ui('p','','');
+   alert.textContent=pickupTimeWarning();alert.setAttribute('role','alert');
+   notes.querySelector('fieldset').after(alert);
+   holder.querySelector('#send-order').disabled=true;
+  }
+  notes.onchange=e=>{
+   if(!e.target.matches('input[name=delay]:checked'))return;
+   draft.delay=Number(e.target.value);update();
+   if(expired)rerender?.();
+  };
+  return expired;
  };
  window.v3Ticket=(t,card)=>{
   const box=ui('div','v3ticket','<b>'+escape(t.delay?x('Hora solicitada','Requested time','К выдаче')+' '+new Date(t.created+t.delay*60000).toLocaleTimeString(guestLanguage.locale,{timeZone:pt.zone,hour:'2-digit',minute:'2-digit'}):x('Lo antes posible','ASAP','Как можно скорее'))+'</b><p>'+escape(t.note)+'</p><button>'+glyph('chat')+x('Chat del pedido','Order chat','Чат заказа')+'</button>');
@@ -275,7 +291,7 @@ window.mountCompact=function(c){
   const points=n*10+friends*25;
   const titles=[x('Explorador','Explorer','Исследователь'),x('Foodie','Foodie','Гурман'),x('Leyenda','Legend','Легенда')],tier=points<50?0:points<150?1:2;
   const badges=[[n,1,x('Primer pedido','First pickup','Первый заказ')],[unique,5,x('5 platillos','5 dishes','5 блюд')],[trucks,2,x('Dos paradas','Two stops','Две точки')],[n,10,x('10 pedidos','10 pickups','10 заказов')]];
-  const historyRow=(o,i)=>`<button class="v3line" data-history="${i}"><span><b>${escape(o.location)} · #${o.seq}</b><small>${status[o.state]} · ${new Date(o.created).toLocaleDateString(guestLanguage.locale)}</small><small>${o.lines.map(l=>escape(l.name)).join(', ')}</small></span><b>${money(o.total)}</b></button>`;
+  const historyRow=(o,i)=>`<button class="v3line" data-history="${i}" data-venue="${escape(o.listing)}"><span><b>${escape(o.location)} · #${o.seq}</b><small>${status[o.state]} · ${new Date(o.created).toLocaleDateString(guestLanguage.locale)}</small><small>${o.lines.map(l=>escape(l.name)).join(', ')}</small></span><b>${money(o.total)}</b></button>`;
   const favs=c.dishes.filter(d=>saved.has(d.id));
   const share=new URL(url(''),location.href);share.searchParams.set('ref',code);
   const inAccount=!!data.nick,groups=guestGroups(),count=groups.reduce((n,g)=>n+g[1].length,0);
@@ -351,6 +367,10 @@ window.mountCompact=function(c){
  paint();sync();
  addEventListener('storage',e=>{
   if(e.storageArea===sessionStorage&&e.key==='fts3:naproboo-token')sessionChanged();
+  if(!auth&&e.storageArea===localStorage&&e.key==='fts3:v3:saved:'+id){
+   const list=storage('saved:'+id,[]);
+   if(Array.isArray(list))setSaved(list);
+  }
   if(e.storageArea===localStorage&&e.key==='fts3:v3:key'&&key!==storage('key','')){
    if(!auth)location.reload();else key=storage('key','')||freshKey();
   }

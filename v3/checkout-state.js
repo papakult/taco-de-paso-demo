@@ -17,7 +17,10 @@
       if (!row || typeof v3Token !== 'function' || typeof mountReview !== 'function' ||
           typeof ticketRequest !== 'function' || typeof pointId !== 'string') return;
       const panel = row.closest('dialog.v3sheet');
-      const token = v3Token(), listing = pointId;
+      const token = v3Token(), current = pointId;
+      // History spans all venues. Resolve the receipt against the venue
+      // that took this order, without switching the guest's current cart.
+      const listing = row.dataset.venue || current;
       const match = row.querySelector('span b')?.textContent.match(/^(.+) · #([1-9][0-9]{0,14})$/s);
       if (!panel || !token || !match) return;
       const [,place,number] = match;
@@ -25,7 +28,7 @@
       setTimeout(async () => {
         const section = panel.querySelector(':scope > section');
         const valid = () => section?.isConnected && panel.open && token === v3Token() &&
-          listing === pointId && panel.querySelector('header h2')?.textContent === title &&
+          current === pointId && panel.querySelector('header h2')?.textContent === title &&
           !section.querySelector('.order-review');
         if (!valid()) return;
         try {
@@ -35,9 +38,9 @@
               ticket.location !== place || ticket.state !== 3) return;
           const holder = document.createElement('div');
           holder.className = 'history-review31';
-          mountReview(ticket,holder);
+          mountReview(ticket,holder,listing);
           holder.addEventListener('submit',e=>{
-            if (token !== v3Token() || listing !== pointId || !panel.open || !holder.isConnected) {
+            if (token !== v3Token() || current !== pointId || !panel.open || !holder.isConnected) {
               e.stopImmediatePropagation(); e.preventDefault();
             }
           },true);
@@ -604,6 +607,10 @@
         const saved=store.saved();
         if (fresh.listing!==listing || !fresh.point?.accepting || fresh.revision!==saved?.revision ||
             invalid() || signature!==snapshot()) return reject();
+        const delay=cart.querySelector('.v3request input:checked');
+        if (Array.isArray(fresh.point?.pickupDelays) && (!delay || !fresh.point.pickupDelays.includes(Number(delay.value)))) {
+          return reject(false,window.pickupTimeWarning?.());
+        }
         for (const a of links.querySelectorAll('a')) {
           const channel=a.dataset.via;
           const phone=contacts?.[channel];
