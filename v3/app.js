@@ -880,6 +880,9 @@ async function menu() {
           setTimeout(refreshAvailable,0);
         }else status.textContent = gt('Pedido simulado. Folio {id}.',{id:order.id});
       } catch (error) {
+        // The prior request now belongs to an accepted order, even when
+        // only its kitchen note changed. Keep the new draft separate.
+        if(error.receiptRecovered)request=null;
         status.textContent = error.message;
         reload.hidden = error.status !== 409;
         button.disabled = error.status === 409;

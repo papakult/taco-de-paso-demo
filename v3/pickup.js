@@ -500,8 +500,17 @@ function mountReview(ticket,card){
   <button type="submit" disabled>${x('Enviar reseña','Send review','Отправить отзыв')}</button>
   <p role="status"></p></form>`;
  const form=box.querySelector('form'),submit=form.querySelector('button[type=submit]'),buttons=form.querySelectorAll('[data-rate]');
- let stars=0;
+ const note=form.querySelector('textarea');
+ let stars=0,submitting=false;
+ function lockReview(locked){
+  submitting=locked;
+  note.readOnly=locked;
+  submit.disabled=locked||!stars;
+  for(const star of buttons)star.disabled=locked;
+  form.setAttribute('aria-busy',String(locked));
+ }
  for(const b of buttons)b.onclick=()=>{
+  if(submitting)return;
   stars=Number(b.dataset.rate);submit.disabled=false;
   for(const s of buttons){
    s.classList.toggle('filled',Number(s.dataset.rate)<=stars);
@@ -509,16 +518,16 @@ function mountReview(ticket,card){
   }
  };
  form.onsubmit=async ev=>{
-  ev.preventDefault();if(!stars||submit.disabled)return;
-  submit.disabled=true;const msg=form.querySelector('p');msg.textContent='…';
+  ev.preventDefault();if(submitting||!stars||submit.disabled)return;
+  lockReview(true);const msg=form.querySelector('p');msg.textContent='…';
   const data={listing:pointId,request:ticket.request};
   try{
-   const r=await ticketRequest('review',{...data,stars,note:form.querySelector('textarea').value.trim()});
+   const r=await ticketRequest('review',{...data,stars,note:note.value.trim()});
    done(r.review);
   }catch(err){
    try{const t=await ticketRequest('status',data);if(t.review)return done(t.review)}catch{}
    msg.textContent=x('Revisa la conexión y vuelve a intentar.','Check your connection and retry.','Проверьте связь и попробуйте снова.');
-   submit.disabled=false;
+   lockReview(false);
   }
  };
 }
