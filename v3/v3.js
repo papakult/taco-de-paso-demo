@@ -52,7 +52,16 @@ window.mountCompact=function(c){
   }
  }
  function setSaved(items){saved.clear();for(const item of items)saved.add(item);paint()}
+ function ticketWarning(message){
+  const holder=el('#tickets');
+  if(!holder)return;
+  let warning=holder.querySelector('.ticket-link-error');
+  if(!message){warning?.remove();return}
+  if(!warning){warning=ui('p','ticket-link-error','');warning.setAttribute('role','alert');holder.prepend(warning)}
+  warning.textContent=message;
+ }
  function clearTickets(){
+  ticketWarning('');
   for(const t of receipts.values())t.card?.remove();
   receipts.clear();const btn=el('#showTickets');if(btn)btn.hidden=true;
  }
@@ -105,10 +114,11 @@ window.mountCompact=function(c){
   await queue;
   if(version!==stamp)throw Error('session');
   const data=await profile();
+  const wanted=location.hash.match(/^#ticket-(\d+)$/)?.[1];
+  if(!auth&&wanted)ticketWarning(x('Entra en tu cuenta para ver este pedido.','Sign in to see this order.','Войдите в свой профиль, чтобы открыть заказ.'));
   if(auth&&start===loads){
    syncNotice.hidden=true;
    ready=true;setSaved(data.saved);
-   const wanted=location.hash.match(/^#ticket-(\d+)$/)?.[1];
    const pending=[...new Set([...data.active,...(wanted?[Number(wanted)]:[])])];
    for(const seq of pending){
     const request='acct:'+seq;
@@ -117,10 +127,13 @@ window.mountCompact=function(c){
      if(version!==stamp||session()!==auth)return;
      showPickup(ticket);
      if(seq===Number(wanted)){
+      ticketWarning('');
       history.replaceState(history.state,'',location.pathname+location.search+'#tickets');
       receipts.get(request)?.card.scrollIntoView({block:'center'});
      }
-    }).catch(()=>{});
+    }).catch(error=>{
+     if(seq===Number(wanted)&&version===stamp&&session()===auth)ticketWarning(error.message);
+    });
    }
   }
   return data;
@@ -326,7 +339,7 @@ window.mountCompact=function(c){
     if(id!==o.listing){location.href=url('',o.listing)+'#ticket-'+o.seq;return}
     ticketRequest('status',{listing:id,request:'acct:'+o.seq}).then(ticket=>{
      showPickup(ticket);receipts.get(ticket.request)?.card.scrollIntoView({block:'center'});
-    }).catch(()=>myProfile());return;
+    }).catch(error=>ticketWarning(error.message));return;
    }
    if(!t&&o.state>=3){
     open('#'+o.seq+' · '+escape(o.location),'<p>'+escape(o.address)+'</p><p>'+status[o.state]+'</p>'+o.lines.map(l=>'<p>'+l.qty+' × '+escape(l.name)+' · '+money(l.qty*l.price)+'</p>').join('')+'<h3>'+money(o.total)+'</h3>');return;

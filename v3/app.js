@@ -735,11 +735,11 @@ async function menu() {
       <span>${d.qty}</span><button data-qty="${escape(d.key)}" data-delta="1" aria-label="${escape(gt('Agregar una porción de {name}',{name:d.name}))}">+</button></div></div>`).join('') +
       `
       ${lines.some(hasCounterSauces)?sauceNote(config):''}
-      <p class="cart-total"><b>${config.point?.cash?pickupText('Total','Total','Итого'):gt('Total de muestra')}</b><b>${money(total)}</b></p>
+      <p class="cart-total"><b>${paidPickup(config.point)?pickupText('Total','Total','Итого'):gt('Total de muestra')}</b><b>${money(total)}</b></p>
       ${etaLabel(config.point)}
       ${config.listing?cashInstructions(config.point,total):''}
       ${excess.map(d=>`<p role="alert"><b>${escape(d.name)}</b> · ${d.stock?pickupText('Quedan','Left','Осталось')+' '+d.stock:gt('Agotado')}</p>`).join('')}
-      <button id="send-order" ${excess.length||config.syncNotice||config.point&&!config.point.accepting ? 'disabled' : ''}>${config.point&&!config.point.accepting?pickupText('Sin pedidos','Orders closed','Прием закрыт'):config.point?.cash?orderButton(config.point,total):gt('Mandar pedido de prueba')}</button>` : `<p>${gt('Agrega algo del menú y aquí aparecerá tu pedido.')}</p>`;
+      <button id="send-order" ${excess.length||config.syncNotice||config.point&&!config.point.accepting ? 'disabled' : ''}>${config.point&&!config.point.accepting?pickupText('Sin pedidos','Orders closed','Прием закрыт'):paidPickup(config.point)?orderButton(config.point,total):gt('Mandar pedido de prueba')}</button>` : `<p>${gt('Agrega algo del menú y aquí aparecerá tu pedido.')}</p>`;
     window.v3Checkout?.(cart,lines.length);
     showContacts?.(cart,!!lines.length,!!excess.length);
   }
@@ -865,7 +865,7 @@ async function menu() {
         const items={};
         for(const line of lines)items[line.id]=(items[line.id]||0)+line.qty;
         const preparations=lines.map(({id,qty,omit,addOns,heat})=>({id,qty,omit,...(addOns.length?{addOns}:{}),...(heat?{heat}:{})}));
-        const order = await api('order', {request, revision:config.revision, items,preparations,...(config.point?.cash?{payment:'cash'}:{})});
+        const order = await api('order', {request, revision:config.revision, items,preparations,...(paidPickup(config.point)?{payment:'cash'}:{})});
         window.v3Reset?.();
         const ordered = getLines();
         const total = ordered.reduce((sum,d)=>sum+d.price*d.qty,0);
@@ -874,7 +874,7 @@ async function menu() {
         request = null;
         render();
         cart.innerHTML = `<ol class="order-receipt" aria-label="${gt('Platillos del pedido')}">${receipt}</ol>
-          <p class="cart-total"><b>${config.point?.cash?pickupText('Total','Total','Итого'):gt('Total de muestra')}</b><b>${money(total)}</b></p>`;
+          <p class="cart-total"><b>${paidPickup(config.point)?pickupText('Total','Total','Итого'):gt('Total de muestra')}</b><b>${money(total)}</b></p>`;
         if(config.listing){
           status.textContent='';dialog.close();history.replaceState(null,'',location.pathname+location.search+'#tickets');showPickup(order);document.getElementById('tickets').scrollIntoView({block:'start'});
           setTimeout(refreshAvailable,0);
