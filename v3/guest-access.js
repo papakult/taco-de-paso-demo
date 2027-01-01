@@ -31,8 +31,9 @@
    back:()=>place?{label:'menu',href:menu()}:{label:'map',href:map()+'&nearby=0'},
    onSession(value){token=value},
    async exit(){
-    try{if(token)await window.ftsAuthRequest('/logout',{},token)}catch(e){if(e.message!=='signin')throw e}
-    token='';sessionStorage.removeItem('fts3:'+ key);location.reload();
+    const leaving=token;
+    try{if(leaving)await window.ftsAuthRequest('/logout',{},leaving)}catch(e){if(e.message!=='signin')throw e}
+    window.ftsGuestSignOut(leaving);token='';location.reload();
    },
    async finish({mode,user,step}){
     if(step==='retry'){await start();return}
@@ -54,7 +55,7 @@
    bind();control.show('session',result.user);
   }catch(e){
    if(e.message==='signin'){
-    sessionStorage.removeItem('fts3:'+ key);token='';bind();
+    window.ftsGuestSignOut(token);token='';bind();
    }else{bind();control.show('retry')}
   }
  }

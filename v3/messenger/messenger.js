@@ -153,10 +153,8 @@ function sheetHtml(){if(!sheet)return '';return `<dialog class="sheet" aria-labe
 function clearSession(expired=false){
  // Expiration conceals the thread immediately. Only the same signed-in
  // identity at the same location can restore the unsent form on re-entry.
- const storageKey='fts3:naproboo-token';
  try{
-  if(user&&!expired)sessionStorage.removeItem('fts3:'+draftKey());
-  if(sessionStorage.getItem(storageKey)===token)sessionStorage.removeItem(storageKey);
+  if(window.ftsGuestSignOut(token)&&user&&!expired)sessionStorage.removeItem('fts3:'+draftKey());
  }catch{}
  roomVersion++;roomLoading=false;rooms=[];visits=[];messages=[];invites=[];reviewDrafts={};inviteDrafts={};pendingSends={};annual=null;token='';user=null;
  active=null;recovery='';drafts={};sheet='';inviteDraft={};chatQuery='';tab='chats';stats={places:0,visits:0};

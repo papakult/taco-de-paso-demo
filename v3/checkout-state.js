@@ -174,14 +174,15 @@
         return ticket;
       }
       sessionStorage.removeItem(key);
-      // Do not discard a newly edited basket while reconciling an older one.
-      // The kitchen also receives the pickup time and the note. A recovered
-      // receipt confirms the original instructions only. Do not let the host
-      // clear later edits as though the kitchen had accepted those changes.
-      const changedLines = JSON.stringify([saved.items,saved.parts]) !==
-        JSON.stringify([Object.entries(order.items).sort(),order.preparations]);
-      const changedInstructions = (saved.guest.note ?? '') !== (guest.note ?? '') ||
-        (saved.guest.delay ?? 0) !== (guest.delay ?? 0);
+      // A 404 can race a late first submission. By the time that submission
+      // wins, the local pending record may already describe a revised retry.
+      // Compare the kitchen's receipt, including modifiers, to the active draft.
+      const choices = lines => lines.map(({id,qty,omit=[],addOns=[],heat=''}) =>
+        JSON.stringify([id,qty,[...omit].sort(),[...addOns].sort(),heat])).sort();
+      const requested = order.preparations ?? Object.entries(order.items).map(([id,qty])=>({id,qty}));
+      const changedLines = JSON.stringify(choices(ticket.lines)) !== JSON.stringify(choices(requested));
+      const changedInstructions = (ticket.note ?? '').trim() !== (guest.note ?? '').trim() ||
+        (ticket.delay ?? 0) !== (guest.delay ?? 0);
       if (changedLines || changedInstructions) {
         window.showPickup(ticket);
         const reason=changedInstructions ? cartText(

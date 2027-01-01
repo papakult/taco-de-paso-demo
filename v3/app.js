@@ -728,7 +728,11 @@ async function menu() {
     cartValue.textContent = money(total);
     window.v3Bag?.(itemCount,total);
     if(heroCart)heroCart.querySelector('b').textContent=itemCount?itemCount+' · '+money(total):'';
-    cart.innerHTML = lines.length ? `<div class="cart-pickup"><b>${gt('Recoge en la ventanilla')}</b>
+    // A stock or pickup-time update can arrive while the guest is typing.
+    // Leave the focused textarea attached so WebKit keeps its keyboard and selection.
+    const editing=lines.length&&dialog.open&&cart.querySelector('.v3request textarea:focus');
+    const target=editing?document.createElement('div'):cart;
+    target.innerHTML = lines.length ? `<div class="cart-pickup"><b>${gt('Recoge en la ventanilla')}</b>
       <p>${config.point?.number?'#'+escape(config.point.number)+' · '+escape(config.name)+' · ':''}${escape(gt(config.location))}</p>${config.hours ? `<small>${escape(gt(config.hours||''))}</small>` : ''}</div>` +
       lines.map(d => `<div class="cart-line"><div><b>${d.displayNumber ? '№ '+escape(d.displayNumber)+' · ' : ''}${escape(d.name)}</b>${omissionMarkup(d)}${addOnMarkup(d)}${cartNutrition(d)}<br>${money(d.price * d.qty)}</div>
       <div class="quant"><button data-qty="${escape(d.key)}" data-delta="-1" aria-label="${escape(gt('Quitar una porción de {name}',{name:d.name}))}">−</button>
@@ -740,7 +744,24 @@ async function menu() {
       ${config.listing?cashInstructions(config.point,total):''}
       ${excess.map(d=>`<p role="alert"><b>${escape(d.name)}</b> · ${d.stock?pickupText('Quedan','Left','Осталось')+' '+d.stock:gt('Agotado')}</p>`).join('')}
       <button id="send-order" ${excess.length||config.syncNotice||config.point&&!config.point.accepting ? 'disabled' : ''}>${config.point&&!config.point.accepting?pickupText('Sin pedidos','Orders closed','Прием закрыт'):paidPickup(config.point)?orderButton(config.point,total):gt('Mandar pedido de prueba')}</button>` : `<p>${gt('Agrega algo del menú y aquí aparecerá tu pedido.')}</p>`;
-    const expiredTime=window.v3Checkout?.(cart,lines.length,render);
+    const expiredTime=window.v3Checkout?.(target,lines.length,render);
+    if(editing){
+      const current=editing.closest('.v3request'),next=target.querySelector('.v3request');
+      if(next&&current.parentNode===cart){
+        const scroll=dialog.scrollTop;
+        // Refresh siblings on either side, including the expired-slot warning.
+        const refreshAround=(keep,replacement)=>{
+          while(keep.previousSibling)keep.previousSibling.remove();
+          while(keep.nextSibling)keep.nextSibling.remove();
+          while(replacement.previousSibling)keep.parentNode.prepend(replacement.previousSibling);
+          while(replacement.nextSibling)keep.parentNode.append(replacement.nextSibling);
+        };
+        refreshAround(current,next);
+        refreshAround(editing.closest('label'),next.querySelector('textarea').closest('label'));
+        current.onchange=next.onchange;
+        dialog.scrollTop=scroll;
+      }else cart.replaceChildren(...target.childNodes);
+    }
     showContacts?.(cart,!!lines.length,!!excess.length||expiredTime);
   }
   function change(id, delta, omit=[], addOns=[], heat='') {
