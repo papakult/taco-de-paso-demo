@@ -138,11 +138,13 @@ function render(refresh=false){
  if(!rows.length&&!failed){
   const btn=document.createElement('button');btn.textContent=x('Borrar filtros','Clear filters','Сбросить фильтры');btn.onclick=()=>{radius.value=budget.value=cityFilter.value=kind.value=q.value='';$('#open').checked=false;render()};list.append(btn);
  }
+ // Progressive enhancement. The bundled iOS script also works with earlier hosted pages.
+ window.ftsDirectory9={map,markers,rows};
  const points=[];
  for(const a of rows){
   const pos=[a.lat,a.lng],card=document.createElement('article');
   if(!a.previewOnly)points.push(pos);card.id='p'+a.number;
-  const dist=coords&&!a.previewOnly?' · '+distance(a).toFixed(1)+' mi · ≈ '+Math.max(1,Math.round(distance(a)*20))+' '+x('min a pie (estimado)','min walk (est.)','мин пешком (оценка)'):'';
+  const dist=coords&&!a.previewOnly?' · '+distance(a).toFixed(1)+' mi':'';
   const hours=a.previewOnly?x('Menú preliminar','Menu preview','Предварительное меню'):(a.next===null?'':a.next===0?x('Hoy ','Today ','Сегодня '):x('Mañana ','Tomorrow ','Завтра '))+(a.start===a.end?x('24 h','24 h','24 ч'):a.start+'–'+a.end);
   const price=a.price!=null?' · '+x('Desde','From','От')+' $'+(a.price/100).toFixed(2):'';
   const photo=a.sample?`<img class="pic" alt="" src="./assets/${a.previewOnly?'kitchens/lc4.webp':a.number==='07'?'visit/el-jefe-night.jpg':'costa/01.webp'}">`:`<span class="pic">#${a.number}</span>`;

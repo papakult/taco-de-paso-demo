@@ -129,6 +129,8 @@ function cover(config) {
     if (locationPhotos[i]) slides.push({src: locationPhotos[i]});
     if (dishes[i]) slides.push({src: dishes[i].photo, dish: dishes[i]});
   }
+  // Compact v2 starts with a dish. Keep venue photos in the carousel.
+  if (window.FTS9 && slides[1]?.dish && !slides[0]?.dish) [slides[0],slides[1]]=[slides[1],slides[0]];
   if (slides.length < 2 && !dishes.length) return image(locationPhotos[0], gt('Foto de portada del menú'), 'hero-photo');
   const hasControls = slides.length > 1;
   return `<div class="cover-gallery${hasControls ? ' has-controls' : ''}" aria-label="${gt('Fotos de portada')}">
